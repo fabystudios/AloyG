@@ -1274,6 +1274,9 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   tema="dorado"
   efecto="luz"
   slides='[
+    {"mob": "vela1-a.mp4", "poster": "", "title": ""},
+    {"mob": "vela1-b.mp4", "poster": "", "title": ""},
+    {"mob": "vela1-c.mp4", "poster": "", "title": ""},
     {"mob":"1erdom.jpg","desk":"","title":"","": false},
     {"mob":"rezo1.webp","desk":"","title":"","": false},
     {"mob":"rezo2.webp","desk":"","title":"","": false},
@@ -1421,6 +1424,24 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                >
 </section-title>
 
+<video-gold-special
+      poster-desktop="./asantos/29nov_desk.webp"
+      video-desktop="https://youtu.be/xWIYP3ZiuQA"
+      video-mobile="./asantos/29nov_mob.mp4"
+      poster-mobile="./asantos/29nov_mob.webp"
+      ancho-desktop="860px"
+      modal-desktop
+      modal-mobile
+
+      badge-desktop="ADVIENTO: Lo que TODO católico debe saber antes de Navidad"
+      sombra-mobile="30"
+      sombra-desktop="70"
+      logo="./img/medalla.png"
+      logo-duracion="4">
+</video-gold-special>
+
+
+
 
  <!-- <div class="deck-row">  -->
  <video-glass-frame
@@ -1429,12 +1450,12 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
        theme="christmas" 
       alt="Secretaría parroquial"
  ></video-glass-frame>
-
+ 
 
 <!-- <br><br><br> -->
 
  <!-- ═══ Mural de Actividades ═══ -->
-  <cork-mural-carousel
+  <!-- <cork-mural-carousel
     title="29 de noviembre"
     title-color="white"
     subtitle="Inicio"
@@ -1443,7 +1464,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
     count="11"
     board="./actividades/adviento/11.png"
     icon="photo_library">
-  </cork-mural-carousel>
+  </cork-mural-carousel> -->
     <!-- ═══ Mural de Actividades ═══ -->
 
 <div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
@@ -1452,9 +1473,9 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   zoom
   zoom-float="./navidad/candy.png ./navidad/vela.png"
   zoom-bg-mobile="./navidad/fondo_mob.png" zoom-bg-desktop="./navidad/fondo_desk.png"
-  frame="./navidad/cartoon1.png"
-  video="./navidad/cal.mp4"
-  poster="./navidad/estrella.png"
+  frame="./navidad/cartoon.webp"
+  video="./trad/adv1.mp4"
+  poster=""
   autoplay
   loop
 ></video-frame-navidad>
@@ -1463,14 +1484,25 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   zoom
   zoom-float="./navidad/candy.png ./navidad/vela.png"
   zoom-bg-mobile="./navidad/fondo_mob.png" zoom-bg-desktop="./navidad/fondo_desk.png"
-  frame="./navidad/cartoon2.png"
-  video="./navidad/nav3.mp4"
-  poster="./navidad/nav3.jpg"
-  titulo="---_Corona Adviento"
+  frame="./navidad/cartoon.webp"
+  video="./trad/adv2.mp4"
+    autoplay
+  poster=""
+  titulo=""
   loop
-  hide-mobile
 ></video-frame-navidad>
-
+ <video-frame-navidad
+  zoom
+  zoom-float="./navidad/candy.png ./navidad/vela.png"
+  zoom-bg-mobile="./navidad/fondo_mob.png" zoom-bg-desktop="./navidad/fondo_desk.png"
+  frame="./navidad/cartoon.webp"
+    autoplay
+  video="./trad/adv3.mp4"
+  poster=""
+  titulo=""
+  loop
+ 
+></video-frame-navidad>
 </div>   
 
 
@@ -1478,7 +1510,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 
 
- <noticia-card
+ <!-- <noticia-card
 
   fecha="11 Nov"
   categoria="Navidad"
@@ -1499,7 +1531,7 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
   fuente-nombre="EWTN News Español"
   fuente-url="https://www.ewtnnews.com/es/mundo/la-corona-de-adviento-como-armarla-en-5-pasos-la-bendicion-oficial-y-oraciones"
   fuente-logo="https://www.ewtnnews.com/images/logos/aci-prensa.svg"
-></noticia-card>
+></noticia-card> -->
 
  <!-- <br><br><br> -->
 
@@ -1582,15 +1614,15 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
 <!-- TRAD  biblioteca 1 -->
 
- <div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
+ <!-- <div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
  <video-frame-tradiciones
   frame="./trad/biblia4.png"
-  video="./trad/t23nov.mp4"
-  poster="./trad/t23nov.jpg"
+  video="./trad/adv.mp4"
+  poster=""
   autoplay
   loop
 
-></video-frame-tradiciones>
+></video-frame-tradiciones> -->
  
  <!-- <video-frame-tradiciones
   frame="./trad/biblia4.png"
@@ -1601,27 +1633,27 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
 ></video-frame-tradiciones> -->
  
- <video-frame-tradiciones
+ <!-- <video-frame-tradiciones
   frame="./trad/biblia4.png"
-  video="./trad/trad1.mp4"
-  poster="./trad/trad1.webp"
+  video="./trad/adv2.mp4"
+  poster=""
   autoplay
   loop
   hide-mobile
-></video-frame-tradiciones>
+></video-frame-tradiciones> -->
 
  
- <video-frame-tradiciones
+ <!-- <video-frame-tradiciones
   frame="./trad/biblia4.png"
-  video="./trad/feriadef.mp4"
-  poster="./trad/feria_parroquial.png"
+  video="./trad/chancho.mp4"
+  poster=""
 
-  hide-mobile
+
   loop
 ></video-frame-tradiciones>
- 
+  -->
 
-</div>
+<!-- </div> -->
 
 
 

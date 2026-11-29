@@ -80,7 +80,7 @@ html.tema-navidad .navbar-brand .logo {
    Imagen recomendada: 720 px de ancho (≈ 3× el ancho que se muestra). */
 html.tema-navidad {
   --tn-titulo-h: 70px;          /* desktop: alto visible de la imagen */
-  --tn-titulo-h-m: 45px;        /* mobile (≤ 768px): alto visible de la imagen */
+  --tn-titulo-h-m: 56px;        /* mobile (≤ 768px): alto visible de la imagen */
   --tn-titulo-caja: 24px;       /* alto que ocupa en el layout (≈ el del texto): mantiene el alto de la barra */
 }
 html.tema-navidad .navbar-brand .tn-titulo {
@@ -94,10 +94,23 @@ html.tema-navidad .navbar-brand .tn-titulo {
   filter: drop-shadow(0 2px 3px rgba(var(--n3d-sombra, 70, 5, 8), .55));
 }
 @media (max-width: 768px) {
+  /* Bloque que contiene la imagen: centrado vertical real dentro del header */
+  html.tema-navidad .navbar-brand :has(> .tn-titulo) {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    justify-content: center;
+    height: auto;
+    padding: 0 !important;      /* anula el padding-top:0.8em en línea del HTML, que bajaba la imagen */
+    margin: 0 !important;
+  }
   html.tema-navidad .navbar-brand .tn-titulo {
     height: var(--tn-titulo-h-m);
-    margin-block: calc((var(--tn-titulo-caja) - var(--tn-titulo-h-m)) / 2);
+    margin-block: 0;            /* sin compensación negativa: lo centra el flex */
+    align-self: center;
   }
+  /* El subtítulo empujaba la imagen hacia abajo y la pisaba al agrandarla */
+  html.tema-navidad.titulo-imagen .navbar-brand .linea2 { display: none !important; }
 }
 /* Texto original: oculto a la vista pero disponible para lectores de pantalla y buscadores */
 html.tema-navidad .navbar-brand .linea1.tn-titulo-oculto {
