@@ -80,7 +80,7 @@ html.tema-navidad .navbar-brand .logo {
    Imagen recomendada: 720 px de ancho (≈ 3× el ancho que se muestra). */
 html.tema-navidad {
   --tn-titulo-h: 70px;          /* desktop: alto visible de la imagen */
-  --tn-titulo-h-m: 56px;        /* mobile (≤ 768px): alto visible de la imagen */
+  --tn-titulo-h-m: 60px;        /* mobile (≤ 768px): alto visible de la imagen */
   --tn-titulo-caja: 24px;       /* alto que ocupa en el layout (≈ el del texto): mantiene el alto de la barra */
 }
 html.tema-navidad .navbar-brand .tn-titulo {
