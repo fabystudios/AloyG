@@ -92,6 +92,7 @@ Todos estos interruptores son clases del `<html>` y **requieren `tema-navidad`**
     titulo:          './navidad/titulo-cristal.webp',  // imagen del título (clase titulo-imagen)
     footerLogo:      './navidad/footer-logo.png',      // reemplaza al logo de ARRIBA del footer
     footerLogoWidth: '260px',                          // (opcional) ancho máximo de ese logo
+    botonFlotante:   './navidad/boton-arriba.png',     // imagen del botón flotante "ir arriba" (.btn-floating)
     png:             ['./navidad/estrella.png', './navidad/bola.png']   // PNG flotantes de los títulos (ver 5.4)
   };
 </script>
@@ -103,6 +104,12 @@ Todos estos interruptores son clases del `<html>` y **requieren `tema-navidad`**
 Con `footerLogo` en `window.TEMA_NAVIDAD` (ver el bloque de arriba), el isotipo que está arriba del footer se reemplaza **mientras el tema esté activo** y se restaura al desactivarlo. Si no definís `footerLogo`, no se toca nada. `footerLogoWidth` es opcional (por defecto se mantiene el ancho máximo que ya tenía, 320 px).
 
 > Si alguna imagen (logo, título o logo del footer) no carga, vuelve la original **y se avisa en la consola** (F12): el mensaje dice qué ruta falló.
+
+### 4.1 ter. Imagen del botón flotante "ir arriba"
+
+Con `botonFlotante` en `window.TEMA_NAVIDAD`, la imagen del `<a class="btn-floating">` (el botón redondo que lleva al inicio de la página) se reemplaza **mientras el tema esté activo** y se restaura al desactivarlo. Solo cambia la **imagen**: el círculo, su tamaño, el enlace y el efecto al pasar el mouse siguen siendo los de tu CSS. Si no definís `botonFlotante`, no se toca nada. Si el archivo falla, vuelve la original y la consola avisa la ruta.
+
+> No confundir con los **PNG flotantes de los títulos** (`png`, sección 5.4): son cosas distintas.
 
 ### 4.2 Luces del header
 
@@ -426,8 +433,9 @@ Las luces del título se esconden bajo los flecos de la paja igual que bajo la n
 | Imagen | Se muestra a | Tamaño recomendado | Peso objetivo |
 |---|---|---|---|
 | **Logo navideño** | ~96 px de alto (desktop), ~62 px (mobile) | Unos **260 px de alto** (3× lo que se muestra) | < 150 KB |
+| **Botón flotante** (`botonFlotante`) | ~76 px dentro de un círculo de 80 px (hasta ~106 px al pasar el mouse) | **240–320 px**, cuadrada; lo importante, dentro del círculo (las esquinas se recortan) | < 60 KB |
 | **Logo de arriba del footer** (`footerLogo`) | hasta 320 px de ancho (configurable con `footerLogoWidth`) | Unos **640–780 px de ancho** | < 150 KB |
-| **Título como imagen** | ~232 × 56 px (desktop), ~157 × 38 px (mobile) | **720 px de ancho** (≈ 720 × 174) | < 100 KB (WebP ≈ 50 KB) |
+| **Título como imagen** | ~290 × 70 px (desktop), ~248 × 60 px (mobile) con tus valores actuales | **720 px de ancho** (≈ 720 × 174) | < 100 KB (WebP ≈ 50 KB) |
 | **Bastón PNG** (`png-src`) | 40–80 px | 2–3× lo que muestres (ej. 120 px) | pocos KB |
 | **Imagen tras el título** (`img`) | hasta 80 px de alto (56 en mobile) | ~240 px de alto | < 100 KB |
 
@@ -439,14 +447,16 @@ Las luces del título se esconden bajo los flecos de la paja igual que bajo la n
 - **Colores claros** para el título: tiene que contrastar con la tira roja.
 - Un PNG enorme que se muestra chico **desperdicia memoria** y tiempo de descarga.
 
+**Ajustes tuyos en mobile con `titulo-imagen`** (ya incluidos en el `tema-navidad.css` actual): el bloque que contiene la imagen se centra con flex y sin padding, no hay compensación negativa de altura (la imagen ocupa su espacio real, así que la altura de la barra la fija ella) y el subtítulo "Villa Elisa" se oculta. Con 60 px de alto la imagen mide ~248 px de ancho: si en un celular angosto (320–375 px) no entra entre el logo y la hamburguesa, se achica sola para caber (queda centrada, con aire arriba y abajo).
+
 **Agrandar la imagen del título:** cambiá `--tn-titulo-h` (desktop) y `--tn-titulo-h-m` (mobile) en `css/tema-navidad.css`; el ancho sale solo (≈ alto × 4,2). La barra **no cambia de alto**. Límites: en desktop cuidá el ancho en pantallas angostas (choca con el menú); en mobile el ancho disponible ronda los 190 px (≈ 45 px de alto). Si la hacés más grande y pisa el subtítulo "Villa Elisa", descomentá la última regla del CSS para ocultarlo en mobile.
 
 **Ajustar el tamaño en pantalla** (en `css/tema-navidad.css` y `css/navbar-3d.css`):
 
 | Variable | Qué controla | Valor actual |
 |---|---|---|
-| `--tn-titulo-h` | Alto de la imagen del título en desktop | `56px` |
-| `--tn-titulo-h-m` | Alto de la imagen del título en mobile | `38px` |
+| `--tn-titulo-h` | Alto de la imagen del título en desktop | `70px` (tu valor) |
+| `--tn-titulo-h-m` | Alto de la imagen del título en mobile | `60px` (tu valor) |
 | `--tn-titulo-caja` | Alto que ocupa la imagen del título en el layout (mantiene el alto de la barra al agrandarla) | `24px` |
 | `--n3d-logo-desktop` | Alto del logo en desktop | `96px` |
 | `--n3d-logo-escala` | Escala del logo en mobile | `1.25` |
@@ -564,6 +574,7 @@ El archivo `configuracion-navidad.html` trae el bloque listo para pegar. Resumen
 | `./navidad/copo2.png` | Otro copo, de forma distinta | ~64 px | ④ |
 | `./navidad/campana.png` | Campana dorada | ~130 px | ⑤ |
 | `./navidad/footer-logo.png` | Logo que reemplaza al de arriba del footer | ~700 px de ancho | `window.TEMA_NAVIDAD.footerLogo` |
+| `./navidad/boton-arriba.png` | Imagen del botón flotante "ir arriba" | 240–320 px, cuadrada | `window.TEMA_NAVIDAD.botonFlotante` |
 
 Extras por si querés sumar variedad: `candy.png` (bastón), `campana.png`, `acebo.png`, `bola-roja.png`.
 
