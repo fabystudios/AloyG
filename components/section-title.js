@@ -20,6 +20,8 @@
  * │ lights-style     │ americano|festones|led            │ americano          │
  * │ snow             │ on|off  (nieve sobre el cartel, tema navidad) │ on         │
  * │ snow-style       │ manto|esquina|esquina-izq|esquinas │ manto (con goterones) │
+ * │ roof             │ nieve|paja|none  (qué va sobre el cartel) │ nieve        │
+ * │ roof-width       │ ancho del techo de paja: "33%" (1/3, por defecto), "50%"… │      │
  * │ canes            │ on|off  (bastones dibujados en canvas, tema navidad) │ auto │
  * │ shadow           │ ""|"lg"                          │ ""                 │
  * │ extra-style      │ CSS inline extra para el section │ ""                 │
@@ -42,7 +44,7 @@
  * │  también para el header).                                                │
  * │  Nieve: snow="on"|"off" en el título, o <html class="sin-nieve-titulos"> │
  * │  Bastones: se dibujan en canvas salvo que uses tus propios PNG           │
- * │  (effect="floating-png" + png-src), que entonces los reemplazan; canes=on|off│
+ * │  (png-src), que entonces los reemplazan; canes=on|off│
  * │  fuerza una u otra cosa.                                                 │
  * │  Nieve (cont.): para apagarla en todos los que no lo fijen. Con nieve, la│
  * │  luces de arriba queda DEBAJO de ella y la nieve la cubre un poco (como  │
@@ -80,6 +82,9 @@
  * ├─────────────────────────────────────────────────────────────────────────┤
  * │ floating-png:                                                            │
  * │   png-src       url, o VARIAS separadas por coma o | ("a.png, b.png")   │
+ * │                 Sin png-src: se usa window.TEMA_NAVIDAD.png (lista global)│
+ * │                 en los títulos con effect="floating-png" o, en TODOS, si │
+ * │                 el <html> tiene la clase flotantes-titulos.               │
  * │   png-count     1–20 (default 6); se reparten en ronda entre los PNG   │
  * │   png-effect    float(default)|chaos|bounce|fall|sway|spin|pulse|drift|mix│
  * │                 o una lista ("float, chaos"): en ronda por imagen       │
@@ -512,6 +517,9 @@
      · solo se dibuja lo que está en pantalla (IntersectionObserver)
      · "reducir movimiento": un cuadro estático, sin animar
      ═══════════════════════════════════════════════════════════════ */
+  // Configuración global opcional (la misma que usa js/tema-navidad.js). Se lee al dibujar cada título, así que
+  // el <script> con window.TEMA_NAVIDAD tiene que ir ANTES de cargar este componente (conviene en el <head>).
+  const TN = () => (window.TEMA_NAVIDAD || {});
   const TAU = Math.PI * 2;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const XMAS = new Set();
@@ -937,6 +945,105 @@
     return { c: cv, regions, y0 };
   }
 
+  /* ───── techito de paja estilo pesebre (alternativa a la nieve, mismo canvas "cap") ─────
+     Un alero de paja apoyado sobre el borde superior del cartel, en forma de TRAPECIO:
+       · centrado y de ancho = 1/3 del cartel (roof-width="33%" por defecto)
+       · base abajo (con flecos de paja) y laterales a 45° respecto de la base: por cada px que sube,
+         el costado se corre un px hacia adentro
+       · cientos de pajas en tres pasadas (oscuras, medias, claras) que se abren hacia afuera
+       · dos ataduras de soga que cruzan el alero
+       · cumbrera y costados reforzados con un haz de paja, con pelusas que asoman
+     Se dibuja una sola vez (sprite estático), igual que la nieve. */
+  function xmasRoofSprite(W, up, down, dpr, frac) {
+    const H = up + down;
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(H * dpr);
+    const x = cv.getContext('2d'); x.scale(dpr, dpr);
+    const y0 = up, bottom = y0 + 2;
+    const h = Math.round(up * 0.95);                         // altura del techo sobre el borde del cartel
+    const topY = y0 - h;
+    const ins = bottom - topY;                               // 45°: lo que se corre hacia adentro = lo que sube
+    const B = Math.max(h * 4, Math.min(W - 6, (W - 6) * frac));   // largo de la base
+    const bx0 = (W - B) / 2, bx1 = bx0 + B, mid = W / 2;     // base centrada
+    const tx0 = bx0 + ins, tx1 = bx1 - ins;                  // extremos de la cumbrera
+    const sc = Math.max(0.7, up / 26);
+    const hAt = px => Math.max(0, Math.min(h, Math.min(px - bx0, bx1 - px) - 2));   // altura del techo en esa x
+
+    const outline = () => { x.moveTo(bx0, bottom); x.lineTo(tx0, topY); x.lineTo(tx1, topY); x.lineTo(bx1, bottom); };
+
+    // 1) masa del techo con degradado y sombra sobre la cara del cartel
+    x.beginPath(); outline(); x.closePath();
+    x.save();
+    x.shadowColor = 'rgba(70,40,0,.5)'; x.shadowBlur = 6; x.shadowOffsetY = 3;
+    const g = x.createLinearGradient(0, topY, 0, bottom);
+    g.addColorStop(0, '#f0d58a'); g.addColorStop(0.5, '#cf9f45'); g.addColorStop(1, '#a07230');
+    x.fillStyle = g; x.fill();
+    x.restore();
+
+    // 2) pajas recortadas al trapecio, en tres pasadas
+    x.save();
+    x.beginPath(); outline(); x.closePath(); x.clip();
+    const straw = (n, colors, lw, a, lmin, lmax) => {
+      x.lineWidth = lw; x.lineCap = 'round';
+      for (let i = 0; i < n; i++) {
+        const px = rand(bx0, bx1);
+        const sy = rand(y0 - hAt(px), bottom - 3);
+        const ang = rand(-0.2, 0.2) + (px - mid) / B * 0.8;         // se abren hacia afuera, siguiendo la pendiente
+        const len = rand(lmin, lmax) * sc;
+        x.globalAlpha = a * rand(0.7, 1);
+        x.strokeStyle = colors[(Math.random() * colors.length) | 0];
+        x.beginPath(); x.moveTo(px, sy); x.lineTo(px + Math.sin(ang) * len, sy + Math.cos(ang) * len); x.stroke();
+      }
+      x.globalAlpha = 1;
+    };
+    straw(Math.round(B / 1.6), ['#8f6428', '#7a5420'], 1.1, 0.5, 7, 15);
+    straw(Math.round(B / 1.2), ['#c9973f', '#b8862f', '#d6a94c'], 1.3, 0.9, 8, 17);
+    straw(Math.round(B / 2.0), ['#f3dc96', '#e8c76f', '#fae9b0'], 1.1, 0.85, 7, 14);
+    // ataduras de soga (dos tiras onduladas que cruzan el alero)
+    x.strokeStyle = 'rgba(95,62,22,.6)'; x.lineWidth = 1.6; x.lineCap = 'butt';
+    [0.38, 0.72].forEach(f => {
+      const yy0 = topY * (1 - f) + bottom * f;
+      x.beginPath();
+      for (let px = bx0; px <= bx1; px += 3) {
+        const yy = yy0 + Math.sin(px * 0.35) * 0.9;
+        if (px === bx0) x.moveTo(px, yy); else x.lineTo(px, yy);
+      }
+      x.stroke();
+    });
+    x.restore();
+
+    // 3) cumbrera y costados: haz de paja con borde redondeado, y pelusas que asoman hacia afuera
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    const bundle = (lw, col) => { x.beginPath(); outline(); x.lineWidth = lw; x.strokeStyle = col; x.stroke(); };
+    bundle(6.2, 'rgba(110,72,24,.5)');
+    bundle(4.2, '#e2bd62');
+    bundle(1.4, 'rgba(255,242,190,.85)');
+    x.lineWidth = 1.1;
+    const edges = [[bx0, bottom, tx0, topY, -0.7071, -0.7071], [tx0, topY, tx1, topY, 0, -1], [tx1, topY, bx1, bottom, 0.7071, -0.7071]];
+    edges.forEach(([ax, ay, bx_, by_, nx, ny]) => {
+      const len = Math.hypot(bx_ - ax, by_ - ay);
+      for (let i = 0; i < Math.round(len / 6); i++) {
+        const t = Math.random(), px = ax + (bx_ - ax) * t, py = ay + (by_ - ay) * t, l = rand(2, 5) * sc;
+        x.strokeStyle = Math.random() < 0.5 ? '#e8c76f' : '#c9973f';
+        x.beginPath(); x.moveTo(px, py); x.lineTo(px + nx * l + rand(-1.2, 1.2), py + ny * l); x.stroke();
+      }
+    });
+
+    // 4) flecos: pajas sueltas que cuelgan de la base sobre la cara del cartel (largos irregulares)
+    const cols = ['#e8c76f', '#d6a94c', '#c9973f', '#f3dc96'];
+    for (let px = bx0 + 2; px <= bx1 - 2; px += rand(0.9, 1.6)) {
+      const long = Math.random() < 0.18;
+      const L = long ? rand(down * 0.6, down) : rand(2, down * 0.45);
+      const dx = rand(-1.6, 1.6);
+      x.lineWidth = 1.3;
+      x.strokeStyle = 'rgba(70,40,0,.28)';                    // sombrita
+      x.beginPath(); x.moveTo(px + 1, bottom - 1); x.lineTo(px + 1 + dx, bottom + L + 1.5); x.stroke();
+      x.strokeStyle = cols[(Math.random() * cols.length) | 0];
+      x.beginPath(); x.moveTo(px, bottom - 1); x.lineTo(px + dx, bottom + L); x.stroke();
+    }
+    return { c: cv, regions: [{ x0: tx0, span: Math.max(1, tx1 - tx0), topAt: () => h }], y0 };
+  }
+
   /* ───── medidas / sprites (al montar y cada vez que cambia el tamaño) ───── */
   function xmasResize(st) {
     const sec = st.section, host = st.host;
@@ -944,7 +1051,7 @@
     if (!W || !H) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const h2w = st.h2 ? st.h2.offsetWidth : 0;
-    const key = W + 'x' + H + 'x' + h2w + 'x' + dpr + (st.snowOn ? 's' + st.snowStyle : 'n');
+    const key = W + 'x' + H + 'x' + h2w + 'x' + dpr + (st.snowOn ? 's' + st.roof + st.snowStyle + (st.roof === 'paja' ? st.roofFrac.toFixed(2) : '') : 'n');
 
     const small = W < 520 || H < 80;
     const up = small ? 18 : 26, down = small ? 8 : 12;
@@ -1007,7 +1114,7 @@
       st.cap.width = Math.round(W * dpr);
       st.cap.height = Math.round(st.capH * dpr);
       st.capCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      st.snow = xmasSnowSprite(W, up, down, dpr, st.snowStyle);
+      st.snow = st.roof === 'paja' ? xmasRoofSprite(W, up, down, dpr, st.roofFrac) : xmasSnowSprite(W, up, down, dpr, st.snowStyle);
       const ng = clamp(Math.round(W / 150), 3, 9);
       for (let i = 0; i < ng; i++) {
         const rg = st.snow.regions[(Math.random() * st.snow.regions.length) | 0];
@@ -1064,7 +1171,7 @@
       for (let i = 0; i < st.glints.length; i++) {
         const g = st.glints[i];
         const a = Math.pow(Math.max(0, Math.sin(xmasT * g.s + g.p)), 6);
-        if (a > 0.05) xmasSpark(k, g.x, g.y, g.r, a * 0.9, '255,200,80');
+        if (a > 0.05) xmasSpark(k, g.x, g.y, g.r, a * 0.9, st.roof === 'paja' ? '255,246,215' : '255,200,80');
       }
       if (st.garland) {                                   // la nieve se ilumina donde cubre las bombillas
         const gl = st.garland, wm = xmasWarm(st.dpr), lim = st.snowDown + 4, dy = gl.shape === 'hang' ? 5.5 : 0;
@@ -1087,7 +1194,7 @@
     static get observedAttributes() {
       return ['text', 'icon', 'icon-type', 'icon-mobile', 'effect',
               'img', 'img-alt', 'img-max-height', 'img-max-width', 'img-max-height-mobile',
-              'img-mobile', 'img-effect', 'img-trigger', 'img-idle', 'img-class', 'img-play-class', 'lights', 'lights-style', 'snow', 'snow-style', 'canes',
+              'img-mobile', 'img-effect', 'img-trigger', 'img-idle', 'img-class', 'img-play-class', 'lights', 'lights-style', 'snow', 'snow-style', 'roof', 'roof-width', 'canes',
               'png-src', 'png-count', 'png-size', 'png-width', 'png-height', 'png-effect', 'png-speed',
               'svg-shape', 'svg-color', 'svg-count', 'svg-size',
               'glow-color', 'rays-color', 'rays-count',
@@ -1145,7 +1252,7 @@
       const st = {
         host: this, section, h2: section.querySelector('.md3-headline'),
         inner, canvas, ctx: canvas.getContext('2d'),
-        cap: null, capCtx: null, snowOn: this._snowWanted(), snowStyle: this._snowStyle(), snowDown: 0, snow: null,
+        cap: null, capCtx: null, roof: this._roofKind(), roofFrac: this._roofWidth(), snowOn: this._roofKind() !== 'none', snowStyle: this._snowStyle(), snowDown: 0, snow: null,
         canesOn: this._canesWanted(),
         visible: true, W: 0, H: 0, stars: [], glints: [],
         lights: this._lightsWanted(), lightsStyle: this._lightsStyle(), garland: null
@@ -1234,6 +1341,32 @@
                da festones y, sin esa clase, el estilo es americano (cable recto).
                Sinónimos: festones = swag/curvas/guirnalda · americano = american/recto/line.
        Todo esto solo se dibuja con el tema Navidad activo. */
+    /* QUÉ VA SOBRE EL CARTEL ("techo")
+       roof="nieve" | "paja" | "none" en el título manda (sinónimos: paja = techo/pesebre/thatch · none = off/no).
+       Si no está: snow-style="paja" también vale; luego <html class="techo-paja-titulos"> pone paja en todos;
+       luego snow="off" o <html class="sin-nieve-titulos"> la apagan; y por defecto hay nieve. */
+    _roofKind() {
+      const n = v => (v || '').trim().toLowerCase();
+      const r = n(this.getAttribute('roof'));
+      if (['paja', 'techo', 'pesebre', 'thatch', 'straw'].includes(r)) return 'paja';
+      if (['nieve', 'snow'].includes(r)) return 'nieve';
+      if (['none', 'off', 'no', 'ninguno', 'false', '0'].includes(r)) return 'none';
+      if (['paja', 'techo', 'pesebre', 'thatch'].includes(n(this.getAttribute('snow-style')))) return 'paja';
+      const sn = n(this.getAttribute('snow'));
+      if (['off', 'no', 'false', '0'].includes(sn)) return 'none';
+      if (['on', 'si', 'sí', 'true', '1'].includes(sn)) return 'nieve';
+      const cl = document.documentElement.classList;
+      if (cl.contains('techo-paja-titulos')) return 'paja';
+      return cl.contains('sin-nieve-titulos') ? 'none' : 'nieve';
+    }
+    // ancho del techo de paja como fracción del cartel: roof-width="33%" (por defecto 1/3); acepta "40%", "0.4" o "40"
+    _roofWidth() {
+      const raw = (this.getAttribute('roof-width') || '').trim();
+      let v = parseFloat(raw);
+      if (!isFinite(v)) return 1 / 3;
+      if (raw.includes('%') || v > 1) v = v / 100;
+      return clamp(v, 0.15, 1);
+    }
     _snowWanted() {
       const a = (this.getAttribute('snow') || '').trim().toLowerCase();
       if (a === 'off' || a === 'no' || a === 'false' || a === '0') return false;
@@ -1241,15 +1374,28 @@
       return !document.documentElement.classList.contains('sin-nieve-titulos');
     }
     /* BASTONES del canvas: por defecto se dibujan. No se dibujan si usás tus propios PNG, es decir,
-       cuando hay effect="floating-png" con png-src (los PNG flotan en lugar de los dibujados).
+       cuando hay png-src (los PNG flotan en lugar de los dibujados).
        canes="on"|"off" fuerza una u otra cosa (con "on" se dibujan los dos). */
+    /* PNG FLOTANTES: de dónde salen las imágenes.
+       1) png-src del propio título (manda siempre)
+       2) si no tiene: la lista global window.TEMA_NAVIDAD.png ('a.png, b.png' o un array), usada por los
+          títulos con effect="floating-png" o por TODOS si el <html> tiene la clase flotantes-titulos.
+       Los valores por defecto de cantidad, movimiento, tamaño y velocidad también pueden venir de
+       window.TEMA_NAVIDAD (pngCount, pngEffect, pngWidth, pngSpeed); el atributo del título gana. */
+    _pngSrc() {
+      const own = (this.getAttribute('png-src') || '').trim();
+      if (own) return own;
+      const g = TN().png;
+      const list = (Array.isArray(g) ? g.join(',') : (g ? String(g) : '')).trim();
+      if (!list) return '';
+      const eff = (this.getAttribute('effect') || '').split(/\s+/);
+      return (eff.includes('floating-png') || document.documentElement.classList.contains('flotantes-titulos')) ? list : '';
+    }
     _canesWanted() {
       const a = (this.getAttribute('canes') || '').trim().toLowerCase();
       if (a === 'off' || a === 'no' || a === 'false' || a === '0') return false;
       if (a === 'on' || a === 'si' || a === 'sí' || a === 'true' || a === '1') return true;
-      const eff = (this.getAttribute('effect') || '').split(/[\s,]+/);
-      const ownPng = eff.includes('floating-png') && !!(this.getAttribute('png-src') || '').trim();
-      return !ownPng;
+      return !this._pngSrc();
     }
     /* ESTILO DE NIEVE  snow-style="manto" (por defecto: todo el borde, con goterones)
                        · "esquina" / "esquina-der" (montón en la esquina derecha) · "esquina-izq" · "esquinas" (las dos) */
@@ -1298,9 +1444,10 @@
     _syncOptions() {
       const st = this._xmas;
       if (!st) return;
-      const snow = this._snowWanted(), sstyle = this._snowStyle();
-      if (snow !== st.snowOn || sstyle !== st.snowStyle) {
+      const roof = this._roofKind(), sstyle = this._snowStyle(), snow = roof !== 'none';
+      if (roof !== st.roof || sstyle !== st.snowStyle) {
         const hadCap = !!st.cap;
+        st.roof = roof;
         st.snowOn = snow;
         st.snowStyle = sstyle;
         if (snow && !hadCap) this._addSnowCanvas(st);
@@ -1352,6 +1499,8 @@
 
       const effects = effectRaw.split(/\s+/).map(s => s.trim()).filter(Boolean)
                                .filter(e => ALL_EFFECTS.includes(e));
+      // png-src por sí solo ya activa floating-png (no hace falta escribirlo en effect)
+      if (this._pngSrc() && !effects.includes('floating-png')) effects.push('floating-png');
       const hasEffect = (e) => effects.includes(e);
       const anyEffect = effects.length > 0;
 
@@ -1844,25 +1993,25 @@
                      "mix" = un movimiento al azar para cada imagen.
          png-speed   multiplicador de velocidad (1 = normal, 2 = el doble, 0.5 = la mitad)    */
     _startFloatingPng(fxLayer) {
-      const raw = (this._get('png-src', '') || '').trim();
+      const raw = this._pngSrc();
       if (!raw) return;
       // las URL "data:" llevan comas: se toman enteras
       const srcs = raw.startsWith('data:') ? [raw] : raw.split(/[,|]/).map(x => x.trim()).filter(Boolean);
       if (!srcs.length) return;
 
-      const count  = Math.min(20, Math.max(1, parseInt(this._get('png-count', String(Math.max(6, srcs.length)))) || 6));
-      const pW     = this._get('png-width',  '');
-      const pH     = this._get('png-height', '');
-      const pSize  = this._get('png-size',   '');
+      const count  = Math.min(20, Math.max(1, parseInt(this._get('png-count', String(TN().pngCount || Math.max(6, srcs.length)))) || 6));
+      const pW     = this._get('png-width',  TN().pngWidth  || '');
+      const pH     = this._get('png-height', TN().pngHeight || '');
+      const pSize  = this._get('png-size',   TN().pngSize   || '');
       const widthCss  = pW || (!pH ? (pSize || '48px') : 'auto');
       const heightCss = pH || 'auto';
 
       const EFFECTS = ['float', 'chaos', 'bounce', 'fall', 'sway', 'spin', 'pulse', 'drift'];
-      const effTokens = (this._get('png-effect', 'float') || 'float').toLowerCase().split(/[\s,|]+/).filter(Boolean);
+      const effTokens = (this._get('png-effect', TN().pngEffect || 'float') || 'float').toLowerCase().split(/[\s,|]+/).filter(Boolean);
       const mix = effTokens.includes('mix');
       let effList = effTokens.filter(e => EFFECTS.includes(e));
       if (!effList.length) effList = ['float'];
-      const speed = Math.max(0.2, parseFloat(this._get('png-speed', '1')) || 1);
+      const speed = Math.max(0.2, parseFloat(this._get('png-speed', String(TN().pngSpeed || 1))) || 1);
 
       const W = fxLayer.offsetWidth || 600, H = fxLayer.offsetHeight || 90;
       const r1 = (a, b) => a + Math.random() * (b - a);
@@ -1995,7 +2144,13 @@
 
   // Cambios en <html> (data-st-theme o la clase tema-navidad): se re-evalúa el tema de cada título
   // SIN reconstruirlos.
+  let lastFlotantes = document.documentElement.classList.contains('flotantes-titulos');
   new MutationObserver(() => {
-    document.querySelectorAll('section-title').forEach(el => { if (el._applyTheme) el._applyTheme(); });
+    const flot = document.documentElement.classList.contains('flotantes-titulos');
+    const redraw = flot !== lastFlotantes;                 // cambió el interruptor de PNG flotantes globales
+    lastFlotantes = flot;
+    document.querySelectorAll('section-title').forEach(el => {
+      if (redraw && el._render) el._render(); else if (el._applyTheme) el._applyTheme();
+    });
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-st-theme', 'class'] });
 })();

@@ -8,6 +8,17 @@
  *
  *  Al quitar la clase se elimina todo (canvas, animación y logo): vuelve el estándar.
  *
+ *  Configuración opcional (ANTES de cargar este script):
+ *    <script>
+ *      window.TEMA_NAVIDAD = {
+ *        logo:            './logos/logo-navidad.png',      // logo del navbar
+ *        titulo:          './logos/titulo-cristal.webp',   // imagen del título (clase titulo-imagen)
+ *        footerLogo:      './navidad/footer-logo.png',     // reemplaza al logo de ARRIBA del footer
+ *        footerLogoWidth: '260px'                          // (opcional) ancho máximo de ese logo
+ *      };
+ *    </script>
+ *    Si alguna imagen no carga, vuelve la original y se avisa en la consola (F12).
+ *
  *  Interruptor del título (independiente, solo con tema-navidad activo):
  *    <html class="tema-navidad titulo-imagen">  → el texto "San Luis Gonzaga" del header se
  *       reemplaza por la imagen (por defecto ./logos/titulo-cristal.webp, con respaldo .png).
@@ -46,6 +57,8 @@
   var CLS = 'tema-navidad';
   var CFG = window.TEMA_NAVIDAD || {};
   var LOGO = CFG.logo || './logos/logo-navidad.png';
+  var FOOTER_LOGO = CFG.footerLogo || '';                      // logo que reemplaza al de arriba del footer (opcional)
+  var FOOTER_LOGO_W = CFG.footerLogoWidth || '';                // ancho máximo opcional del logo del footer, ej. '240px'
   var TITULO = CFG.titulo || './logos/titulo-cristal.webp';   // imagen que reemplaza el texto del título (clase titulo-imagen)
   var LEN_MAX = 11;                       // largo máximo del hilo de los colgantes (px); bajarlo = hilos más cortos
   var HANG = 56;                          // alto extra bajo la tira para los adornos colgantes (px)
@@ -541,6 +554,7 @@
     }
   }
   function onLogoError() {                                // si el PNG navideño no existe, vuelve el logo de siempre
+    console.warn('[tema-navidad] no se pudo cargar el logo navideño (' + LOGO + '): se mantiene el original. Revisá la ruta o definila con window.TEMA_NAVIDAD = { logo: "..." }.');
     var img = logoImg();
     if (img && img.hasAttribute('data-logo-original')) swapLogo(false);
   }
@@ -565,6 +579,7 @@
       im.addEventListener('error', function () {
         if (/\.webp(\?.*)?$/i.test(im.getAttribute('src'))) { im.src = im.getAttribute('src').replace(/\.webp/i, '.png'); return; }
         titleFailed = true;                                // no insistir hasta que se vuelva a encender
+        console.warn('[tema-navidad] no se pudo cargar la imagen del título (' + TITULO + '): vuelve el texto. Revisá la ruta o definila con window.TEMA_NAVIDAD = { titulo: "..." }.');
         swapTitle(false);
       });
       im.src = TITULO;
@@ -582,6 +597,40 @@
     var want = root.classList.contains('titulo-imagen');
     if (!want) titleFailed = false;
     swapTitle(want);
+  }
+
+  /* ───────────── logo de arriba del footer (opcional: window.TEMA_NAVIDAD = { footerLogo: '...' }) ─────────────
+     Reemplaza la imagen del enlace .footer-logo-link (el isotipo que está arriba del footer) mientras el
+     tema esté activo, y la restaura al desactivarlo. Si no se define footerLogo, no se toca nada. */
+  function footerLogoImg() { return document.querySelector('.footer .footer-logo-link img'); }
+
+  function onFooterLogoError() {
+    console.warn('[tema-navidad] no se pudo cargar el logo del footer (' + FOOTER_LOGO + '): se mantiene el original. Revisá la ruta.');
+    swapFooterLogo(false);
+  }
+
+  function swapFooterLogo(on) {
+    if (!FOOTER_LOGO) return;
+    var img = footerLogoImg();
+    if (!img) return;
+    if (on) {
+      if (!img.hasAttribute('data-footer-logo-original')) {
+        img.setAttribute('data-footer-logo-original', img.getAttribute('src') || '');
+        img.setAttribute('data-footer-logo-style', img.getAttribute('style') || '');
+        if (img.hasAttribute('srcset')) { img.setAttribute('data-footer-logo-srcset', img.getAttribute('srcset')); img.removeAttribute('srcset'); }
+      }
+      img.addEventListener('error', onFooterLogoError);
+      img.src = FOOTER_LOGO;
+      if (FOOTER_LOGO_W) img.style.maxWidth = FOOTER_LOGO_W;
+    } else if (img.hasAttribute('data-footer-logo-original')) {
+      img.removeEventListener('error', onFooterLogoError);
+      img.src = img.getAttribute('data-footer-logo-original');
+      var st = img.getAttribute('data-footer-logo-style');
+      if (st) img.setAttribute('style', st); else img.removeAttribute('style');
+      if (img.hasAttribute('data-footer-logo-srcset')) { img.setAttribute('srcset', img.getAttribute('data-footer-logo-srcset')); img.removeAttribute('data-footer-logo-srcset'); }
+      img.removeAttribute('data-footer-logo-original');
+      img.removeAttribute('data-footer-logo-style');
+    }
   }
 
   /* ───────────── start / stop ───────────── */
@@ -612,6 +661,7 @@
 
     var pre = new Image(); pre.src = LOGO;                // precarga para evitar parpadeo
     swapLogo(true);
+    swapFooterLogo(true);
     syncTitle();
 
     if (mqReduce.matches) {
@@ -634,6 +684,7 @@
     layers.forEach(function (L) { if (L.canvas.parentNode) L.canvas.parentNode.removeChild(L.canvas); });
     layers = [];
     swapLogo(false);
+    swapFooterLogo(false);
     swapTitle(false);
   }
 

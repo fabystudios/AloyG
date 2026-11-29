@@ -88,12 +88,21 @@ Todos estos interruptores son clases del `<html>` y **requieren `tema-navidad`**
 ```html
 <script>
   window.TEMA_NAVIDAD = {
-    logo:   './navidad/logo-navidad.png',
-    titulo: './navidad/titulo-cristal.webp'
+    logo:            './navidad/logo-navidad.png',     // logo del navbar
+    titulo:          './navidad/titulo-cristal.webp',  // imagen del título (clase titulo-imagen)
+    footerLogo:      './navidad/footer-logo.png',      // reemplaza al logo de ARRIBA del footer
+    footerLogoWidth: '260px',                          // (opcional) ancho máximo de ese logo
+    png:             ['./navidad/estrella.png', './navidad/bola.png']   // PNG flotantes de los títulos (ver 5.4)
   };
 </script>
 <script src="js/tema-navidad.js" defer></script>
 ```
+
+### 4.1 bis. Logo de arriba del footer
+
+Con `footerLogo` en `window.TEMA_NAVIDAD` (ver el bloque de arriba), el isotipo que está arriba del footer se reemplaza **mientras el tema esté activo** y se restaura al desactivarlo. Si no definís `footerLogo`, no se toca nada. `footerLogoWidth` es opcional (por defecto se mantiene el ancho máximo que ya tenía, 320 px).
+
+> Si alguna imagen (logo, título o logo del footer) no carga, vuelve la original **y se avisa en la consola** (F12): el mensaje dice qué ruta falló.
 
 ### 4.2 Luces del header
 
@@ -165,13 +174,55 @@ Sinónimos que también se aceptan (mayúsculas o minúsculas): festones = `swag
 
 Al apagarla se elimina su canvas. Se puede cambiar en vivo.
 
+**Estilo de la nieve** (atributo `snow-style` del título):
+
+| Valor | Cómo se ve |
+|---|---|
+| `manto` (por defecto) | Nieve en **todo el borde superior**, con goterones irregulares que cuelgan sobre el cartel. |
+| `esquina` o `esquina-der` | Un **montón en la esquina derecha**, que se va afinando hacia el centro. El resto del borde queda limpio. |
+| `esquina-izq` | Lo mismo en la esquina izquierda. |
+| `esquinas` | Un montón en cada esquina. |
+
+Con nieve en esquina, la fila de luces de arriba queda a la vista fuera del montón y tapada parcialmente dentro de él.
+
+### 5.3 bis. Techito de paja (estilo pesebre) en lugar de la nieve
+
+Un techito de paja en forma de **trapecio**, apoyado en el centro del borde superior del cartel:
+
+- **Centrado** y con un ancho de **1/3 del cartel** (se cambia con `roof-width`).
+- **Base abajo**, con flecos de paja que cuelgan sobre la cara del cartel, y **laterales a 45°** respecto de la base.
+- Cientos de pajas que se abren hacia afuera, dos ataduras de soga y un haz de paja reforzando la cumbrera y los costados.
+
+Ocupa el lugar de la nieve (nunca van las dos). El resto del borde superior queda libre.
+
+| Dónde | Cómo |
+|---|---|
+| Un título | `roof="paja"` (sinónimos: `techo`, `pesebre`) |
+| Todos los títulos | `<html class="techo-paja-titulos">` |
+| Volver a nieve en un título | `roof="nieve"` |
+| Ni nieve ni paja | `roof="none"` (o `snow="off"`) |
+
+**Ancho del techo:** `roof-width="33%"` (por defecto, un tercio). Acepta `"50%"`, `"0.5"` o `"50"`; el mínimo es 15 % y el máximo 100 %.
+
+```html
+<section-title text="Pesebre" roof="paja" roof-width="45%"></section-title>
+```
+
+**Prioridad de qué va sobre el cartel:** `roof` del título › `snow-style="paja"` › `snow` (`off` apaga, `on` fuerza nieve) › clase `techo-paja-titulos` › clase `sin-nieve-titulos` › nieve por defecto.
+
+Las luces del título se esconden bajo los flecos de la paja igual que bajo la nieve, y la paja se tiñe con un resplandor cálido donde tapa una bombilla.
+
+```html
+<section-title text="Pesebre" icon="church" roof="paja"
+               lights="on" lights-style="led"></section-title>
+```
+
 ### 5.4 Bastones de caramelo
 
 | Situación | Resultado |
 |---|---|
 | Por defecto | El canvas dibuja bastones chicos que **flotan** a cada lado del título (hasta 2 por lado). No se dibujan si no hay sitio libre (títulos largos en celulares). |
-| `effect="floating-png"` + `png-src="..."` | Flotan **tus PNG** y el canvas **no** dibuja bastones. |
-| Solo `png-src`, sin el efecto | No aparece ningún PNG, así que el canvas **conserva** sus bastones. |
+| `png-src="..."` (alcanza solo; ya no hace falta `effect="floating-png"`) | Flotan **tus PNG** y el canvas **no** dibuja bastones. |
 | `canes="on"` | Se ven **los dos** (canvas + tus PNG). |
 | `canes="off"` | Ningún bastón. |
 
@@ -219,6 +270,30 @@ Al apagarla se elimina su canvas. Se puede cambiar en vivo.
 - Un valor de `png-effect` que no existe se ignora y usa `float`.
 - `bounce` y `drift` usan el ancho y el alto del cartel (unidades `cqw` y `cqh`), así que se adaptan solos a cualquier pantalla. Los navegadores de 2023 en adelante las soportan; en uno más viejo esas dos imágenes quedarían quietas.
 - Con `prefers-reduced-motion` no se anima nada.
+**PNG flotantes configurables desde `window` (igual que el logo del footer):**
+
+```html
+<head>
+  <script>
+    window.TEMA_NAVIDAD = {
+      png:       ['./navidad/estrella.png', './navidad/bola.png', './navidad/regalo.png'],  // lista (o 'a.png, b.png')
+      pngCount:  6,            // cantidad (opcional)
+      pngEffect: 'float, fall',// movimiento(s) (opcional)
+      pngWidth:  '40px',       // tamaño (opcional)
+      pngSpeed:  1             // velocidad (opcional)
+    };
+  </script>
+  <!-- ...y después los scripts -->
+</head>
+```
+
+- Con esa lista global, **cada título con `effect="floating-png"`** muestra esos PNG **sin repetir `png-src`**.
+- Para que lo usen **todos** los títulos de una vez: `<html class="tema-navidad flotantes-titulos">`.
+- `png-src`, `png-count`, `png-effect`, `png-width` y `png-speed` de un título **ganan** sobre la configuración global.
+- ⚠️ El `<script>` con `window.TEMA_NAVIDAD` debe ir **antes** de cargar `section-title.js` (lo más seguro es en el `<head>`): el componente lee la configuración al dibujar cada título.
+- Si el título tiene PNG (propios o globales), los bastones del canvas no se dibujan, igual que antes.
+
+- `png-src` y `img` (imagen tras el título) **se pueden usar a la vez** en el mismo título: la imagen va junto al texto y los PNG flotan por el cartel.
 - Con el tema Navidad las **estrellas ya vienen incluidas**: no hace falta `effect="stars"` (duplica la capa y gasta más).
 
 ### 5.5 Imagen después del título
@@ -276,6 +351,8 @@ Al apagarla se elimina su canvas. Se puede cambiar en vivo.
 | `luces-titulos-led` | Títulos | Estilo LED por defecto. |
 | `luces-led` | Header **y** títulos | Estilo LED (solo elige el estilo, no enciende). |
 | `sin-nieve-titulos` | Títulos | Apaga la nieve en todos. |
+| `techo-paja-titulos` | Títulos | Techito de paja en lugar de nieve en todos. |
+| `flotantes-titulos` | Títulos | PNG flotantes (lista global `window.TEMA_NAVIDAD.png`) en todos. |
 | `footer-paneles` | Footer | Paneles de vidrio (no es navideño). |
 
 ### Atributos de `<section-title>` específicos del tema
@@ -286,6 +363,9 @@ Al apagarla se elimina su canvas. Se puede cambiar en vivo.
 | `lights` | `on` · `off` (o un estilo) |
 | `lights-style` | `americano` · `festones` · `led` |
 | `snow` | `on` · `off` |
+| `snow-style` | `manto` · `esquina` · `esquina-izq` · `esquinas` |
+| `roof` | `nieve` · `paja` · `none` (qué va sobre el cartel) |
+| `roof-width` | Ancho del techo de paja: `33%` (por defecto) |
 | `canes` | `on` · `off` |
 | `png-src`, `png-count`, `png-effect`, `png-speed` | PNG propios y su movimiento (sección 5.4) |
 
@@ -346,6 +426,7 @@ Al apagarla se elimina su canvas. Se puede cambiar en vivo.
 | Imagen | Se muestra a | Tamaño recomendado | Peso objetivo |
 |---|---|---|---|
 | **Logo navideño** | ~96 px de alto (desktop), ~62 px (mobile) | Unos **260 px de alto** (3× lo que se muestra) | < 150 KB |
+| **Logo de arriba del footer** (`footerLogo`) | hasta 320 px de ancho (configurable con `footerLogoWidth`) | Unos **640–780 px de ancho** | < 150 KB |
 | **Título como imagen** | ~232 × 56 px (desktop), ~157 × 38 px (mobile) | **720 px de ancho** (≈ 720 × 174) | < 100 KB (WebP ≈ 50 KB) |
 | **Bastón PNG** (`png-src`) | 40–80 px | 2–3× lo que muestres (ej. 120 px) | pocos KB |
 | **Imagen tras el título** (`img`) | hasta 80 px de alto (56 en mobile) | ~240 px de alto | < 100 KB |
@@ -451,7 +532,46 @@ Mediciones relativas hechas en un entorno **más lento que un navegador real** (
 
 ---
 
-## 11. Glosario de nombres
+## 11. Configuración recomendada: header + 3 separadores
+
+El archivo `configuracion-navidad.html` trae el bloque listo para pegar. Resumen:
+
+**Header:** `<html class="footer-paneles tema-navidad titulo-imagen luces-header luces-header-led">`
+
+| Separador | Nieve | Luces | PNG / imagen | Idea |
+|---|---|---|---|---|
+| **② Últimas Novedades** (destacado) | Manto con goterones | Americano (cable recto, tapado un poco por la nieve) | Estrella, bola y regalo flotando y deambulando (`float, chaos`) | El protagonista: tiene todo. |
+| **③ Avisos** (cálido) | Montón en la esquina derecha | LED sin cable | Gorro junto al título, que flota y se sacude al tocarlo; bastones del canvas | Detalle simpático y táctil. |
+| **④ Misas y Horarios** (liviano) | Sin nieve en el borde | Festones | Ocho copos cayendo despacio (`fall`) | Más limpio, da respiro. |
+
+**Por qué esta combinación:**
+
+- **Jerarquía:** el header es lo más elaborado (imagen de cristal + luces LED). Entre los separadores, uno se destaca y los otros dos son progresivamente más calmos. Si todos tienen todo, nada se destaca.
+- **Un solo mensaje por cartel:** como máximo tres rasgos fuertes a la vez (nieve, luces, PNG en movimiento). El ② es la excepción a propósito.
+- **Paleta coherente:** rojo, nieve blanca, dorado y luz cálida. Los PNG deberían respetar esos colores.
+- **Rendimiento:** luces solo en el header y en tres títulos. El resto de los títulos queda sin luces y sin PNG, y aun así sale navideño.
+- **Movimiento con criterio:** `float` y `fall` para casi todo; `chaos` en una o dos piezas; `bounce` mejor evitarlo en muchas a la vez, porque distrae.
+
+**PNG a preparar** (nombres provisorios; reemplazalos por los tuyos):
+
+| Archivo | Qué es | Tamaño sugerido (alto) | Se usa en |
+|---|---|---|---|
+| `./navidad/estrella.png` | Estrella dorada | ~130 px | ② |
+| `./navidad/bola-dorada.png` | Bola de Navidad dorada | ~130 px | ② |
+| `./navidad/regalo.png` | Regalo con moño | ~130 px | ② |
+| `./navidad/gorro.png` | Gorro de Papá Noel | ~240 px | ③ (junto al título) |
+| `./navidad/copo.png` | Copo de nieve (blanco o celeste claro) | ~64 px | ④ |
+| `./navidad/copo2.png` | Otro copo, de forma distinta | ~64 px | ④ |
+| `./navidad/campana.png` | Campana dorada | ~130 px | ⑤ |
+| `./navidad/footer-logo.png` | Logo que reemplaza al de arriba del footer | ~700 px de ancho | `window.TEMA_NAVIDAD.footerLogo` |
+
+Extras por si querés sumar variedad: `candy.png` (bastón), `campana.png`, `acebo.png`, `bola-roja.png`.
+
+Todos con **fondo transparente**, un mismo estilo de ilustración, sin sombra incluida (el sitio ya agrega una suave) y de pocos KB (WebP o PNG optimizado).
+
+---
+
+## 12. Glosario de nombres
 
 | Nombre | Significa |
 |---|---|

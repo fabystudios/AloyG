@@ -159,9 +159,12 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 <script>
   window.TEMA_NAVIDAD = {
     logo:   './logos/logo-navi2.webp',
-    titulo: './logos/lenci-marca-navi.webp'
+    titulo: './logos/lenci-marca-navi.webp',
+    footerLogo:      './logos/logo-footer-navidad.png',
+    footerLogoWidth: '260px'      // opcional
   };
 </script>
+
   <!-- Adornos navideños en canvas: solo actúan si <html> tiene la clase tema-navidad -->
   <script src="js/tema-navidad.js" defer></script>
   <script src="./components/section-title.js" defer></script>
@@ -1188,9 +1191,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                img-alt="snowman"
                img-idle="float"
                img-effect="wiggle"
-              
+               roof="paja"               
                effect="fairy-dust" 
-
                png-src="./navidad/stars.png"
                png-count="5" png-height="36px"
                >
@@ -1198,18 +1200,20 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 <!-- ② SEPARADOR DESTACADO — el protagonista: goterones + luces americanas + PNG flotando -->
 <section-title text="Novedades"
-               icon="campaign"    
+               icon="campaign"  
                lights="on" lights-style="americano"
                snow-style="manto"
                img="./navidad/donkey.png"
-                              img-alt="Gorro navideño"
+               img-alt="Gorro navideño"
                img-idle="float"
                img-effect="wiggle"
                effect="floating-png"
                png-src="./navidad/real-tree.png, ./navidad/fence.png"
                png-count="6"
                png-effect="float"
-               png-width="50px">
+               png-width="50px"
+               icon-mobile="off"
+               >
 </section-title>
 <!--
    Nieve en TODO el borde, con goterones (snow-style="manto" es el valor por defecto).
@@ -1286,7 +1290,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                    png-src="./navidad/muerdago2.png"
                  
 ></section-title>
-
+<!-- aca  -->
   <section-title    
                    text="Últimas Novedades"
                    icon="campaign"  
