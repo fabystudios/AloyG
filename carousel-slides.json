@@ -1,4 +1,19 @@
 [
+          {
+    "id": "adviento",
+    "position": 1,
+    "hasVideo": false,
+    "link": "",
+    "time": { "desktop": 6, "mobile": 6 },
+    "desktop": {
+      "type": "image",
+      "src": "./slides2/adv_desk.webp"
+    },
+    "mobile": {
+      "type": "image",
+      "src": "./slides2/adv_mob.webp"
+    }
+  },
         {
     "id": "ermita",
     "position": -1,
@@ -80,7 +95,7 @@
 
                       {
     "id": "alias",
-    "position": 1,
+    "position": 3,
     "hasVideo": false,
     "link": "#",
     "time": { "desktop": 5, "mobile": 5 },
