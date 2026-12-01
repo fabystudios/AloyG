@@ -158,13 +158,15 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 <!-- <script> window.TEMA_NAVIDAD = { logo: './logos/navi-opt.png'} </script> -->
 <script>
   window.TEMA_NAVIDAD = {
-    logo:   './logos/logo-navi2.webp',
-    titulo: './logos/lenci-marca-navi.webp',
+    logo:   './logos/pino-logo.webp',
+    titulo: './logos/pino-titulo.webp',
     footerLogo:      './logos/cristal-marca-opt.png',
     footerLogoWidth: '260px',     // opcional
     botonFlotante: './navidad/pesebre-flot.png'
 
   };
+  //  logo:   './logos/logo-navi2.webp',     titulo: './logos/lenci-marca-navi.webp',
+
 </script>
   <!-- Adornos navideños en canvas: solo actúan si <html> tiene la clase tema-navidad -->
   <script src="js/tema-navidad.js" defer></script>
@@ -1689,13 +1691,22 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
 
 <!-- --------- -->
+    <video-card-frame
+    video="./eva/1-12.mp4"
+    frame="./eva/frame-gold.png"
+    badge="Martes"
+    titulo="1 de Diciembro"
+    style="width:auto; flex:0 0 auto;"
+  
+  ></video-card-frame>
+
    <video-card-frame
     video="./eva/30-11.mp4"
     frame="./eva/frame-gold.png"
     badge="Lunes"
     titulo="30 de Noviembre"
     style="width:auto; flex:0 0 auto;"
-  
+    hide-mobile
   ></video-card-frame>
 
   <video-card-frame
@@ -1716,14 +1727,6 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
     hide-mobile
   ></video-card-frame>
 
-  <video-card-frame
-    video="./eva/27-11.mp4"
-    frame="./eva/frame-gold.png"
-    badge="Viernes"
-    titulo="27 de Noviembre"
-    style="width:auto; flex:0 0 auto;"
-    hide-mobile
-  ></video-card-frame>
 
 
 </div>  
