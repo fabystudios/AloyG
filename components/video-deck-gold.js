@@ -30,19 +30,36 @@
  * ATRIBUTOS (todos opcionales):
  *   mode            — fan | stack | carousel | wallet | grid
  *   card-width      — ancho de cada carta. Default: 260px (máx. 60vw en mobile).
+ *   spread          — (fan) apertura del abanico. 1 = default, 1.3 más abierto, 0.7 más cerrado.
+ *                     Si el abanico no entra en el ancho de su contenedor, se cierra solo.
+ *   front           — (fan) qué carta queda al frente: first | last | un número (1 = la primera) |
+ *                     center (default: la del medio). Las demás se acomodan alrededor, en su orden.
+ *                     (En `stack` la que queda arriba ya es la primera del HTML; en `wallet`, también.)
+ *   peek            — (wallet) px visibles de cada carta de atrás. Default: 72.
+ *   columns         — (grid) cantidad de columnas (máximo por fila), 1 a 4. Default: 2.
+ *   balance         — (grid) reparte las cartas en filas parejas: con columns="4" y 6 cartas
+ *                     quedan 3 + 3 (sin balance serían 4 + 2); con 5 quedan 3 + 2; con 8, 4 + 4.
+ *   last-row        — (grid) "center" (default) centra la última fila si queda incompleta;
+ *                     "start" la deja pegada a la izquierda.
  *   expanded-width  — ancho máximo (px) de la carta abierta. Default: 440.
  *   close-on-end    — "false" para que la carta NO vuelva sola al terminar el video.
  *   close-position  — dónde va la ✕ (círculo dorado): top-right (default) | top-left.
  *   expanded-width-desktop — ancho máximo (px) del modal apaisado en desktop. Default: 1100.
  *
+ * DISTINTO EN MOBILE Y EN DESKTOP:
+ *   mode, card-width, spread, front, peek, columns, balance y last-row aceptan una variante por pantalla con el
+ *   sufijo -mobile (< 769px) o -desktop (>= 769px). Si no se indica nada, vale el atributo general
+ *   y queda igual en los dos. Ejemplos:
+ *     <video-deck-gold mode="fan">                                   igual en mobile y desktop
+ *     <video-deck-gold mode="fan" mode-desktop="grid" columns-desktop="4" balance-desktop>
+ *                                         mobile: abanico · desktop: grilla de hasta 4 por fila, pareja
+ *     <video-deck-gold spread-mobile="0.8" spread-desktop="1.3">     abanico más cerrado en mobile
+ *   Al cruzar el punto de corte (ej. girar el celular), el mazo cambia de estilo solo.
+ *
  * VIDEO APAISADO EN DESKTOP:
  *   El mazo se ve igual (cartas verticales). Si una <video-card-gold> trae `video-desktop`
  *   (y opcional `poster-desktop`), al elegirla en desktop (>= 769px) el modal se hace apaisado
  *   y reproduce ese video; en mobile, o sin la prop, se sigue viendo la carta vertical.
- *   spread          — (fan) apertura del abanico. 1 = default, 1.3 más abierto, 0.7 más cerrado.
- *                     Si el abanico no entra en el ancho de su contenedor, se cierra solo.
- *   peek            — (wallet) px visibles de cada carta de atrás. Default: 72.
- *   columns         — (grid) cantidad de columnas, 1 a 4. Default: 2.
  *
  * API:
  *   deck.open(index) · deck.close() · deck.isOpen
@@ -59,7 +76,7 @@
 
 (() => {
 const MODES = ['fan', 'stack', 'carousel', 'wallet', 'grid'];
-const VARS = ['x', 'y', 'r', 's', 'o', 'z'].map(v => '--vdg-' + v);
+const VARS = ['x', 'y', 'r', 's', 'o', 'z', 'gc'].map(v => '--vdg-' + v);
 
 /* Fondo glass + botón ✕, montados en <body>: no dependen de ningún contenedor de la página
    (transform / overflow / z-index) y quedan siempre por encima. */
@@ -111,8 +128,8 @@ _tpl.innerHTML = `
     padding: 28px 0 36px;
     max-width: 100%;
   }
-  :host([mode="carousel"]) { padding: 0; }
-  :host([mode="grid"]) { padding: 12px 0 24px; }
+  :host([data-mode="carousel"]) { padding: 0; }
+  :host([data-mode="grid"]) { padding: 12px 0 24px; }
 
   /* Escenario: reserva el alto de UNA carta (9:16). Las demás se apilan encima. */
   .stage {
@@ -123,7 +140,7 @@ _tpl.innerHTML = `
     margin: 0 auto var(--vdg-extra, 0px);
   }
 
-  :host([mode="carousel"]) .stage {
+  :host([data-mode="carousel"]) .stage {
     width: 100%;
     aspect-ratio: auto;
     margin: 0;
@@ -136,14 +153,15 @@ _tpl.innerHTML = `
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
-  :host([mode="carousel"]) .stage::-webkit-scrollbar { display: none; }
+  :host([data-mode="carousel"]) .stage::-webkit-scrollbar { display: none; }
 
-  :host([mode="grid"]) .stage {
+  :host([data-mode="grid"]) .stage {
     width: min(100%, calc(var(--cols, 2) * var(--vdg-cw) + (var(--cols, 2) - 1) * 14px + 24px));
     aspect-ratio: auto;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    /* el doble de columnas (cada carta ocupa 2): permite centrar la última fila incompleta */
+    grid-template-columns: repeat(var(--cols2, 4), minmax(0, 1fr));
     gap: 14px;
     padding: 0 12px;
   }
@@ -164,17 +182,21 @@ _tpl.innerHTML = `
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  :host([mode="stack"]) ::slotted(video-card-gold) {
+  :host([data-mode="stack"]) ::slotted(video-card-gold) {
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
   }
-  :host([mode="grid"]) ::slotted(video-card-gold) {
+  :host([data-mode="grid"]) ::slotted(video-card-gold),
+  :host([data-mode="grid"]) ::slotted(.vdg-ph) {
+    grid-column: var(--vdg-gc, span 2);
+  }
+  :host([data-mode="grid"]) ::slotted(video-card-gold) {
     position: relative;
     transform: none;
     z-index: auto;
   }
-  :host([mode="carousel"]) ::slotted(video-card-gold) {
+  :host([data-mode="carousel"]) ::slotted(video-card-gold) {
     position: relative;
     width: var(--vdg-cw);
     flex: 0 0 auto;
@@ -184,7 +206,7 @@ _tpl.innerHTML = `
     opacity: var(--vdg-o, 1);
   }
   /* en el carrusel el tamaño sigue al scroll: sin transición salvo al abrir/cerrar */
-  :host([mode="carousel"]:not([data-anim])) ::slotted(video-card-gold) {
+  :host([data-mode="carousel"]:not([data-anim])) ::slotted(video-card-gold) {
     transition: translate 0.3s ease;
   }
 
@@ -196,7 +218,7 @@ _tpl.innerHTML = `
     width: 100%;
     aspect-ratio: 9 / 16;
   }
-  :host([mode="carousel"]) ::slotted(.vdg-ph) {
+  :host([data-mode="carousel"]) ::slotted(.vdg-ph) {
     width: var(--vdg-cw);
     flex: 0 0 auto;
     scroll-snap-align: center;
@@ -216,7 +238,8 @@ _tpl.innerHTML = `
 
 class VideoDeckGold extends HTMLElement {
   static get observedAttributes() {
-    return ['card-width', 'expanded-width', 'spread', 'mode', 'peek', 'columns'];
+    const base = ['card-width', 'spread', 'front', 'mode', 'peek', 'columns', 'balance', 'last-row'];
+    return ['expanded-width', ...base, ...base.map(a => a + '-mobile'), ...base.map(a => a + '-desktop')];
   }
 
   constructor() {
@@ -241,8 +264,17 @@ class VideoDeckGold extends HTMLElement {
     this._prevent  = e => e.preventDefault();
   }
 
+  get _isDesktop() { return window.matchMedia('(min-width: 769px)').matches; }
+
+  /** Lee un atributo con variante por pantalla: `<nombre>-desktop` (>= 769px) o `<nombre>-mobile`
+      (< 769px); si esa variante no está, vale el atributo general (igual para los dos). */
+  _attr(name) {
+    const v = this.getAttribute(name + (this._isDesktop ? '-desktop' : '-mobile'));
+    return v !== null ? v : this.getAttribute(name);
+  }
+
   get _mode() {
-    const m = (this.getAttribute('mode') || 'fan').trim().toLowerCase();
+    const m = (this._attr('mode') || 'fan').trim().toLowerCase();
     return MODES.includes(m) ? m : 'fan';
   }
   get _flow() { const m = this._mode; return m === 'carousel' || m === 'grid'; }
@@ -283,8 +315,8 @@ class VideoDeckGold extends HTMLElement {
 
   attributeChangedCallback(name) {
     if (!this._shadow) return;
-    if (name === 'mode') this._close(false);
-    if (name === 'card-width') this._applyWidth();
+    if (name.startsWith('mode')) this._close(false);
+    if (name.startsWith('card-width')) this._applyWidth();
     if (name !== 'expanded-width') this._layout();
     if (this._cur) this._place(this._cur, true);
   }
@@ -300,15 +332,23 @@ class VideoDeckGold extends HTMLElement {
   }
 
   _applyWidth() {
-    const w = (this.getAttribute('card-width') || '').trim();
+    const w = (this._attr('card-width') || '').trim();
     if (w) this._stage.style.setProperty('--vdg-cw', `min(${w}, 80vw)`);
     else this._stage.style.removeProperty('--vdg-cw');
   }
 
   _layout() {
-    const cards = this._cards();
+    // Solo cuentan las cartas visibles (ej. una oculta en mobile con display:none no ocupa lugar)
+    const all = this._cards();
+    const shown = all.filter(c => c.getClientRects().length > 0);
+    const cards = shown.length ? shown : all;
     const n = cards.length;
     const mode = this._mode;
+
+    // Si al pasar de mobile a desktop (o al revés) cambia el modo, se cierra lo que esté abierto
+    if (this._lastMode !== null && this._lastMode !== mode && this._cur) this._close(false);
+    this.setAttribute('data-mode', mode);            // los estilos de cada modo se enganchan en este atributo
+    this._applyWidth();
 
     // Al cambiar de modo se limpian las variables del modo anterior
     if (this._lastMode !== mode) {
@@ -325,11 +365,29 @@ class VideoDeckGold extends HTMLElement {
       const kMax = (n - 1) / 2;
       // El abanico siempre ocupa el mismo ancho total: con pocas cartas se abre más,
       // con muchas se cierra. `spread` lo escala (1 = default).
-      let f = Math.max(0, parseFloat(this.getAttribute('spread')) || 1);
+      let f = Math.max(0, parseFloat(this._attr('spread')) || 1);
       f = this._fitSpread(n, f);                              // se cierra solo si no entra en el ancho disponible
       const step = n > 1 ? Math.min(40, 20 / kMax) * f : 0;   // % del ancho de la carta
       const rot  = n > 1 ? Math.min(12, 6 / kMax) * f : 0;    // grados
-      cards.forEach((c, i) => {
+      // la del centro arriba; las de los costados quedan detrás
+      const zOf = i => 100 - Math.round(Math.abs(i - kMax) * 20) + (i - kMax > 0 ? 1 : 0);
+
+      // `front`: qué carta queda al frente (first | last | número desde 1 | center = la del medio, default).
+      // La elegida pasa al lugar de arriba y las demás se acomodan alrededor sin cambiar su orden.
+      let order = cards;
+      const fr = (this._attr('front') || '').trim().toLowerCase();
+      if (n > 1 && fr && fr !== 'center') {
+        const idx = fr === 'first' ? 0 : fr === 'last' ? n - 1 : (parseInt(fr, 10) || 0) - 1;
+        if (idx >= 0 && idx < n) {
+          let top = 0;
+          for (let i = 1; i < n; i++) if (zOf(i) > zOf(top)) top = i;
+          const rest = cards.filter((_, i) => i !== idx);
+          let r = 0;
+          order = cards.map((_, i) => (i === top ? cards[idx] : rest[r++]));
+        }
+      }
+
+      order.forEach((c, i) => {
         const k = i - kMax;
         const t = kMax ? Math.abs(k) / kMax : 0;
         set(c, {
@@ -337,8 +395,7 @@ class VideoDeckGold extends HTMLElement {
           y: (t * t * 3.6 * f).toFixed(2) + '%',
           r: (k * rot).toFixed(2) + 'deg',
           s: '1',
-          // la del centro arriba; las de los costados quedan detrás
-          z: String(100 - Math.round(Math.abs(k) * 20) + (k > 0 ? 1 : 0))
+          z: String(zOf(i))
         });
       });
     }
@@ -360,14 +417,28 @@ class VideoDeckGold extends HTMLElement {
     }
 
     else if (mode === 'wallet') {
-      const peek = Math.min(160, Math.max(40, parseFloat(this.getAttribute('peek')) || 72));
+      const peek = Math.min(160, Math.max(40, parseFloat(this._attr('peek')) || 72));
       extra = Math.max(0, n - 1) * peek;
       cards.forEach((c, i) => set(c, { x: '0%', y: (i * peek) + 'px', r: '0deg', s: '1', z: String(n - i) }));
     }
 
     else if (mode === 'grid') {
-      const cols = Math.min(4, Math.max(1, parseInt(this.getAttribute('columns'), 10) || 2));
+      let cols = Math.min(4, Math.max(1, parseInt(this._attr('columns'), 10) || 2));
+      const bal = this._attr('balance');
+      if (bal !== null && bal !== 'false' && n > cols) {
+        // Filas parejas: 6 cartas con columns="4" -> 2 filas de 3 (en vez de 4 + 2)
+        const rows = Math.ceil(n / cols);
+        cols = Math.ceil(n / rows);
+      }
       this._stage.style.setProperty('--cols', String(cols));
+      this._stage.style.setProperty('--cols2', String(cols * 2));
+      // La última fila incompleta se centra (last-row="start" la deja pegada a la izquierda)
+      const rem = n % cols;
+      const centerLast = (this._attr('last-row') || 'center').trim().toLowerCase() !== 'start';
+      cards.forEach((c, i) => {
+        const first = rem && centerLast && i === n - rem;
+        c.style.setProperty('--vdg-gc', first ? `${cols - rem + 1} / span 2` : 'span 2');
+      });
     }
 
     this._stage.style.setProperty('--vdg-extra', extra + 'px');
@@ -562,6 +633,8 @@ class VideoDeckGold extends HTMLElement {
         r = card.getBoundingClientRect();
         const ph = document.createElement('div');
         ph.className = 'vdg-ph';
+        const gc = card.style.getPropertyValue('--vdg-gc');
+        if (gc) ph.style.setProperty('--vdg-gc', gc);       // mismo lugar en la grilla
         card.before(ph);
         this._ph = ph;
         this._fix(card, r);
