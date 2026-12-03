@@ -18,6 +18,12 @@
  *                   se estira apenas en alto para que la tarjeta quede más alta)
  *   inset-top / inset-right / inset-bottom / inset-left
  *                 — % del hueco del video (defaults medidos sobre nav.png)
+ *   video-offset-y — desplaza el video (el hueco entero, con sus botones) hacia abajo
+ *                   en % del alto de la tarjeta. Positivo = baja, negativo = sube.
+ *                   Mantiene el tamaño: suma al inset-top y resta al inset-bottom.
+ *                   Ej: video-offset-y="1.5". Útil al cambiar de marco sin reajustar
+ *                   los cuatro inset-*. También se aplica al zoom si usa el mismo marco.
+ *   video-offset-x — igual, en horizontal (positivo = a la derecha, en % del ancho).
  *   autoplay      — el video arranca solo cuando la tarjeta entra en pantalla y se
  *                   pausa al salir (ahorra CPU con varias tarjetas). Funciona con o
  *                   sin poster. Por política de los navegadores arranca SIN sonido;
@@ -477,6 +483,7 @@ class VideoFrameNavidad extends HTMLElement {
   static get observedAttributes() {
     return ['titulo', 'fecha', 'video', 'poster', 'frame',
             'frame-ratio', 'inset-top', 'inset-right', 'inset-bottom', 'inset-left',
+            'video-offset-x', 'video-offset-y',
             'autoplay', 'loop', 'muted',
             'zoom', 'zoom-paused', 'zoom-frame', 'zoom-frame-ratio',
             'zoom-inset-top', 'zoom-inset-right', 'zoom-inset-bottom', 'zoom-inset-left',
@@ -566,16 +573,29 @@ class VideoFrameNavidad extends HTMLElement {
     this._overlay.hidden  = !any;
   }
 
+  /* Inset efectivo (%) de un lado: el atributo `inset-*` (o el default medido en
+     nav.png) más el desplazamiento `video-offset-x/y`. Devuelve null si no hay
+     ni atributo ni desplazamiento (entonces mandan los defaults del CSS). */
+  _effInset(side) {
+    const DEF = { top: 13.5, right: 15.7, bottom: 14.5, left: 15.35 };
+    const num = n => { const v = parseFloat(this.getAttribute(n)); return isFinite(v) ? v : null; };
+    const dx = num('video-offset-x') || 0;
+    const dy = num('video-offset-y') || 0;
+    const own = num('inset-' + side);
+    const off = { top: dy, bottom: -dy, left: dx, right: -dx }[side];
+    if (own === null && !off) return null;
+    return (own === null ? DEF[side] : own) + off;
+  }
+
   _applyGeometry() {
-    const set = (prop, v, suffix = '') => {
-      if (v) this._card.style.setProperty(prop, v + suffix);
-    };
     const ratio = this.getAttribute('frame-ratio');
-    set('--frame-ratio', ratio && ratio.replace(':', '/'));
-    set('--inset-top',    this.getAttribute('inset-top'),    '%');
-    set('--inset-right',  this.getAttribute('inset-right'),  '%');
-    set('--inset-bottom', this.getAttribute('inset-bottom'), '%');
-    set('--inset-left',   this.getAttribute('inset-left'),   '%');
+    if (ratio) this._card.style.setProperty('--frame-ratio', ratio.replace(':', '/'));
+    else this._card.style.removeProperty('--frame-ratio');
+    ['top', 'right', 'bottom', 'left'].forEach(side => {
+      const v = this._effInset(side);
+      if (v === null) this._card.style.removeProperty('--inset-' + side);
+      else this._card.style.setProperty('--inset-' + side, +v.toFixed(3) + '%');
+    });
   }
 
   /* Con poster: no se toca la red hasta el play.
@@ -682,7 +702,10 @@ class VideoFrameNavidad extends HTMLElement {
     }
     if (name.startsWith('zoom-float') && this._zOpen) this._startDust();
     if (name === 'frame')  this._frameEl.src = val || './nav.png';
-    if (name.startsWith('inset-') || name === 'frame-ratio') this._applyGeometry();
+    if (name.startsWith('inset-') || name.startsWith('video-offset-') || name === 'frame-ratio') {
+      this._applyGeometry();
+      if (this._zOpen) this._applyZoomLayout();
+    }
   }
 
   _toggle() {
@@ -813,8 +836,9 @@ class VideoFrameNavidad extends HTMLElement {
       ratio = this._parseRatio(this.getAttribute('zoom-frame-ratio') ||
                                this.getAttribute('frame-ratio') || '1023/1640');
       sides.forEach(side => {
-        const v = this.getAttribute('zoom-inset-' + side) || this.getAttribute('inset-' + side);
-        if (v) st.style.setProperty('--inset-' + side, v + '%');
+        const own = this.getAttribute('zoom-inset-' + side);
+        const v = own || this._effInset(side);
+        if (v !== null && v !== '') st.style.setProperty('--inset-' + side, (own ? own : +v.toFixed(3)) + '%');
         else st.style.removeProperty('--inset-' + side);
       });
     } else {
