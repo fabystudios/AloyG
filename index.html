@@ -1260,7 +1260,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
      <!-- {"mob": "trad24-11.mp4", "poster": "", "title": ""},
      {"mob":"1a.jpg","desk":"","title":"","": false}, -->
 <anuncios-carousel
-
+  style="display:none"
   titulo="Tiempo de Adviento"
   icono="./actividades/adv/corona.png"
   icono-size="3.6rem"
@@ -1429,16 +1429,16 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 </section-title>
 
 <video-deck-gold  spread="1.2" card-width="min(260px, 54vw)">
-    <video-card-gold video="./asantos/3dic-bis.mp4" poster="./asantos/3dic-bis.webp"
-    badge="3 de Diciembre" titulo="San Francisco Javier"
-     expandable
+    <video-card-gold video="./asantos/4dic-bis.mp4" poster="./asantos/4dic-bis.webp"
+    badge="4 de Diciembre" titulo="Santa Bárbara"
     ></video-card-gold>
-  <video-card-gold video="./asantos/3dic_mob.mp4" poster="./asantos/3dic_mob.webp"
-                   video-desktop="https://youtu.be/WQxZ-DBdSN0" poster-desktop="./asantos/3dic_desk.webp"
-    badge="3 de Diciembre" titulo="San Francisco Javier"
-     expandable
+  <video-card-gold video="./asantos/4dic_mob.mp4" poster="./asantos/4dic_mob.webp"
+                   video-desktop="https://youtu.be/DIYauHYQcPI" poster-desktop="./asantos/4dic_desk.webp"
+    badge="4 de Diciembre" titulo="Santa Bárbara"
     ></video-card-gold>
-
+    <video-card-gold video="./asantos/4dic-tris.mp4" poster="./asantos/4dic-tris.webp"
+    badge="4 de Diciembre" titulo="oración a Santa Bárbara"
+    ></video-card-gold>
 </video-deck-gold> 
 
 
@@ -1446,6 +1446,23 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 <!-- TRAD  biblioteca 1   frame="./trad/biblia4.png" -->
 
  <div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
+  
+   <video-frame-navidad
+  frame="./trad/marco_navideno2.png"
+  video-offset-y="2.5"
+      video-offset-x=".3"
+  video="./trad/3dic-mar.mp4"
+  poster=""
+  autoplay
+  loop
+  zoom
+
+  zoom-bg="./fondo.jpg"
+  zoom-float="./candy.png ./vela.png"
+  zoom-float-count="12"
+
+></video-frame-navidad>
+
    <video-frame-navidad
   frame="./trad/marco_navideno2.png"
   video-offset-y="2.5"
@@ -1455,7 +1472,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
   loop
   zoom
-
+  hide-mobile
   zoom-bg="./fondo.jpg"
   zoom-float="./candy.png ./vela.png"
   zoom-float-count="12"
@@ -1471,14 +1488,14 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   loop
   loop
   zoom
-
+  hide-mobile
   zoom-bg="./fondo.jpg"
   zoom-float="./candy.png ./vela.png"
   zoom-float-count="12"
 
 ></video-frame-navidad>
 
-  <video-frame-navidad
+  <!-- <video-frame-navidad
   frame="./trad/marco_navideno2.png"
     video-offset-y="2.5"
     video-offset-x=".3"
@@ -1491,7 +1508,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   zoom-bg="./fondo.jpg"
   zoom-float="./candy.png ./vela.png"
   zoom-float-count="12"
-></video-frame-navidad>
+></video-frame-navidad> -->
 <!-- 
   <video-frame-tradiciones
   frame="./trad/biblia4.png"
@@ -1534,19 +1551,43 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 </div>
 
-<video-deck-gold mode="fan" front="first" mode-desktop="carousel" columns-desktop="3">
+<video-deck-gold
+ sticker="./asantos/sticker2.webp"
+  sticker-alt="Santos de la semana, en tiempo de Adviento"
+  sticker-position="top-left"
+  sticker-offset-x="-8px" sticker-offset-y="-22px"
+  sticker-width-mobile="150px" sticker-width-desktop="240px"
+  sticker-rotate="-4"
+  sticker-effect-mobile="float"
+  sticker-effect-desktop="swing sparkle"
+
+  width="95vw"
+  mode="fan" mode-desktop="carousel"
+  front="first"
+  card-width="min(260px, 54vw)" card-width-desktop="300px"
+  spread="1.1"
+  background-desktop="./asantos/mazo-desk4.webp"
+  background-mobile="./asantos/mazo-mob.webp"
+  background-dim="0.2"
+  background-radius="20px">
+
+  <video-card-gold video="./asantos/3dic_mob.mp4" poster="./asantos/3dic_mob.webp"
+                   video-desktop="https://youtu.be/WQxZ-DBdSN0" poster-desktop="./asantos/3dic_desk.webp"
+    badge="3 de Diciembre" titulo="San Francisco Javier"
+    ></video-card-gold>
+
   <video-card-gold video="./asantos/2dic_mob.mp4" poster="./asantos/2dic_mob.webp"
-                   video-desktop="https://youtu.be/-PHItgesC-E" poster-desktop="./asantos/2dic_desk.webp"
-    badge="2 de Diciembre" titulo="Santa Bibiana"
-    ></video-card-gold>
+    video-desktop="https://youtu.be/-PHItgesC-E" poster-desktop="./asantos/2dic_desk.webp"
+    badge="2 de Diciembre" titulo="Santa Bibiana"></video-card-gold>
+
   <video-card-gold video="./asantos/1dic_mob.mp4" poster="./asantos/1dic_mob.webp"
-                   video-desktop="https://youtu.be/8mZ7CI90GB8" poster-desktop="./asantos/1dic_desk2.webp"
-    badge="1 de Diciembre" titulo="San Edmundo Campion"
-    ></video-card-gold>
+    video-desktop="https://youtu.be/8mZ7CI90GB8" poster-desktop="./asantos/1dic_desk2.webp"
+    badge="1 de Diciembre" titulo="San Edmundo Campion"></video-card-gold>
+
   <video-card-gold video="./asantos/30nov_mob.mp4" poster="./asantos/30nov_mob.webp"
-                   video-desktop="https://youtu.be/aM_NdPcNat0" poster-desktop="./asantos/30nov_desk.webp"
+    video-desktop="https://youtu.be/aM_NdPcNat0" poster-desktop="./asantos/30nov_desk.webp"
     badge="30 de Noviembre" titulo="San Andrés Apóstol"></video-card-gold>
- </video-deck-gold>
+</video-deck-gold>
 
 
 
@@ -1596,6 +1637,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 <div class="video-card-gold-container" style="justify-content: center; gap: 20px; display:none">
 
+
+  
  <video-frame-navidad
   zoom
   zoom-float="./navidad/candy.png ./navidad/vela.png"

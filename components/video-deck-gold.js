@@ -29,6 +29,8 @@
  *
  * ATRIBUTOS (todos opcionales):
  *   mode            — fan | stack | carousel | wallet | grid
+ *   width           — ancho de todo el mazo y de su fondo (ej. width="95vw"). Queda centrado aunque sea
+ *                     más ancho que su contenedor. Sin esto ocupa el ancho de su contenedor.
  *   card-width      — ancho de cada carta. Default: 260px (máx. 60vw en mobile).
  *   spread          — (fan) apertura del abanico. 1 = default, 1.3 más abierto, 0.7 más cerrado.
  *                     Si el abanico no entra en el ancho de su contenedor, se cierra solo.
@@ -46,14 +48,37 @@
  *   close-position  — dónde va la ✕ (círculo dorado): top-right (default) | top-left.
  *   expanded-width-desktop — ancho máximo (px) del modal apaisado en desktop. Default: 1100.
  *
+ * FONDO (opcional):
+ *   background          — imagen de fondo del mazo (ruta, url(...) o un degradado CSS), detrás de las cartas,
+ *                         sea cual sea el modo. Sin esto no hay fondo. Se precarga y aparece con un fundido.
+ *   background-fit      — cover (default) | contain
+ *   background-position — center (default) | top | bottom | "50% 30%" ...
+ *   background-dim      — 0 a 1: velo oscuro sobre el fondo para que las cartas resalten. Default: 0.
+ *   background-radius   — bordes redondeados del fondo. Default: 20px (0 para esquinas rectas).
+ *
+ * STICKER (opcional): una imagen con efecto (ej. el título "Santos de la semana") sobre el mazo.
+ *   sticker             — imagen (PNG/WebP/SVG con transparencia). Sin esto no hay sticker.
+ *   sticker-alt         — texto alternativo (accesibilidad). Vacío = decorativo.
+ *   sticker-position    — top-left (default) | top | top-right | left | right | bottom-left | bottom | bottom-right
+ *   sticker-offset-x/y  — desplazamiento desde ese borde: positivo = hacia adentro, negativo = sobresale
+ *                         del mazo (ej. -14px). Un número solo se toma como px.
+ *   sticker-width       — ancho (px, %, etc.). Default: min(180px, 40%).
+ *   sticker-rotate      — giro en grados (ej. -6).
+ *   sticker-layer       — front (default: sobre las cartas) | back (detrás de las cartas, sobre el fondo)
+ *   sticker-effect      — uno de movimiento: float (default) | swing | pulse | none; y/o de brillo:
+ *                         shine (franja de luz) | sparkle (destellos). Se combinan con espacio:
+ *                         "float sparkle", "swing shine sparkle". Con prefers-reduced-motion no se mueve.
+ *   El sticker no recibe toques: las cartas de abajo siguen funcionando.
+ *
  * DISTINTO EN MOBILE Y EN DESKTOP:
- *   mode, card-width, spread, front, peek, columns, balance y last-row aceptan una variante por pantalla con el
+ *   mode, width, card-width, spread, front, peek, columns, balance, last-row, y todos los de fondo y de sticker aceptan una variante por pantalla con el
  *   sufijo -mobile (< 769px) o -desktop (>= 769px). Si no se indica nada, vale el atributo general
  *   y queda igual en los dos. Ejemplos:
  *     <video-deck-gold mode="fan">                                   igual en mobile y desktop
  *     <video-deck-gold mode="fan" mode-desktop="grid" columns-desktop="4" balance-desktop>
  *                                         mobile: abanico · desktop: grilla de hasta 4 por fila, pareja
  *     <video-deck-gold spread-mobile="0.8" spread-desktop="1.3">     abanico más cerrado en mobile
+ *     <video-deck-gold background-desktop="./fondo-desk.webp" background-mobile="./fondo-mob.webp">
  *   Al cruzar el punto de corte (ej. girar el celular), el mazo cambia de estilo solo.
  *
  * VIDEO APAISADO EN DESKTOP:
@@ -123,13 +148,94 @@ _tpl.innerHTML = `
 
   :host {
     display: block;
+    position: relative;                              /* referencia de la capa de fondo (.bg); no cambia el layout */
     width: 100%;
-    /* aire para el abanico, la elevación en hover y las sombras */
-    padding: 28px 0 36px;
     max-width: 100%;
   }
-  :host([data-mode="carousel"]) { padding: 0; }
-  :host([data-mode="grid"]) { padding: 12px 0 24px; }
+  /* Marco interno: aire para el abanico, la elevación en hover y las sombras. Vive dentro del
+     componente, así el fondo siempre encierra a las cartas aunque la página toque el padding del host. */
+  .frame { padding: 28px 0 36px; }
+  :host([data-mode="carousel"]) .frame { padding: 0; }
+  :host([data-mode="grid"]) .frame { padding: 12px 0 24px; }
+
+  /* Fondo opcional (atributo background): ocupa todo el mazo y queda detrás de las cartas */
+  .bg {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .bg::after {                                       /* velo oscuro opcional (background-dim) para que las cartas resalten */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 4, 20, var(--vdg-bg-dim, 0));
+  }
+  :host([data-bg]) .bg { opacity: 1; }
+
+  /* ─── Sticker opcional (atributo sticker): imagen con efecto, sobre el mazo ───────── */
+  .sticker {
+    position: absolute;
+    width: var(--vdg-st-w, min(180px, 40%));
+    z-index: auto;                                   /* "back": entre el fondo y las cartas */
+    pointer-events: none;                            /* nunca tapa los toques a las cartas */
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .sticker[data-front] { z-index: 3; }               /* "front" (default): sobre las cartas */
+  :host([data-sticker]) .sticker { opacity: 1; }
+  .st-motion { position: relative; transform-origin: 50% 50%; }
+  .st-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  /* movimiento (uno): float | swing | pulse */
+  .sticker[data-motion="float"] .st-motion { animation: vdg-float 3.8s ease-in-out infinite; }
+  .sticker[data-motion="swing"] .st-motion { transform-origin: 50% 0; animation: vdg-swing 3.4s ease-in-out infinite; }
+  .sticker[data-motion="pulse"] .st-motion { animation: vdg-pulse 2.6s ease-in-out infinite; }
+  @keyframes vdg-float { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-9px) rotate(1.2deg); } }
+  @keyframes vdg-swing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes vdg-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  /* brillo: una franja de luz que cruza solo los píxeles opacos del sticker (shine) */
+  .st-shine {
+    display: none;
+    position: absolute;
+    inset: 0;
+    -webkit-mask: var(--vdg-st-img) center / contain no-repeat;
+            mask: var(--vdg-st-img) center / contain no-repeat;
+    background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%) no-repeat;
+    background-size: 260% 100%;
+    background-position: 140% 0;
+  }
+  .sticker[data-shine] .st-shine { display: block; animation: vdg-shine 3.6s ease-in-out infinite; }
+  @keyframes vdg-shine { 0% { background-position: 140% 0; } 45%, 100% { background-position: -60% 0; } }
+  /* destellos: estrellitas que titilan alrededor (sparkle) */
+  .st-spark {
+    display: none;
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    background: radial-gradient(circle, #fff 0 20%, rgba(255, 232, 160, 0.95) 34%, rgba(245, 208, 107, 0) 66%);
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  }
+  .sticker[data-sparkle] .st-spark { display: block; animation: vdg-twinkle 2.4s ease-in-out infinite; }
+  @keyframes vdg-twinkle { 0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+  .st-spark.s1 { left: 6%;  top: 12%;    animation-delay: 0s; }
+  .st-spark.s2 { right: 4%; top: 28%;    animation-delay: 0.7s; }
+  .st-spark.s3 { left: 60%; bottom: 4%;  animation-delay: 1.3s; }
+  .st-spark.s4 { left: 16%; bottom: 18%; animation-delay: 1.9s; width: 10px; height: 10px; }
+  .st-spark.s5 { left: 46%; top: -4%;    animation-delay: 0.35s; width: 11px; height: 11px; }
 
   /* Escenario: reserva el alto de UNA carta (9:16). Las demás se apilan encima. */
   .stage {
@@ -230,15 +336,28 @@ _tpl.innerHTML = `
 
   @media (prefers-reduced-motion: reduce) {
     ::slotted(video-card-gold) { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+    .sticker *, .st-motion { animation: none !important; }
   }
 </style>
 
-<div class="stage"><slot></slot></div>
+<div class="bg"></div>
+<div class="sticker">
+  <div class="st-motion">
+    <img class="st-img" alt="" draggable="false">
+    <span class="st-shine"></span>
+    <span class="st-spark s1"></span><span class="st-spark s2"></span><span class="st-spark s3"></span>
+    <span class="st-spark s4"></span><span class="st-spark s5"></span>
+  </div>
+</div>
+<div class="frame"><div class="stage"><slot></slot></div></div>
 `;
 
 class VideoDeckGold extends HTMLElement {
   static get observedAttributes() {
-    const base = ['card-width', 'spread', 'front', 'mode', 'peek', 'columns', 'balance', 'last-row'];
+    const base = ['width', 'card-width', 'spread', 'front', 'mode', 'peek', 'columns', 'balance', 'last-row',
+                  'background', 'background-fit', 'background-position', 'background-dim', 'background-radius',
+                  'sticker', 'sticker-alt', 'sticker-position', 'sticker-offset-x', 'sticker-offset-y',
+                  'sticker-width', 'sticker-rotate', 'sticker-effect', 'sticker-layer'];
     return ['expanded-width', ...base, ...base.map(a => a + '-mobile'), ...base.map(a => a + '-desktop')];
   }
 
@@ -253,6 +372,8 @@ class VideoDeckGold extends HTMLElement {
     this._drag = null;
     this._suppress = false;
     this._lastMode = null;
+    this._bgRaw = null;
+    this._stRaw = null;
     this._onClick  = this._onClick.bind(this);
     this._onEnded  = this._onEnded.bind(this);
     this._onResize = this._onResize.bind(this);
@@ -284,6 +405,9 @@ class VideoDeckGold extends HTMLElement {
       this._shadow = this.attachShadow({ mode: 'open' });
       this._shadow.appendChild(_tpl.content.cloneNode(true));
       this._stage = this._shadow.querySelector('.stage');
+      this._bg = this._shadow.querySelector('.bg');
+      this._st = this._shadow.querySelector('.sticker');
+      this._stImg = this._shadow.querySelector('.st-img');
       this._shadow.querySelector('slot').addEventListener('slotchange', () => this._layout());
       this._stage.addEventListener('scroll', this._onScroll, { passive: true });
     }
@@ -331,6 +455,112 @@ class VideoDeckGold extends HTMLElement {
     return Array.from(this.children).filter(el => el.localName === 'video-card-gold');
   }
 
+  /** Fondo opcional por pantalla (background / -mobile / -desktop). Acepta la ruta de una imagen,
+      url(...) o un degradado CSS. La imagen se precarga: aparece con un fundido recién cuando ya cargó. */
+  _applyBackground() {
+    const bg = this._bg;
+    const attr = (n, d) => { const v = this._attr(n); return v !== null && String(v).trim() !== '' ? String(v).trim() : d; };
+    bg.style.backgroundSize = attr('background-fit', 'cover');
+    bg.style.backgroundPosition = attr('background-position', 'center');
+    bg.style.borderRadius = attr('background-radius', '');          // vacío = 20px (CSS)
+    const dim = parseFloat(this._attr('background-dim'));
+    bg.style.setProperty('--vdg-bg-dim', String(isFinite(dim) ? Math.min(1, Math.max(0, dim)) : 0));
+
+    const raw = (this._attr('background') || '').trim();
+    if (raw === this._bgRaw) return;                                 // la imagen no cambió
+    this._bgRaw = raw;
+    if (!raw || raw.toLowerCase() === 'none') {
+      bg.style.backgroundImage = '';
+      this.removeAttribute('data-bg');
+      return;
+    }
+    if (/^(repeating-)?(linear|radial|conic)-gradient\(/i.test(raw)) {
+      bg.style.backgroundImage = raw;
+      this.setAttribute('data-bg', '');
+      return;
+    }
+    const css = /^url\(/i.test(raw) ? raw : `url("${raw.replace(/"/g, '%22')}")`;
+    const m = css.match(/^url\((["']?)(.*)\1\)$/i);
+    this.removeAttribute('data-bg');                                 // al cambiar de pantalla: fundido de salida y entrada
+    const img = new Image();
+    img.onload = () => {
+      if (this._bgRaw !== raw) return;
+      bg.style.backgroundImage = css;
+      this.setAttribute('data-bg', '');
+    };
+    img.onerror = () => {
+      if (this._bgRaw === raw) console.warn('[video-deck-gold] No se pudo cargar el fondo (revisa la ruta):', m ? m[2] : raw);
+    };
+    img.src = m ? m[2] : raw;
+  }
+
+  /** Sticker opcional por pantalla: imagen (PNG/WebP con transparencia) con posición, offsets, tamaño,
+      giro, capa y efecto. Se precarga y aparece con un fundido. No recibe toques. */
+  _applySticker() {
+    const el = this._st;
+    const attr = (n, d) => { const v = this._attr(n); return v !== null && String(v).trim() !== '' ? String(v).trim() : d; };
+    const len = v => (/^-?\d+(\.\d+)?$/.test(v) ? v + 'px' : v);            // 12 -> 12px
+
+    // posición: ancla + offsets (positivo = hacia adentro, negativo = sobresale del mazo)
+    const pos = attr('sticker-position', 'top-left').toLowerCase();
+    const ox = len(attr('sticker-offset-x', '0px')), oy = len(attr('sticker-offset-y', '0px'));
+    const vert = pos.includes('top') ? 'top' : pos.includes('bottom') ? 'bottom' : 'mid';
+    const horiz = pos.includes('left') ? 'left' : pos.includes('right') ? 'right' : 'center';
+    const s = el.style, tf = [];
+    s.top = s.bottom = s.left = s.right = '';
+    if (vert === 'top') s.top = oy; else if (vert === 'bottom') s.bottom = oy;
+    else { s.top = `calc(50% + ${oy})`; tf.push('translateY(-50%)'); }
+    if (horiz === 'left') s.left = ox; else if (horiz === 'right') s.right = ox;
+    else { s.left = `calc(50% + ${ox})`; tf.push('translateX(-50%)'); }
+    const rot = parseFloat(this._attr('sticker-rotate'));
+    if (isFinite(rot) && rot) tf.push(`rotate(${rot}deg)`);
+    s.transform = tf.join(' ') || 'none';
+    const w = attr('sticker-width', '');
+    if (w) s.setProperty('--vdg-st-w', len(w)); else s.removeProperty('--vdg-st-w');
+
+    // capa y efectos: movimiento (float | swing | pulse) + brillo (shine) y/o destellos (sparkle)
+    el.toggleAttribute('data-front', attr('sticker-layer', 'front').toLowerCase() !== 'back');
+    const toks = attr('sticker-effect', 'float').toLowerCase().split(/[\s,]+/).filter(Boolean);
+    el.setAttribute('data-motion', toks.find(t => ['float', 'swing', 'pulse'].includes(t)) || 'none');
+    el.toggleAttribute('data-shine', toks.includes('shine'));
+    el.toggleAttribute('data-sparkle', toks.includes('sparkle'));
+    this._stImg.alt = attr('sticker-alt', '');
+
+    // imagen
+    const raw = (this._attr('sticker') || '').trim();
+    if (raw === this._stRaw) return;
+    this._stRaw = raw;
+    this.removeAttribute('data-sticker');
+    if (!raw || raw.toLowerCase() === 'none') { this._stImg.removeAttribute('src'); return; }
+    const img = new Image();
+    img.onload = () => {
+      if (this._stRaw !== raw) return;
+      this._stImg.src = raw;
+      el.style.setProperty('--vdg-st-img', `url("${raw.replace(/"/g, '%22')}")`);
+      this.setAttribute('data-sticker', '');
+    };
+    img.onerror = () => {
+      if (this._stRaw === raw) console.warn('[video-deck-gold] No se pudo cargar el sticker (revisa la ruta):', raw);
+    };
+    img.src = raw;
+  }
+
+  /** Ancho del mazo completo (y de su fondo), por pantalla. Ej.: width="95vw". Queda centrado aunque
+      sea más ancho que su contenedor. Sin el atributo no se toca nada. */
+  _applyOuterWidth() {
+    const w = (this._attr('width') || '').trim();
+    const st = this.style;
+    if (w) {
+      st.width = w;
+      st.maxWidth = 'none';
+      st.marginInline = `calc(50% - (${w}) / 2)`;      // el % es del contenedor: centra el mazo en él
+      this._ownW = true;
+    } else if (this._ownW) {
+      st.width = ''; st.maxWidth = ''; st.marginInline = '';
+      this._ownW = false;
+    }
+  }
+
   _applyWidth() {
     const w = (this._attr('card-width') || '').trim();
     if (w) this._stage.style.setProperty('--vdg-cw', `min(${w}, 80vw)`);
@@ -348,7 +578,10 @@ class VideoDeckGold extends HTMLElement {
     // Si al pasar de mobile a desktop (o al revés) cambia el modo, se cierra lo que esté abierto
     if (this._lastMode !== null && this._lastMode !== mode && this._cur) this._close(false);
     this.setAttribute('data-mode', mode);            // los estilos de cada modo se enganchan en este atributo
+    this._applyOuterWidth();
     this._applyWidth();
+    this._applyBackground();
+    this._applySticker();
 
     // Al cambiar de modo se limpian las variables del modo anterior
     if (this._lastMode !== mode) {
