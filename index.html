@@ -158,15 +158,15 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 <!-- <script> window.TEMA_NAVIDAD = { logo: './logos/navi-opt.png'} </script> -->
 <script>
   window.TEMA_NAVIDAD = {
-    logo:   './logos/pino-logo.webp',
-    titulo: './logos/pino-titulo.webp',
+    logo:    './logos/logo-navi2.webp',
+    titulo: './logos/lenci-marca-navi.webp',
     footerLogo:      './logos/cristal-marca-opt.png',
     footerLogoWidth: '260px',     // opcional
     botonFlotante: './navidad/pesebre-flot.png'
 
   };
   //  logo:   './logos/logo-navi2.webp',     titulo: './logos/lenci-marca-navi.webp',
-
+// luces   logo:   './logos/pino-logo.webp',  titulo: './logos/pino-titulo.webp',
 </script>
   <!-- Adornos navideños en canvas: solo actúan si <html> tiene la clase tema-navidad -->
   <script src="js/tema-navidad.js" defer></script>
@@ -1634,8 +1634,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
     icon="photo_library">
   </cork-mural-carousel> -->
     <!-- ═══ Mural de Actividades ═══ -->
-
-<div class="video-card-gold-container" style="justify-content: center; gap: 20px; display:none">
+<!-- display:none -->
+<div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
 
 
   
@@ -1644,7 +1644,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   zoom-float="./navidad/candy.png ./navidad/vela.png"
   zoom-bg-mobile="./navidad/fondo_mob.png" zoom-bg-desktop="./navidad/fondo_desk.png"
   frame="./navidad/cartoon.webp"
-  video="./trad/adv1.mp4"
+  video="./trad/navi-4-12.mp4"
   poster=""
   autoplay
   loop
@@ -1660,6 +1660,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   poster=""
   titulo=""
   loop
+  hide-mobile
 ></video-frame-navidad>
 
  <video-frame-navidad
@@ -1672,7 +1673,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   poster=""
   titulo=""
   loop
- 
+ hide-mobile
 ></video-frame-navidad>
 </div>   
 
@@ -1792,13 +1793,22 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
 
 <!-- --------- -->
+    <video-card-frame
+    video="./eva/4-12.mp4"
+    frame="./eva/frame-gold.png"
+    badge="Viernes"
+    titulo="4 de Diciembre"
+    style="width:auto; flex:0 0 auto;"
+  
+  ></video-card-frame>
+
    <video-card-frame
     video="./eva/3-12.mp4"
     frame="./eva/frame-gold.png"
     badge="Jueves"
     titulo="3 de Diciembre"
     style="width:auto; flex:0 0 auto;"
-  
+    hide-mobile
   ></video-card-frame>
 
   <video-card-frame
@@ -1815,15 +1825,6 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
     frame="./eva/frame-gold.png"
     badge="Martes"
     titulo="1 de Diciembre"
-    style="width:auto; flex:0 0 auto;"
-    hide-mobile
-  ></video-card-frame>
-
-   <video-card-frame
-    video="./eva/30-11.mp4"
-    frame="./eva/frame-gold.png"
-    badge="Lunes"
-    titulo="30 de Noviembre"
     style="width:auto; flex:0 0 auto;"
     hide-mobile
   ></video-card-frame>
