@@ -82,6 +82,9 @@ html.tema-navidad {
   --tn-titulo-h: 70px;          /* desktop: alto visible de la imagen */
   --tn-titulo-h-m: 60px;        /* mobile (≤ 768px): alto visible de la imagen */
   --tn-titulo-caja: 24px;       /* alto que ocupa en el layout (≈ el del texto): mantiene el alto de la barra */
+  --tn-compensa-logo: 12.8px;   /* mobile: separación que el HTML deja entre el logo y el bloque del título
+                                   (me-2 = .5rem + gap = .3rem). Se resta para centrar la imagen desde el borde del logo. */
+  --tn-hueco-min: 6px;          /* mobile: aire mínimo a cada lado de la imagen si no entra entera */
 }
 html.tema-navidad .navbar-brand .tn-titulo {
   display: block;
@@ -94,20 +97,31 @@ html.tema-navidad .navbar-brand .tn-titulo {
   filter: drop-shadow(0 2px 3px rgba(var(--n3d-sombra, 70, 5, 8), .55));
 }
 @media (max-width: 768px) {
-  /* Bloque que contiene la imagen: centrado vertical real dentro del header */
+  /* La marca (logo + título) ocupa TODO el espacio libre hasta la hamburguesa; sin el margen derecho de Bootstrap */
+  html.tema-navidad.titulo-imagen .navbar-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: 0 !important;
+  }
+  /* Bloque que contiene la imagen: centrado vertical real dentro del header, y centrado horizontal EQUIDISTANTE
+     entre el borde del logo y el borde de la hamburguesa (el margen izquierdo negativo compensa el aire que el
+     HTML deja entre el logo y este bloque). */
   html.tema-navidad .navbar-brand :has(> .tn-titulo) {
     display: flex;
     align-items: center;
     align-self: center;
     justify-content: center;
+    flex: 1 1 auto;
+    min-width: 0;
     height: auto;
     padding: 0 !important;      /* anula el padding-top:0.8em en línea del HTML, que bajaba la imagen */
-    margin: 0 !important;
+    margin: 0 0 0 calc(-1 * var(--tn-compensa-logo)) !important;
   }
   html.tema-navidad .navbar-brand .tn-titulo {
     height: var(--tn-titulo-h-m);
     margin-block: 0;            /* sin compensación negativa: lo centra el flex */
     align-self: center;
+    max-width: calc(100% - 2 * var(--tn-hueco-min));   /* si no entra entera, se achica y deja aire parejo a los lados */
   }
   /* El subtítulo empujaba la imagen hacia abajo y la pisaba al agrandarla */
   html.tema-navidad.titulo-imagen .navbar-brand .linea2 { display: none !important; }

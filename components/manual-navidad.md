@@ -449,6 +449,8 @@ Las luces del título se esconden bajo los flecos de la paja igual que bajo la n
 
 **Ajustes tuyos en mobile con `titulo-imagen`** (ya incluidos en el `tema-navidad.css` actual): el bloque que contiene la imagen se centra con flex y sin padding, no hay compensación negativa de altura (la imagen ocupa su espacio real, así que la altura de la barra la fija ella) y el subtítulo "Villa Elisa" se oculta. Con 60 px de alto la imagen mide ~248 px de ancho: si en un celular angosto (320–375 px) no entra entre el logo y la hamburguesa, se achica sola para caber (queda centrada, con aire arriba y abajo).
 
+**Imagen del título equidistante en mobile:** con `titulo-imagen`, en pantallas ≤ 768 px la marca ocupa todo el espacio libre hasta la hamburguesa y la imagen queda centrada **a igual distancia del borde del logo y del botón de la hamburguesa**. Dos variables afinan el cálculo en `css/tema-navidad.css`: `--tn-compensa-logo` (12,8 px = el `me-2` del logo más el `gap` de 0,3 rem que pone el HTML; si cambiás esos valores, cambiá este) y `--tn-hueco-min` (aire mínimo a cada lado si la imagen no entra entera). Si la imagen es más ancha que el espacio libre (con 60 px de alto mide ~248 px y en un celular de 360 px quedan unos 220 px libres), se achica sola; para que **haya** aire a los dos lados, bajá `--tn-titulo-h-m` (unos 46–50 px de alto en celulares angostos).
+
 **Agrandar la imagen del título:** cambiá `--tn-titulo-h` (desktop) y `--tn-titulo-h-m` (mobile) en `css/tema-navidad.css`; el ancho sale solo (≈ alto × 4,2). La barra **no cambia de alto**. Límites: en desktop cuidá el ancho en pantallas angostas (choca con el menú); en mobile el ancho disponible ronda los 190 px (≈ 45 px de alto). Si la hacés más grande y pisa el subtítulo "Villa Elisa", descomentá la última regla del CSS para ocultarlo en mobile.
 
 **Ajustar el tamaño en pantalla** (en `css/tema-navidad.css` y `css/navbar-3d.css`):
@@ -458,6 +460,8 @@ Las luces del título se esconden bajo los flecos de la paja igual que bajo la n
 | `--tn-titulo-h` | Alto de la imagen del título en desktop | `70px` (tu valor) |
 | `--tn-titulo-h-m` | Alto de la imagen del título en mobile | `60px` (tu valor) |
 | `--tn-titulo-caja` | Alto que ocupa la imagen del título en el layout (mantiene el alto de la barra al agrandarla) | `24px` |
+| `--tn-compensa-logo` | Mobile: aire entre el logo y el bloque del título que se compensa para centrar la imagen | `12.8px` |
+| `--tn-hueco-min` | Mobile: aire mínimo a cada lado de la imagen | `6px` |
 | `--n3d-logo-desktop` | Alto del logo en desktop | `96px` |
 | `--n3d-logo-escala` | Escala del logo en mobile | `1.25` |
 | `--n3d-filete` | Grosor del filete dorado | `3px` |
