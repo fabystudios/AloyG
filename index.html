@@ -123,6 +123,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <!-- ═══════════════════════════════════════════════
        JSON-LD Schema SEO
   ═══════════════════════════════════════════════ -->
+  
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -1438,18 +1439,18 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                >
 </section-title>
 
-<!-- <video-deck-gold  spread="1.2" card-width="min(260px, 54vw)">
-    <video-card-gold video="./asantos/4dic-bis.mp4" poster="./asantos/4dic-bis.webp"
-    badge="4 de Diciembre" titulo="Santa Bárbara"
+<video-deck-gold  spread="1.2" card-width="min(260px, 54vw)">
+    <video-card-gold video="./asantos/5dic-bis.mp4" poster="./asantos/5dic-bis.webp"
+    badge="5 de Diciembre" titulo="San Sabas"
     ></video-card-gold>
-  <video-card-gold video="./asantos/4dic_mob.mp4" poster="./asantos/4dic_mob.webp"
-                   video-desktop="https://youtu.be/DIYauHYQcPI" poster-desktop="./asantos/4dic_desk.webp"
-    badge="4 de Diciembre" titulo="Santa Bárbara"
+  <video-card-gold video="./asantos/5dic_mob.mp4" poster="./asantos/5dic_mob.webp"
+                   video-desktop="https://youtu.be/3zSwR2JvgRw" poster-desktop="./asantos/5dic_desk.webp"
+    badge="5 de Diciembre" titulo="San Sabas"
     ></video-card-gold>
-    <video-card-gold video="./asantos/4dic-tris.mp4" poster="./asantos/4dic-tris.webp"
-    badge="4 de Diciembre" titulo="oración a Santa Bárbara"
+    <video-card-gold video="./asantos/5dic-tris.mp4" poster="./asantos/5dic-tris.webp"
+    badge="5 de Diciembre" titulo="Oración a San Sabas"
     ></video-card-gold>
-</video-deck-gold>  -->
+</video-deck-gold> 
 
 
 
@@ -1809,13 +1810,22 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
 
 <!-- --------- -->
+  <video-card-frame
+    video="./eva/5-12.mp4"
+    frame="./eva/frame-gold.png"
+    badge="Sábado"
+    titulo="5 de Diciembre"
+    style="width:auto; flex:0 0 auto;"
+  
+  ></video-card-frame>
+
     <video-card-frame
     video="./eva/4-12.mp4"
     frame="./eva/frame-gold.png"
     badge="Viernes"
     titulo="4 de Diciembre"
     style="width:auto; flex:0 0 auto;"
-  
+    hide-mobile
   ></video-card-frame>
 
    <video-card-frame
@@ -1832,15 +1842,6 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
     frame="./eva/frame-gold.png"
     badge="Miércoles"
     titulo="2 de Diciembre"
-    style="width:auto; flex:0 0 auto;"
-    hide-mobile
-  ></video-card-frame>
-
-    <video-card-frame
-    video="./eva/1-12.mp4"
-    frame="./eva/frame-gold.png"
-    badge="Martes"
-    titulo="1 de Diciembre"
     style="width:auto; flex:0 0 auto;"
     hide-mobile
   ></video-card-frame>
@@ -6411,23 +6412,22 @@ for (let i = 0; i < 18; i++) {
         box-shadow .55s cubic-bezier(.2,.8,.2,1);
     }
     /* Borde con gradiente animado (técnica conic-gradient + mask) */
-    .modern-history .portfolio-card::before {
-      content: "";
-      position: absolute; inset: 0;
-      border-radius: inherit;
-      padding: 1.5px;
-      background: conic-gradient(from var(--ang, 0deg),
-        var(--c1), var(--c2), var(--c3), var(--c1));
-      -webkit-mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-              mask-composite: exclude;
-      opacity: 0;
-      transition: opacity .5s ease;
-      pointer-events: none;
-      animation: mh-rotate 8s linear infinite;
-    }
+      .modern-history .portfolio-card::before {
+        content: "";
+        position: absolute; inset: 0;
+        border-radius: inherit;
+        padding: 1.5px;
+        background: conic-gradient(from var(--ang, 0deg),
+          var(--c1), var(--c2), var(--c3), var(--c1));
+        -webkit-mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+                mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+                mask-composite: exclude;
+      }
     @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
     @keyframes mh-rotate { to { --ang: 360deg; } }
     /* Brillo diagonal que cruza la tarjeta al hover */
