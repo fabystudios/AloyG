@@ -17,9 +17,23 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
  -->
 
 <head>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<script>
+  window.TEMA_NAVIDAD = {
+    logo:    './logos/mistle.png',
+    titulo: './logos/lenci-marca-navi2.webp',
+    footerLogo:      './logos/cristal-marca-opt.png',
+    footerLogoWidth: '260px',     // opcional
+    botonFlotante: './logos/flot-lenci.webp'
+  };
+  //  logo:   './logos/logo-navi2.webp',     titulo: './logos/lenci-marca-navi.webp',
+// luces   logo:   './logos/pino-logo.webp',  titulo: './logos/pino-titulo.webp',
+//     botonFlotante: './navidad/pesebre-flot.png'
+</script>
+<script src="js/tema-navidad-precarga.js"></script> 
+  
   <!-- SEO Meta Tags -->
   <title>Parroquia San Luis Gonzaga - Villa Elisa, La Plata | Comunidad Católica</title>
   <meta name="description" content="Parroquia San Luis Gonzaga en Villa Elisa, La Plata. Horarios de misa, noticias, eventos, catequesis, grupos pastorales y actividades comunitarias. Únete a nuestra familia parroquial.">
@@ -157,18 +171,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 <!-- <script> window.TEMA_NAVIDAD = { titulo: './logos/titulo-brillo-navi.png' , logo: './logos/logo-navidad-cristal.png'} </script> -->
 <!-- <script> window.TEMA_NAVIDAD = { titulo: './logos/marca-sin-sombra.png' , logo: './logos/navi-opt.png'} </script> -->
 <!-- <script> window.TEMA_NAVIDAD = { logo: './logos/navi-opt.png'} </script> -->
-<script>
-  window.TEMA_NAVIDAD = {
-    logo:    './logos/mistle.png',
-    titulo: './logos/lenci-marca-navi2.webp',
-    footerLogo:      './logos/cristal-marca-opt.png',
-    footerLogoWidth: '260px',     // opcional
-    botonFlotante: './logos/flot-lenci.webp'
-  };
-  //  logo:   './logos/logo-navi2.webp',     titulo: './logos/lenci-marca-navi.webp',
-// luces   logo:   './logos/pino-logo.webp',  titulo: './logos/pino-titulo.webp',
-//     botonFlotante: './navidad/pesebre-flot.png'
-</script>
+
   <!-- Adornos navideños en canvas: solo actúan si <html> tiene la clase tema-navidad -->
   <script src="js/tema-navidad.js" defer></script>
   <script src="./components/section-title.js" defer></script>
@@ -626,6 +629,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
         </div>
       </nav>
     </div>
+    <!-- <script src="js/tema-navidad-precarga.js"></script>   -->
   </section>
 
   <style>
@@ -1609,7 +1613,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 
 
-<video-gold-special
+<!-- <video-gold-special
       poster-desktop="./asantos/29nov_desk.webp"
       video-desktop="https://youtu.be/xWIYP3ZiuQA"
       video-mobile="./asantos/29nov_mob.mp4"
@@ -1624,7 +1628,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
       
       logo="./logos/logo-navidad.png"
       logo-duracion="4">
-</video-gold-special>
+</video-gold-special> -->
 
 
 
