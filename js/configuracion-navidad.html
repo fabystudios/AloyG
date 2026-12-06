@@ -1,0 +1,113 @@
+<!-- ============================================================================================
+     CONFIGURACIÓN NAVIDAD RECOMENDADA — header + 3 separadores
+     Pegá cada bloque en su lugar. Los nombres de los PNG son provisorios: reemplazalos por los tuyos.
+     (Guía completa de opciones: manual-navidad.md)
+     ============================================================================================ -->
+
+
+<!-- ① ETIQUETA <html> — header moderno: imagen del título + luces LED sin cable + footer con paneles -->
+<html lang="es-AR" class="footer-paneles tema-navidad titulo-imagen luces-header luces-header-led">
+<!--
+   · tema-navidad       → rojo + adornos del header/footer + todos los títulos pasan a navideño
+   · titulo-imagen      → el texto "San Luis Gonzaga" se reemplaza por logos/titulo-cristal.webp
+   · luces-header       → enciende las luces del header
+   · luces-header-led   → en estilo LED (puntos de luz sin cable, con "persecución")
+   · footer-paneles     → footer con paneles de vidrio (no es navideño, pero queda bien con el rojo)
+   Las luces de los títulos NO se encienden acá: se eligen título por título (ver ②③④) para que haya
+   jerarquía y para cuidar el rendimiento.
+-->
+
+
+<!-- ② SEPARADOR DESTACADO — el protagonista: goterones + luces americanas + PNG flotando -->
+<section-title text="Últimas Novedades"
+               icon="campaign"
+               lights="on" lights-style="americano"
+               snow-style="manto"
+               effect="floating-png"
+               png-src="./navidad/estrella.png, ./navidad/bola-dorada.png, ./navidad/regalo.png"
+               png-count="5"
+               png-effect="float, chaos"
+               png-width="44px">
+</section-title>
+<!--
+   Nieve en TODO el borde, con goterones (snow-style="manto" es el valor por defecto).
+   Luces americanas: cable recto que rodea el cartel y queda parcialmente tapado por la nieve.
+   Con png-src, los bastones del canvas no se dibujan: flotan tus PNG (alternando float y chaos).
+-->
+
+
+<!-- ③ SEPARADOR CÁLIDO — nieve en la esquina + luces LED + bastones + gorro junto al título -->
+<section-title text="Avisos"
+               icon="campaign"
+               lights="on" lights-style="led"
+               snow-style="esquina"
+               img="./navidad/gorro.png"
+               img-alt="Gorro navideño"
+               img-idle="float"
+               img-effect="wiggle">
+</section-title>
+<!--
+   snow-style="esquina": un montón de nieve en la esquina derecha ("esquina-izq" = izquierda,
+   "esquinas" = las dos). Los bastones del canvas sí se dibujan (no hay png-src).
+   El gorro flota siempre y se sacude al tocarlo.
+-->
+
+
+<!-- ④ SEPARADOR LIVIANO — sin nieve en el borde, luces en festones y copos cayendo -->
+<section-title text="Misas y Horarios"
+               icon="church"
+               snow="off"
+               lights="on" lights-style="festones"
+               effect="floating-png"
+               png-src="./navidad/copo.png, ./navidad/copo2.png"
+               png-count="8"
+               png-effect="fall"
+               png-width="22px"
+               png-speed="0.8">
+</section-title>
+<!--
+   Ocho copos cayendo despacio (png-speed menor a 1 = más lento). Sin nieve acumulada: queda más limpio.
+   Los festones cuelgan desde el borde superior.
+-->
+
+
+<!-- ⑤ SEPARADOR PESEBRE — techito de paja en lugar de nieve -->
+<section-title text="Pesebre"
+               icon="church"
+               roof="paja"
+               lights="on" lights-style="led"
+               img="./navidad/gorro.png" img-alt="Gorro navideño"
+               img-idle="float"
+               png-src="./navidad/estrella.png, ./navidad/campana.png"
+               png-count="4" png-effect="sway, float" png-width="34px">
+</section-title>
+<!--
+   roof="paja": techito de paja en forma de trapecio (laterales a 45°), centrado y de 1/3 del ancho del cartel
+   ("roof-width" lo cambia), con soga y flecos, estilo pesebre; reemplaza a la nieve.
+   img + png-src a la vez: el gorro queda junto al título y las estrellas y campanas se balancean/flotan.
+   Para que TODOS los títulos tengan paja: <html class="... techo-paja-titulos">.
+-->
+
+
+<!-- ⑥ CONFIGURACIÓN OPCIONAL DE IMÁGENES — va en el <head>, ANTES de cargar tema-navidad.js y section-title.js -->
+<script>
+  window.TEMA_NAVIDAD = {
+    logo:            './logos/logo-navidad.png',      // logo del navbar
+    titulo:          './logos/titulo-cristal.webp',   // imagen del título (clase titulo-imagen)
+    footerLogo:      './navidad/footer-logo.png',     // reemplaza al logo de ARRIBA del footer
+    footerLogoWidth: '260px',                         // (opcional) ancho máximo de ese logo
+    botonFlotante:   './navidad/boton-arriba.png',    // imagen del botón flotante "ir arriba" (.btn-floating)
+    // PNG flotantes de los títulos: se usan en cada título con effect="floating-png" (o en TODOS con la
+    // clase flotantes-titulos en <html>), sin repetir png-src. Opcionales: pngCount, pngEffect, pngWidth, pngSpeed.
+    png:             ['./navidad/estrella.png', './navidad/bola-dorada.png', './navidad/regalo.png'],
+    pngEffect:       'float, chaos'
+  };
+</script>
+<script src="js/tema-navidad-precarga.js"></script>   <!-- (1) en el head, después de la configuración; el MISMO script va otra vez (2) justo después del navbar -->
+<script src="js/tema-navidad.js" defer></script>
+
+
+<!-- ============================================================================================
+     EL RESTO DE LOS TÍTULOS: no pongas nada. Con tema-navidad ya salen en rojo 3D con estrellas
+     chispeando, bastones flotando y nieve; sin luces. Así los cuatro de arriba se destacan.
+     ============================================================================================ -->

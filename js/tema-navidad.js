@@ -8,13 +8,18 @@
  *
  *  Al quitar la clase se elimina todo (canvas, animación y logo): vuelve el estándar.
  *
+
+ *  Carga rápida (recomendado): js/tema-navidad-precarga.js, un script muy chico que va dos veces (en el <head>
+ *  y justo después del navbar) para pedir las imágenes antes y evitar el "salto" del logo y el título.
+ *
  *  Configuración opcional (ANTES de cargar este script):
  *    <script>
  *      window.TEMA_NAVIDAD = {
  *        logo:            './logos/logo-navidad.png',      // logo del navbar
  *        titulo:          './logos/titulo-cristal.webp',   // imagen del título (clase titulo-imagen)
  *        footerLogo:      './navidad/footer-logo.png',     // reemplaza al logo de ARRIBA del footer
- *        footerLogoWidth: '260px'                          // (opcional) ancho máximo de ese logo
+ *        footerLogoWidth: '260px',                         // (opcional) ancho máximo de ese logo
+ *        botonFlotante:   './navidad/boton-arriba.png'     // imagen del botón flotante "ir arriba" (.btn-floating)
  *      };
  *    </script>
  *    Si alguna imagen no carga, vuelve la original y se avisa en la consola (F12).
@@ -58,7 +63,8 @@
   var CFG = window.TEMA_NAVIDAD || {};
   var LOGO = CFG.logo || './logos/logo-navidad.png';
   var FOOTER_LOGO = CFG.footerLogo || '';                      // logo que reemplaza al de arriba del footer (opcional)
-  var FOOTER_LOGO_W = CFG.footerLogoWidth || '';                // ancho máximo opcional del logo del footer, ej. '240px'
+  var FOOTER_LOGO_W = CFG.footerLogoWidth || '';
+  var FLOAT_BTN = CFG.botonFlotante || '';                      // imagen del botón flotante que lleva arriba (.btn-floating)                // ancho máximo opcional del logo del footer, ej. '240px'
   var TITULO = CFG.titulo || './logos/titulo-cristal.webp';   // imagen que reemplaza el texto del título (clase titulo-imagen)
   var LEN_MAX = 11;                       // largo máximo del hilo de los colgantes (px); bajarlo = hilos más cortos
   var HANG = 56;                          // alto extra bajo la tira para los adornos colgantes (px)
@@ -546,7 +552,11 @@
     if (on) {
       if (!img.hasAttribute('data-logo-original')) img.setAttribute('data-logo-original', img.getAttribute('src'));
       img.addEventListener('error', onLogoError);
-      img.src = LOGO;
+      img.setAttribute('fetchpriority', 'high');
+      // Si js/tema-navidad-precarga.js ya lo cambió, no se vuelve a asignar (evita recargar); pero si esa
+      // imagen ya falló antes de que este script corriera, se detecta acá.
+      if (img.getAttribute('src') !== LOGO) img.src = LOGO;
+      else if (img.complete && img.naturalWidth === 0) onLogoError();
     } else if (img.hasAttribute('data-logo-original')) {
       img.removeEventListener('error', onLogoError);
       img.src = img.getAttribute('data-logo-original');
@@ -567,25 +577,34 @@
   var titleOn = false, titleFailed = false;
   function titleText() { return document.querySelector('.navbar-brand .linea1'); }
 
+  // Si la imagen del título falla: primero se prueba el mismo nombre en .png; si tampoco está, vuelve el texto
+  function onTitleError() {
+    var im = this;
+    if (/\.webp(\?.*)?$/i.test(im.getAttribute('src') || '')) { im.src = im.getAttribute('src').replace(/\.webp/i, '.png'); return; }
+    titleFailed = true;                                    // no insistir hasta que se vuelva a encender
+    console.warn('[tema-navidad] no se pudo cargar la imagen del título (' + TITULO + '): vuelve el texto. Revisá la ruta o definila con window.TEMA_NAVIDAD = { titulo: "..." }.');
+    swapTitle(false);
+  }
+
   function swapTitle(on) {
     var t = titleText();
     if (!t) return;
     var box = t.parentNode, im;
     if (on && !titleOn && !titleFailed) {
-      im = document.createElement('img');
-      im.className = 'tn-titulo';
-      im.alt = '';                                         // el texto oculto ya da el nombre accesible
-      im.decoding = 'async';
-      im.addEventListener('error', function () {
-        if (/\.webp(\?.*)?$/i.test(im.getAttribute('src'))) { im.src = im.getAttribute('src').replace(/\.webp/i, '.png'); return; }
-        titleFailed = true;                                // no insistir hasta que se vuelva a encender
-        console.warn('[tema-navidad] no se pudo cargar la imagen del título (' + TITULO + '): vuelve el texto. Revisá la ruta o definila con window.TEMA_NAVIDAD = { titulo: "..." }.');
-        swapTitle(false);
-      });
-      im.src = TITULO;
-      box.insertBefore(im, t);
+      im = box.querySelector('img.tn-titulo');             // la puede haber creado js/tema-navidad-precarga.js
+      if (!im) {
+        im = document.createElement('img');
+        im.className = 'tn-titulo';
+        im.alt = '';                                       // el texto oculto ya da el nombre accesible
+        im.decoding = 'async';
+        im.setAttribute('fetchpriority', 'high');
+        im.src = TITULO;
+        box.insertBefore(im, t);
+      }
+      im.addEventListener('error', onTitleError);
       t.classList.add('tn-titulo-oculto');
       titleOn = true;
+      if (im.complete && im.naturalWidth === 0 && im.getAttribute('src')) onTitleError.call(im);   // ya había fallado
     } else if (!on && titleOn) {
       im = box.querySelector('img.tn-titulo');
       if (im && im.parentNode) im.parentNode.removeChild(im);
@@ -633,6 +652,36 @@
     }
   }
 
+  /* ───────────── imagen del botón flotante "ir arriba" (opcional: window.TEMA_NAVIDAD = { botonFlotante: '...' }) ─────────────
+     Reemplaza la imagen del <a class="btn-floating"> mientras el tema esté activo y la restaura al desactivarlo.
+     Solo se cambia la imagen: el círculo, el tamaño, el enlace y el efecto al pasar el mouse siguen siendo los
+     del sitio. Si no se define botonFlotante, no se toca nada. */
+  function floatBtnImg() { return document.querySelector('.btn-floating img'); }
+
+  function onFloatBtnError() {
+    console.warn('[tema-navidad] no se pudo cargar la imagen del botón flotante (' + FLOAT_BTN + '): se mantiene la original. Revisá la ruta.');
+    swapFloatBtn(false);
+  }
+
+  function swapFloatBtn(on) {
+    if (!FLOAT_BTN) return;
+    var img = floatBtnImg();
+    if (!img) return;
+    if (on) {
+      if (!img.hasAttribute('data-float-original')) {
+        img.setAttribute('data-float-original', img.getAttribute('src') || '');
+        if (img.hasAttribute('srcset')) { img.setAttribute('data-float-srcset', img.getAttribute('srcset')); img.removeAttribute('srcset'); }
+      }
+      img.addEventListener('error', onFloatBtnError);
+      img.src = FLOAT_BTN;
+    } else if (img.hasAttribute('data-float-original')) {
+      img.removeEventListener('error', onFloatBtnError);
+      img.src = img.getAttribute('data-float-original');
+      if (img.hasAttribute('data-float-srcset')) { img.setAttribute('srcset', img.getAttribute('data-float-srcset')); img.removeAttribute('data-float-srcset'); }
+      img.removeAttribute('data-float-original');
+    }
+  }
+
   /* ───────────── start / stop ───────────── */
   function start() {
     if (active) return;
@@ -662,6 +711,7 @@
     var pre = new Image(); pre.src = LOGO;                // precarga para evitar parpadeo
     swapLogo(true);
     swapFooterLogo(true);
+    swapFloatBtn(true);
     syncTitle();
 
     if (mqReduce.matches) {
@@ -685,6 +735,7 @@
     layers = [];
     swapLogo(false);
     swapFooterLogo(false);
+    swapFloatBtn(false);
     swapTitle(false);
   }
 
