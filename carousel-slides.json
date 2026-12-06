@@ -1,7 +1,7 @@
 [
             {
     "id": "eye",
-    "position": 1,
+    "position": -1,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -16,17 +16,17 @@
   },
           {
     "id": "adviento",
-    "position": -1,
+    "position": 1,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
     "desktop": {
       "type": "image",
-      "src": "./slides2/adv_desk.webp"
+      "src": "./slides2/adv2_desk.webp"
     },
     "mobile": {
       "type": "image",
-      "src": "./slides2/adv_mob.webp"
+      "src": "./slides2/adv2_mob.webp"
     }
   },
         {
