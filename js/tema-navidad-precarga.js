@@ -69,23 +69,51 @@
     return;
   }
 
-  /* (2) DESPUÉS DEL NAVBAR: cambiar logo y título ahora, sin esperar al final de la página */
+  /* (2) DESPUÉS DEL NAVBAR: cambiar logo y título en cuanto la imagen navideña esté LISTA.
+     Importante: no se asigna la imagen hasta que terminó de cargar. Si se asignara antes, ese lugar quedaría
+     vacío (sin logo, sin título) mientras baja; así, hasta ese momento se sigue viendo lo de siempre y el cambio
+     es instantáneo. Si la imagen falla, no se toca nada. */
+  function listo(src, ok, fallo) {
+    var p = new Image(), hecho = false;
+    function fin(bien) { if (hecho) return; hecho = true; if (bien) ok(src); else if (fallo) fallo(); }
+    p.onload = function () { fin(true); };
+    p.onerror = function () { fin(false); };
+    p.src = src;
+    if (p.complete) fin(p.naturalWidth > 0);          // ya estaba en caché (la precarga del head la dejó lista)
+  }
+
   var img = document.querySelector('.navbar-brand img.logo');
   if (img && !img.hasAttribute('data-logo-original')) {
-    img.setAttribute('data-logo-original', img.getAttribute('src') || '');
-    img.setAttribute('fetchpriority', 'high');
-    img.src = LOGO;
+    var original = img.getAttribute('src') || '';
+    listo(LOGO, function () {
+      if (img.hasAttribute('data-logo-original')) return;           // js/tema-navidad.js ya lo cambió
+      img.setAttribute('data-logo-original', original);
+      img.setAttribute('fetchpriority', 'high');
+      img.src = LOGO;
+    }, function () {
+      console.warn('[tema-navidad] no se pudo cargar el logo navideño (' + LOGO + '): se mantiene el original. Revisá la ruta.');
+    });
   }
 
   var texto = document.querySelector('.navbar-brand .linea1');
   if (wantTitle && texto && !texto.parentNode.querySelector('img.tn-titulo')) {
-    var im = document.createElement('img');
-    im.className = 'tn-titulo';
-    im.alt = '';                          // el texto original sigue disponible para lectores de pantalla
-    im.decoding = 'async';
-    im.setAttribute('fetchpriority', 'high');
-    im.src = TITULO;
-    texto.parentNode.insertBefore(im, texto);
-    texto.classList.add('tn-titulo-oculto');
+    var mostrar = function (src) {
+      if (texto.parentNode.querySelector('img.tn-titulo')) return;  // ya existe (la creó js/tema-navidad.js)
+      var im = document.createElement('img');
+      im.className = 'tn-titulo';
+      im.alt = '';                                                  // el texto original sigue disponible para lectores de pantalla
+      im.decoding = 'async';
+      im.setAttribute('fetchpriority', 'high');
+      im.src = src;
+      texto.parentNode.insertBefore(im, texto);
+      texto.classList.add('tn-titulo-oculto');
+    };
+    var avisoTitulo = function () {
+      console.warn('[tema-navidad] no se pudo cargar la imagen del título (' + TITULO + '): se mantiene el texto. Revisá la ruta.');
+    };
+    listo(TITULO, mostrar, function () {
+      var png = TITULO.replace(/\.webp(\?.*)?$/i, '.png');          // respaldo: el mismo nombre en .png
+      if (png !== TITULO) listo(png, mostrar, avisoTitulo); else avisoTitulo();
+    });
   }
 })();

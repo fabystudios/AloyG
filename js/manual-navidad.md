@@ -608,11 +608,30 @@ Todos con **fondo transparente**, un mismo estilo de ilustración, sin sombra in
 ```
 
 - **(1) En el head:** pide las imágenes ya (precarga), en paralelo con el resto de la página. El logo y el título con prioridad alta; el logo del footer y el botón flotante con prioridad baja, porque están más abajo.
-- **(2) Después del navbar:** cambia el logo y el título en cuanto existen, sin esperar al final de la página.
+- **(2) Después del navbar:** cambia el logo y el título **recién cuando la imagen navideña terminó de cargar**. Hasta ese momento se sigue viendo el logo y el texto de siempre (no queda un hueco vacío) y el cambio es instantáneo.
 - Si el `<html>` no tiene `tema-navidad`, no hace nada. Con `data-navidad-auto` aplica la misma regla de fechas que `tema-navidad.js`.
 - Si una imagen falla (ruta mal escrita), `tema-navidad.js` lo detecta y vuelve a la original (en el título prueba primero el mismo nombre en `.png`).
 
 > ⚠️ **Siempre subí los dos archivos juntos.** `tema-navidad.js` tiene que ser la versión que sabe "adoptar" lo que hizo la precarga. Con una versión vieja de `tema-navidad.js` el título se dibuja **dos veces, superpuesto**.
+
+**Si igual tarda: medir en vez de adivinar.** Con la página cargada, pegá esto en la consola (F12):
+
+```js
+(() => {
+  const nav = performance.getEntriesByType('navigation')[0];
+  const pintado = Object.fromEntries(performance.getEntriesByType('paint').map(p => [p.name, Math.round(p.startTime)]));
+  const res = performance.getEntriesByType('resource');
+  const imgs = res.filter(r => /mistle|lenci-marca|gfe\.png|cristal-marca|flot-lenci|logo-navidad|titulo-cristal/.test(r.name))
+    .map(r => ({ archivo: r.name.split('/').pop(), pide_ms: Math.round(r.startTime), termina_ms: Math.round(r.responseEnd),
+                 descarga_ms: Math.round(r.duration), KB: Math.round((r.encodedBodySize || r.decodedBodySize) / 1024) }));
+  const css = res.filter(r => r.initiatorType === 'link' && /css/.test(r.name))
+    .map(r => ({ css: r.name.slice(0, 70), termina_ms: Math.round(r.responseEnd) })).sort((a, b) => b.termina_ms - a.termina_ms).slice(0, 4);
+  console.log('Primer pintado:', pintado, '| DOM listo:', Math.round(nav.domContentLoadedEventEnd), '| carga completa:', Math.round(nav.loadEventEnd));
+  console.table(imgs); console.log('CSS que más tardan:'); console.table(css);
+})();
+```
+
+Cómo leerlo: si `pide_ms` del logo o el título es **mayor** que el primer pintado, la descarga arrancó tarde (revisá el orden de los scripts y la caché). Si `descarga_ms` o `KB` son altos, la imagen es **pesada**: hay que optimizarla. Si los **CSS** terminan tarde y coinciden con el primer pintado, lo que frena la página entera son las hojas de estilo externas (Bootstrap, Font Awesome, fuentes…), no las imágenes.
 
 **Para que carguen más rápido todavía:** el peso de la imagen manda. Logo navideño: ~260 px de alto, de preferencia WebP (menos de 100 KB). Imagen del título: ~720 px de ancho, WebP (menos de 60 KB). Un PNG de varios cientos de KB se nota aun con la precarga.
 
