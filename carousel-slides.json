@@ -29,7 +29,7 @@
       "src": "./slides2/adv2_mob.webp"
     },
     "overlay": {
-      "src": "./slides2/aviso.webp",
+      "src": "./slides2/aviso2.webp",
       "desktopPos": "center",
       "mobilePos": "bottom-quarter",
       "effect": "blink",
@@ -67,7 +67,7 @@
       "src": "./slides2/coro2_mob2.png"
     },
     "overlay": {
-      "src": "./slides2/aviso.webp",
+      "src": "./slides2/aviso2.webp",
       "desktopPos": "center",
       "mobilePos": "bottom-quarter",
       "effect": "blink",
