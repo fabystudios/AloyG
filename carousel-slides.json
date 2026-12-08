@@ -27,6 +27,14 @@
     "mobile": {
       "type": "image",
       "src": "./slides2/adv2_mob.webp"
+    },
+    "overlay": {
+      "src": "./slides2/aviso.webp",
+      "desktopPos": "center",
+      "mobilePos": "bottom-quarter",
+      "effect": "blink",
+      "desktopScale": 0.4,
+      "mobileScale": 0.5
     }
   },
         {
@@ -57,6 +65,14 @@
     "mobile": {
       "type": "image",
       "src": "./slides2/coro2_mob2.png"
+    },
+    "overlay": {
+      "src": "./slides2/aviso.webp",
+      "desktopPos": "center",
+      "mobilePos": "bottom-quarter",
+      "effect": "blink",
+      "desktopScale": 0.4,
+      "mobileScale": 0.5
     }
   },
   {
