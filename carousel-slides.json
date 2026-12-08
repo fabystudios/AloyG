@@ -137,6 +137,14 @@
     "mobile": {
       "type": "image",
       "src": "./slides2/alias_mob2.webp"
+    },
+    "overlay": {
+      "src": "./slides2/aviso2.webp",
+      "desktopPos": "center",
+      "mobilePos": "bottom-quarter",
+      "effect": "blink",
+      "desktopScale": 0.4,
+      "mobileScale": 0.5
     }
   },
 
