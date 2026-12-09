@@ -24,6 +24,11 @@
  *   close-on-end    — "false" para que NO vuelva sola al terminar el video.
  *   close-position  — dónde va la ✕: top-right (default) | top-left.
  *
+ * VIDEO DE YOUTUBE EN `video`: además de un mp4, `video` acepta un link de YouTube (incluidos los Shorts:
+ *   video="https://www.youtube.com/shorts/XXXXXXXXXXX"). Al dar play se monta el reproductor de YouTube
+ *   dentro de la tarjeta (con sus controles); al terminar vuelve el poster con su botón de play. Pasa siempre
+ *   `poster` (sin él se intenta usar la miniatura de YouTube). Dentro de un mazo funciona igual.
+ *
  * VERSIÓN APAISADA (solo desktop, >= 769px):
  *   video-desktop   — video apaisado: un mp4/webm, o un link de YouTube (watch, youtu.be, shorts,
  *                     embed o live). Al abrir la tarjeta ampliada (en <video-deck-gold> o con
@@ -502,8 +507,15 @@ class VideoCardGold extends HTMLElement {
 
   /* ─── Carga del video ──────────────────────────────────────────────── */
   _setupVideo() {
+    this._ytStop();                               // por si había un reproductor de YouTube montado
     this._releaseVideo();
-    this._src = this.getAttribute('video') || '';
+    const raw = (this.getAttribute('video') || '').trim();
+    this._ytId = ytId(raw);                       // link de YouTube (watch, youtu.be, Shorts...): reproductor de YouTube
+    this._src = this._ytId ? '' : raw;
+    if (this._ytId) {
+      if (!this._posterSrc) this._ytPoster();     // sin poster: miniatura de YouTube (conviene pasar siempre poster)
+      return;
+    }
     if (!this._src) return;
 
     // Con poster: no se toca la red hasta que el usuario da play
@@ -781,9 +793,9 @@ class VideoCardGold extends HTMLElement {
   _ytPoster() {
     const id = this._ytId;
     const fallback = () => {
-      if (this._ytId === id && this._ls) { this._posterSrc = this.getAttribute('poster') || ''; this._vid.poster = this._posterSrc; }
+      if (this._ytId === id) { this._posterSrc = this.getAttribute('poster') || ''; this._vid.poster = this._posterSrc; }
     };
-    const use = u => { if (this._ytId === id && this._ls) { this._posterSrc = u; this._vid.poster = u; } };
+    const use = u => { if (this._ytId === id) { this._posterSrc = u; this._vid.poster = u; } };
     const tryMq = () => {
       const m = new Image();
       m.onload = () => use(m.src);
@@ -845,7 +857,11 @@ class VideoCardGold extends HTMLElement {
       if (st === 1 || st === 2 || st === 0) reveal();                       // ya está listo: se muestra
       if (st === 1 && !this._playing) this._setUI(true);                    // reproduciendo
       else if (st === 2 && this._playing) this._setUI(false);               // pausa
-      else if (st === 0) { this._setUI(false); this._onEnded(); }           // terminó
+      else if (st === 0) {                                                  // terminó
+        this._setUI(false);
+        this._onEnded();
+        if (!this._ls) this._ytStop();          // en la tarjeta vertical vuelve el poster con su botón de play
+      }
     };
     window.addEventListener('message', this._ytMsg);
     this._setUI(true);
@@ -863,6 +879,7 @@ class VideoCardGold extends HTMLElement {
   _lsStart(fromH) {
     if (this._ls) return;
     this._ls = true;
+    this._lsRestored = false;
     this._pause();
     this._releaseVideo();
     const raw = (this.getAttribute('video-desktop') || '').trim();
@@ -886,23 +903,26 @@ class VideoCardGold extends HTMLElement {
     w.style.transition = instant ? 'none' : 'height .62s cubic-bezier(.22,1.15,.36,1)';
     w.style.height = h + 'px';
   }
+  /** Vuelve al video y poster verticales (el de los atributos video / poster). */
+  _lsRestorePortrait() {
+    this._ytStop();
+    this._shadow.querySelector('.card').removeAttribute('data-landscape');
+    this._posterSrc = this.getAttribute('poster') || '';
+    this._vid.poster = this._posterSrc;
+    this._setupVideo();                           // recalcula la fuente vertical (mp4 o YouTube) y su política de carga
+    this._lsRestored = true;
+  }
   _lsBack(h) {
     if (!this._ls) return;
     this._pause();
-    this._ytStop();
-    this._shadow.querySelector('.card').removeAttribute('data-landscape');
-    this._ytId = '';
-    this._posterSrc = this.getAttribute('poster') || '';
-    this._vid.poster = this._posterSrc;
-    this._setupVideo();                           // vuelve al video vertical (con su política de carga)
+    this._lsRestorePortrait();
     this._lsGo(h);
   }
   _lsEnd() {
     if (!this._ls) return;
     this._ls = false;
-    this._ytStop();
-    this._ytId = '';
-    this._shadow.querySelector('.card').removeAttribute('data-landscape');
+    if (!this._lsRestored) { this._pause(); this._lsRestorePortrait(); }   // cerró sin animar (ej. al cambiar el tamaño)
+    this._lsRestored = false;
     const w = this._wrap;
     w.style.transition = '';
     w.style.height = '';
