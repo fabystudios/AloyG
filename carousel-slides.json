@@ -22,11 +22,11 @@
     "time": { "desktop": 6, "mobile": 6 },
     "desktop": {
       "type": "image",
-      "src": "./slides2/pesebre1_desk.webp"
+      "src": "./slides2/pesebre11_desk.webp"
     },
     "mobile": {
       "type": "image",
-      "src": "./slides2/pesebre1_mob.webp"
+      "src": "./slides2/pesebre11_mob.webp"
     }
   },
             {
