@@ -1,4 +1,34 @@
 [
+  
+            {
+    "id": "pesebre ensayo",
+    "position": 2,
+    "hasVideo": false,
+    "link": "",
+    "time": { "desktop": 6, "mobile": 6 },
+    "desktop": {
+      "type": "image",
+      "src": "./slides2/pesebre2_desk.webp"
+    },
+    "mobile": {
+      "type": "image",
+      "src": "./slides2/pesebre2_mob.webp"
+    }
+  },            {
+    "id": "pesebre",
+    "position": 1,
+    "hasVideo": false,
+    "link": "",
+    "time": { "desktop": 6, "mobile": 6 },
+    "desktop": {
+      "type": "image",
+      "src": "./slides2/pesebre1_desk.webp"
+    },
+    "mobile": {
+      "type": "image",
+      "src": "./slides2/pesebre1_mob.webp"
+    }
+  },
             {
     "id": "eye",
     "position": -1,
@@ -16,7 +46,7 @@
   },
           {
     "id": "adviento",
-    "position": 1,
+    "position": 3,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -46,7 +76,7 @@
   },
       {
     "id": "coro2",
-    "position": 2,
+    "position": 4,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 8, "mobile": 8 },
@@ -110,7 +140,7 @@
 
                       {
     "id": "alias",
-    "position": 3,
+    "position": 5,
     "hasVideo": false,
     "link": "#",
     "time": { "desktop": 5, "mobile": 5 },
