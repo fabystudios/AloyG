@@ -82,11 +82,11 @@
     "time": { "desktop": 8, "mobile": 8 },
     "desktop": {
       "type": "image",
-      "src": "./slides2/coro2_desk2.jpg"
+      "src": "./slides2/coro_desk3.webp"
     },
     "mobile": {
       "type": "image",
-      "src": "./slides2/coro2_mob2.png"
+      "src": "./slides2/coro_mob3.webp"
     }
   },
   {
