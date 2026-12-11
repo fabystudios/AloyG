@@ -1,5 +1,19 @@
 [
-  
+              {
+    "id": "ultima feria",
+    "position": 1,
+    "hasVideo": false,
+    "link": "",
+    "time": { "desktop": 6, "mobile": 6 },
+    "desktop": {
+      "type": "image",
+      "src": "./slides2/ultima-feria_desk.webp"
+    },
+    "mobile": {
+      "type": "image",
+      "src": "./slides2/ultima-feria_mob.webp"
+    }
+  },
             {
     "id": "pesebre ensayo",
     "position": 2,
@@ -16,7 +30,7 @@
     }
   },            {
     "id": "pesebre",
-    "position": 1,
+    "position": 3,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -46,7 +60,7 @@
   },
           {
     "id": "adviento",
-    "position": 3,
+    "position": 4,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -76,7 +90,7 @@
   },
       {
     "id": "coro2",
-    "position": 4,
+    "position": 5,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 8, "mobile": 8 },
@@ -140,7 +154,7 @@
 
                       {
     "id": "alias",
-    "position": 5,
+    "position": 6,
     "hasVideo": false,
     "link": "#",
     "time": { "desktop": 5, "mobile": 5 },
