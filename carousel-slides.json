@@ -1,4 +1,19 @@
 [
+   {
+    "id": "pesebre ensayo",
+    "position": 1,
+    "hasVideo": false,
+    "link": "",
+    "time": { "desktop": 6, "mobile": 6 },
+    "desktop": {
+      "type": "image",
+      "src": "./slides2/ensa_desk.webp"
+    },
+    "mobile": {
+      "type": "image",
+      "src": "./slides2/ensa_mob.webp"
+    }
+  },      
  {
     "id": "ultima feria",
     "position": -1,
@@ -14,21 +29,7 @@
       "src": "./slides2/ultima-feria_mob.webp"
     }
   },
-            {
-    "id": "pesebre ensayo",
-    "position": 1,
-    "hasVideo": false,
-    "link": "",
-    "time": { "desktop": 6, "mobile": 6 },
-    "desktop": {
-      "type": "image",
-      "src": "./slides2/ensa_desk.webp"
-    },
-    "mobile": {
-      "type": "image",
-      "src": "./slides2/ensa_mob.webp"
-    }
-  },           
+     
    {
     "id": "pesebre",
     "position": 2,
