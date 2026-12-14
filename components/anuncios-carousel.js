@@ -40,6 +40,12 @@
          abierto o si el usuario prefiere menos movimiento).
        · En el visor ampliado se reproduce con sonido y controles
          nativos; el zoom/desplazamiento no aplica a los videos.
+       · SIN AUTOPLAY en la tarjeta: "autoplay": false en el slide (o el
+         atributo "video-autoplay="false"" para todos; el slide manda).
+         Con "poster", la tarjeta muestra SOLO esa imagen y NO descarga
+         el video: se baja recién al abrir el visor (clic), que arranca
+         con sonido y completo. Sin "poster", la tarjeta carga solo el
+         metadato (primer frame) y queda quieta.
   ══════════════════════════════════════════ */
 
   /* ══════════════════════════════════════════
@@ -717,10 +723,32 @@
     /* ── MEDIA (imagen o video) ── */
     _isVideoSrc(path) { return /\.(mp4|m4v|webm|ogv)(?:[?#].*)?$/i.test(path || ''); }
 
+    /* ¿La tarjeta de este slide de video queda quieta (sin autoplay)?
+       slide.autoplay manda; si no está, rige el atributo video-autoplay. */
+    _cardVideoStatic(s) {
+      if (s && s.autoplay !== undefined && s.autoplay !== null) {
+        return s.autoplay === false || s.autoplay === 'false' || s.autoplay === 0;
+      }
+      return (this.getAttribute('video-autoplay') || '').toLowerCase() === 'false';
+    }
+
+    /* Con autoplay apagado y poster, la tarjeta usa un <img> (cero bytes
+       de video); en cualquier otro caso usa <video>. */
+    _cardUsesVideo(path, s) {
+      if (!this._isVideoSrc(path)) return false;
+      return !(this._cardVideoStatic(s) && s && s.poster);
+    }
+
     _mediaHTML(path, s) {
       const bp = this._basePath;
       const alt = (s && s.title) || 'Anuncio';
       if (this._isVideoSrc(path)) {
+        if (this._cardVideoStatic(s)) {
+          if (s.poster) {
+            return `<img class="ac-media" src="${bp}${s.poster}" data-current-src="${path}" alt="${alt}" loading="lazy" />`;
+          }
+          return `<video class="ac-media" src="${bp}${path}#t=0.1" data-current-src="${path}" data-static="1" muted playsinline preload="metadata" disablepictureinpicture aria-label="${alt}"></video>`;
+        }
         const poster = s && s.poster ? ` poster="${bp}${s.poster}"` : '';
         return `<video class="ac-media" src="${bp}${path}#t=0.1" data-current-src="${path}"${poster} muted loop playsinline preload="metadata" disablepictureinpicture aria-label="${alt}"></video>`;
       }
@@ -733,12 +761,12 @@
     _setCardMedia(slideEl, path, s) {
       const old = slideEl.querySelector('.ac-media');
       if (!old) return;
-      const wantVideo = this._isVideoSrc(path);
+      const wantVideo = this._cardUsesVideo(path, s);
       const isVideo = old.tagName === 'VIDEO';
       if (wantVideo === isVideo) {
         old.dataset.currentSrc = path;
         if (isVideo) { old.src = this._basePath + path + '#t=0.1'; old.load(); }
-        else { old.src = this._basePath + path; }
+        else { old.src = this._basePath + (this._isVideoSrc(path) ? s.poster : path); }
         return;
       }
       if (isVideo) {
@@ -777,6 +805,7 @@
     }
 
     _registerCardVideo(v) {
+      if (v.dataset.static) return; /* sin autoplay: nunca se reproduce en la tarjeta */
       v.muted = true; v.defaultMuted = true;
       if (this._videoIO) this._videoIO.observe(v);
       else if (this._cardVideosVisible) { this._cardVideosVisible.add(v); this._syncCardVideos(); }
@@ -1678,4 +1707,4 @@
   }
 
   customElements.define('anuncios-carousel', AnunciosCarousel);
-})();
+})();
