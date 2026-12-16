@@ -3,17 +3,25 @@
  * Marco glassmorphism + bisel 3D para video o afiche (desktop / mobile), vanilla JS + Shadow DOM.
  *
  * ── ATRIBUTOS ───────────────────────────────────────────────────────────────
- *  desktop           mp4/webm/mov  ó imagen (jpg, png, webp, avif, gif, svg)
+ *  desktop           mp4/webm/mov, YouTube  ó imagen (jpg, png, webp, avif, gif, svg)
  *  mobile            idem. Si falta uno de los dos, se usa el otro para ambos.
+ *                    Se pueden mezclar (ej: YouTube en desktop y un short en mobile).
+ *                    YouTube: watch?v=, youtu.be, /shorts/, /embed/, /live/
+ *                    (entiende ?t=90 y ?t=1m30s).
  *  poster-desktop    poster del video desktop (opcional)
  *  poster-mobile     poster del video mobile  (opcional)
  *  poster            poster común si no hay uno específico
+ *                    (con YouTube, si no hay poster se usa la miniatura del video)
  *  theme             "gold" (default) | "christmas"
  *  alt               texto accesible
  *  max-width         ancho máximo (default 860px)
  *  breakpoint        px desde los que se considera desktop (default 769)
+ *  video-vertical    (YouTube) fuerza formato vertical 9:16 en videos cuya URL no es /shorts/.
+ *                    Sin valor o "both": desktop y mobile · "mobile" · "desktop"
+ *  captions="on"     (YouTube) permite los subtítulos de YouTube. Por defecto se ocultan siempre.
  *
- *  autoplay="off"    desactiva el autoplay (muestra controles nativos)
+ *  autoplay="off"    desactiva el autoplay (muestra controles nativos; con YouTube, miniatura +
+ *                    botón de play: la API y el iframe recién se cargan al tocarlo)
  *  loop="off"        desactiva el loop
  *  controls          muestra controles nativos (oculta el botón de sonido propio)
  *  sound-button="off"        oculta el botón de sonido
@@ -35,6 +43,14 @@
  *
  *  Solo imagen:
  *  <video-glass-frame desktop="./img/a.jpg" mobile="./img/b.jpg"></video-glass-frame>
+ *
+ *  YouTube en desktop + short en mobile:
+ *  <video-glass-frame
+ *     desktop="https://www.youtube.com/watch?v=XXXXXXXXXXX"
+ *     mobile="https://www.youtube.com/shorts/YYYYYYYYYYY"></video-glass-frame>
+ *
+ *  Un solo video para los dos (alcanza con uno de los atributos):
+ *  <video-glass-frame desktop="https://youtu.be/XXXXXXXXXXX"></video-glass-frame>
  */
 (() => {
   'use strict';
@@ -44,6 +60,51 @@
   /* ───────────── utilidades ───────────── */
   const VIDEO_RE = /\.(mp4|webm|mov|m4v|ogv)(?:[?#].*)?$/i;
   const isVideo = (u) => VIDEO_RE.test(u || '');
+
+  // "90" | "1m30s" | "1h2m3s"  →  segundos
+  function parseStart(v) {
+    if (!v) return 0;
+    if (/^\d+$/.test(v)) return parseInt(v, 10);
+    const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(v);
+    if (!m) return 0;
+    return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+  }
+  // Si la URL es de YouTube devuelve { id, vertical, start }; si no, null.
+  function parseYouTube(input) {
+    if (!input) return null;
+    let u;
+    try { u = new URL(input, location.href); } catch (_) { return null; }
+    const host = u.hostname.replace(/^(www\.|m\.|music\.)/, '');
+    let id = '', vertical = false;
+    if (host === 'youtu.be') {
+      id = u.pathname.slice(1).split('/')[0];
+    } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      const parts = u.pathname.split('/').filter(Boolean);
+      if (parts[0] === 'watch') id = u.searchParams.get('v') || '';
+      else if (['shorts', 'embed', 'live', 'v'].includes(parts[0])) { id = parts[1] || ''; vertical = parts[0] === 'shorts'; }
+    } else {
+      return null;
+    }
+    if (!/^[\w-]{11}$/.test(id)) return null;
+    return { id, vertical, start: parseStart(u.searchParams.get('t') || u.searchParams.get('start')) };
+  }
+  // La API de YouTube se carga una sola vez por página, y solo cuando hace falta
+  let ytApi = null;
+  function loadYouTubeAPI() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (!ytApi) {
+      ytApi = new Promise((resolve, reject) => {
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); resolve(window.YT); };
+        const s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.async = true;
+        s.onerror = () => { ytApi = null; window.onYouTubeIframeAPIReady = prev; reject(new Error('No se pudo cargar la API de YouTube')); };
+        document.head.appendChild(s);
+      });
+    }
+    return ytApi;
+  }
   const f = (n) => Math.round(n * 100) / 100;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function mulberry32(a) {
@@ -82,6 +143,7 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
 :host{display:block;margin:1.5rem 0;padding:0 14px;width:100%;box-sizing:border-box}
 :host([hidden]){display:none}
 *,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
 .cq{container-type:inline-size;width:100%;max-width:var(--max-w,860px);margin:0 auto;--sz:clamp(18px,calc(3.4cqw * var(--ds,1)),38px)}
 .pad{padding-top:calc(var(--lift-u,0) * 100cqw);padding-bottom:var(--pb,0px)}
 .holder{position:relative}
@@ -119,6 +181,26 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
 .media{position:relative;line-height:0;min-height:80px}
 .media video,.media img{display:block;width:100%;height:auto;border-radius:var(--vr);box-shadow:var(--vshadow)}
 .media video{background:#000}
+
+/* ── YouTube ── el player es 16:9; en formato vertical (9:16) se agranda para que el short, que viene
+   centrado dentro del player, llene el marco: ancho = alto × 16/9 = 316.05% del ancho de la caja */
+.ytbox{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--vr);box-shadow:var(--vshadow);background:#000}
+.ytbox.v{aspect-ratio:9/16}
+.ythost{position:absolute;inset:0;pointer-events:none}
+.ytbox.ctl .ythost{pointer-events:auto}
+.ytbox.v .ythost{inset:0 auto 0 50%;width:316.05%;translate:-50% 0}
+.ythost iframe{display:block;width:100%;height:100%;border:0}
+.media .ytposter{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none}
+.ytplay{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -50%;width:clamp(48px,9cqw,72px);aspect-ratio:1;padding:0;
+  display:grid;place-items:center;border-radius:50%;cursor:pointer;background:var(--btnbg);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:2px solid var(--btnborder);
+  box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.5),inset 0 -2px 3px rgba(0,0,0,.3);
+  transition:scale .15s,filter .2s,opacity .2s}
+.ytplay:hover{filter:brightness(1.14)}
+.ytplay:active{scale:.94}
+.ytplay:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ytplay.loading{opacity:.6;cursor:progress}
+.ytplay svg{width:42%;height:42%;fill:#fff;margin-left:7%}
 
 /* ── botón de sonido ── */
 .vsound{position:absolute;z-index:6;display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;cursor:pointer;
@@ -378,7 +460,7 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
     static get observedAttributes() {
       return ['desktop', 'mobile', 'poster', 'poster-desktop', 'poster-mobile', 'theme', 'alt', 'max-width', 'breakpoint',
         'autoplay', 'loop', 'controls', 'sound-button', 'sound-position', 'label-activar', 'label-silenciar',
-        'decor', 'ornaments', 'lights', 'snow', 'decor-scale'];
+        'decor', 'ornaments', 'lights', 'snow', 'decor-scale', 'video-vertical', 'captions'];
     }
     constructor() {
       super();
@@ -388,6 +470,17 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       this._mq = null;
       this._bp = null;
       this._renderScheduled = false;
+      // YouTube
+      this._yt = null;          // { id, vertical, start } si la fuente actual es YouTube
+      this._ytPlayer = null;
+      this._ytReady = false;
+      this._ytPending = false;  // cargando API / player
+      this._ytWanted = false;   // "debería estar reproduciendo" (visible / pedido por el usuario)
+      this._ytPlaying = false;
+      this._ytMuted = true;
+      this._ytToken = 0;        // invalida cargas viejas al re-renderizar
+      this._ytPoster = null;
+      this._ytBtn = null;
       this._onMq = () => this._schedule();
     }
     connectedCallback() { INSTANCES.add(this); this._schedule(); }
@@ -399,9 +492,10 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
     attributeChangedCallback(n, o, v) { if (o !== v && this.isConnected) this._schedule(); }
 
     /* API pública */
-    get video() { return this._video; }
-    play() { if (this._video) return this._video.play(); }
-    pause() { if (this._video) this._video.pause(); }
+    get video() { return this._video; }          // <video> (null si la fuente es YouTube o imagen)
+    get player() { return this._ytPlayer; }      // YT.Player (solo con YouTube)
+    play() { return this._play(); }
+    pause() { this._pause(); }
     mute() { this._setMuted(true); }
     unmute() { this._toggleSound(true); }
 
@@ -426,13 +520,19 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       const pos = ['bottom-center', 'top-right', 'top-left', 'bottom-right'].includes(g('sound-position')) ? g('sound-position') : 'bottom-center';
       let mw = g('max-width', '860px'); if (/^\d+(\.\d+)?$/.test(mw)) mw += 'px';
       const ds = Math.min(2, Math.max(.5, parseFloat(g('decor-scale', '1')) || 1));
+      const vv = this.hasAttribute('video-vertical') ? g('video-vertical').toLowerCase() : null;
+      const vertical = {
+        desktop: vv !== null && ['', 'true', 'both', 'desktop'].includes(vv),
+        mobile: vv !== null && ['', 'true', 'both', 'mobile'].includes(vv)
+      };
       return {
-        src, poster, theme, autoplay, pos, mw, ds,
+        src, poster, vertical, theme, autoplay, pos, mw, ds,
         bp: parseInt(g('breakpoint'), 10) || 769,
         loop: !off('loop'),
         controls: this.hasAttribute('controls') || !autoplay,
         soundBtn: !off('sound-button'),
         alt: g('alt'),
+        captions: g('captions').toLowerCase() === 'on',
         lblOn: g('label-activar', 'Activar sonido'),
         lblOff: g('label-silenciar', 'Silenciar'),
         decor: !off('decor'), ornaments: !off('ornaments'), lights: !off('lights'), snow: !off('snow')
@@ -453,7 +553,9 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       this._bindMq(c.bp);
       const mobile = !this._mq.matches;
       const src = mobile ? c.src.mobile : c.src.desktop;
-      const hasVideo = isVideo(src);
+      const yt = parseYouTube(src);
+      if (yt && c.vertical[mobile ? 'mobile' : 'desktop']) yt.vertical = true;
+      const hasVideo = !!yt || isVideo(src);
       const e = c.theme === 'christmas' ? christmasDecor(c, mobile) : goldDecor(c);
       const showBtn = hasVideo && c.soundBtn && !c.controls;
       const pos = showBtn ? c.pos : 'none';
@@ -465,15 +567,16 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
         `${e.lights}${e.snowcap}${e.top}${e.canes}${e.sparks}` +
         (showBtn ? `<button class="vsound" type="button" part="sound"></button>` : '') +
         `</div></div></div>`;
-      this._mountMedia(src, mobile ? c.poster.mobile : c.poster.desktop, hasVideo);
+      this._mountMedia(src, mobile ? c.poster.mobile : c.poster.desktop, hasVideo, yt);
       this._wireButton();
       this._observe();
     }
 
-    _mountMedia(src, poster, hasVideo) {
+    _mountMedia(src, poster, hasVideo, yt) {
       const slot = this.shadowRoot.querySelector('.media');
       const c = this._c;
       if (!slot || !src) return;
+      if (yt) { this._mountYouTube(slot, yt, poster); return; }
       if (hasVideo) {
         const v = document.createElement('video');
         v.setAttribute('muted', ''); v.muted = true; v.defaultMuted = true;
@@ -496,34 +599,65 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
 
     _wireButton() {
       const btn = this.shadowRoot.querySelector('.vsound');
-      if (!btn || !this._video) return;
+      if (!btn || !(this._video || this._yt)) return;
       btn.addEventListener('click', () => this._toggleSound());
       this._syncBtn();
     }
     _syncBtn() {
       const btn = this.shadowRoot && this.shadowRoot.querySelector('.vsound');
-      const v = this._video, c = this._c;
-      if (!btn || !v) return;
-      btn.innerHTML = v.muted ? `${ICON_MUTED}<span>${esc(c.lblOn)}</span>` : `${ICON_ON}<span>${esc(c.lblOff)}</span>`;
-      btn.setAttribute('aria-label', v.muted ? c.lblOn : c.lblOff);
-      btn.setAttribute('aria-pressed', v.muted ? 'false' : 'true');
+      const c = this._c;
+      if (!btn || !(this._video || this._yt)) return;
+      const muted = this._isMuted();
+      btn.innerHTML = muted ? `${ICON_MUTED}<span>${esc(c.lblOn)}</span>` : `${ICON_ON}<span>${esc(c.lblOff)}</span>`;
+      btn.setAttribute('aria-label', muted ? c.lblOn : c.lblOff);
+      btn.setAttribute('aria-pressed', muted ? 'false' : 'true');
     }
-    _setMuted(m) { if (this._video) { this._video.muted = m; this._syncBtn(); } }
+    _isMuted() {
+      if (this._video) return this._video.muted;
+      if (this._yt) return this._ytMuted;
+      return true;
+    }
+    _isPaused() {
+      if (this._video) return this._video.paused;
+      return !this._ytPlaying;
+    }
+    _setMuted(m) {
+      if (this._video) { this._video.muted = m; this._syncBtn(); }
+      else if (this._yt) { this._applyYtMute(m); this._syncBtn(); }
+    }
     _toggleSound(forceOn) {
-      const v = this._video;
-      if (!v) return;
-      const wantOn = forceOn === true ? true : v.muted;
+      if (!this._video && !this._yt) return;
+      const wantOn = forceOn === true ? true : this._isMuted();
       if (wantOn) {
-        INSTANCES.forEach((i) => { if (i !== this) i._setMuted(true); });  // suena un solo video a la vez
-        v.muted = false; v.volume = 1;
+        INSTANCES.forEach((i) => { if (i !== this) i._setMuted(true); });  // suena un solo video a la vez (mp4 o YouTube)
+        if (this._video) { this._video.muted = false; this._video.volume = 1; }
+        else this._applyYtMute(false);
+      } else if (this._video) {
+        this._video.muted = true;
       } else {
-        v.muted = true;
+        this._applyYtMute(true);
       }
       this._syncBtn();
-      if (v.paused) v.play().catch(() => {});
+      if (this._isPaused()) this._play();
+    }
+
+    _play() {
+      if (this._video) return this._video.play();
+      if (!this._yt) return;
+      this._ytWanted = true;
+      if (!this._ytPlayer) { this._ytCreate(); return; }
+      if (!this._ytReady) return;
+      try { this._applyYtMute(this._ytMuted); this._ytPlayer.playVideo(); } catch (_) { /* noop */ }
+    }
+    _pause() {
+      if (this._video) { this._video.pause(); return; }
+      if (!this._yt) return;
+      this._ytWanted = false;
+      if (this._ytReady) { try { this._ytPlayer.pauseVideo(); } catch (_) { /* noop */ } }
     }
 
     _observe() {
+      if (this._yt) { this._observeYouTube(); return; }
       const v = this._video;
       if (!v || !this._c.autoplay || typeof IntersectionObserver === 'undefined') {
         if (v && this._c.autoplay) { v.preload = 'auto'; v.play().catch(() => {}); }
@@ -539,6 +673,191 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       this._io.observe(this.shadowRoot.querySelector('.holder'));
     }
 
+    /* ───────────── YouTube ───────────── */
+
+    // Con autoplay: el iframe se crea recién cuando la tarjeta es visible (mientras tanto, miniatura),
+    // arranca en silencio y se pausa al salir de pantalla, igual que el mp4.
+    // Sin autoplay: miniatura + botón de play; la API y el iframe se cargan al tocarlo.
+    _observeYouTube() {
+      if (!this._c.autoplay) return;
+      if (typeof IntersectionObserver === 'undefined') { this._play(); return; }
+      this._io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) this._play(); else this._pause(); });
+      }, { threshold: .25 });
+      this._io.observe(this.shadowRoot.querySelector('.holder'));
+    }
+
+    _mountYouTube(slot, yt, poster) {
+      const c = this._c;
+      this._yt = yt;
+      this._ytMuted = c.autoplay;   // autoplay: arranca en silencio · click-to-play: con sonido
+
+      const box = document.createElement('div');
+      box.className = 'ytbox' + (yt.vertical ? ' v' : '') + (c.controls ? ' ctl' : '');
+      const host = document.createElement('div');
+      host.className = 'ythost';
+
+      // Poster explícito, o la miniatura del video (si no existe maxresdefault,
+      // YouTube devuelve un placeholder diminuto o un 404 → se cae a la de menor resolución)
+      const img = document.createElement('img');
+      img.className = 'ytposter';
+      img.alt = c.alt; img.decoding = 'async';
+      let fell = false;
+      const thumb = (q) => { img.src = `https://i.ytimg.com/vi/${yt.id}/${q}.jpg`; };
+      const fallback = () => { if (poster || fell) return; fell = true; thumb('mqdefault'); };
+      img.addEventListener('load', () => { if (img.naturalWidth <= 120) fallback(); });
+      img.addEventListener('error', fallback);
+      if (poster) img.src = poster; else thumb('maxresdefault');
+
+      box.appendChild(host);
+      box.appendChild(img);
+      this._ytPoster = img;
+
+      if (!c.autoplay) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ytplay';
+        b.setAttribute('part', 'play');
+        b.setAttribute('aria-label', c.alt ? `Reproducir: ${c.alt}` : 'Reproducir');
+        b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+        b.addEventListener('click', () => { this._ytMuted = false; this._play(); });
+        box.appendChild(b);
+        this._ytBtn = b;
+      }
+      slot.appendChild(box);
+    }
+
+    _ytCreate() {
+      const yt = this._yt, c = this._c;
+      if (!yt || this._ytPlayer || this._ytPending) return;
+      const token = this._ytToken;
+      this._ytPending = true;
+      if (this._ytBtn) this._ytBtn.classList.add('loading');
+
+      const make = (YT) => {
+        // se re-renderizó / se quitó el elemento mientras se cargaba la API
+        if (token !== this._ytToken || !this.isConnected) return;
+        const host = this.shadowRoot.querySelector('.ythost');
+        if (!host) return;
+        const vars = {
+          autoplay: 1,
+          controls: c.controls ? 1 : 0,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,          // iOS: reproducir dentro del marco, no a pantalla completa
+          fs: c.controls ? 1 : 0,
+          disablekb: c.controls ? 0 : 1,
+          iv_load_policy: 3,
+          cc_load_policy: c.captions ? 1 : 0,   // subtítulos
+          mute: this._ytMuted ? 1 : 0
+        };
+        if (yt.start) vars.start = yt.start;
+        if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+        const mount = document.createElement('div');
+        host.appendChild(mount);
+        try {
+          this._ytPlayer = new YT.Player(mount, {
+            host: 'https://www.youtube-nocookie.com',
+            videoId: yt.id,
+            playerVars: vars,
+            events: {
+              onReady: (e) => this._ytOnReady(e),
+              onStateChange: (e) => this._ytOnState(e),
+              onAutoplayBlocked: () => this._ytOnBlocked(),
+              onError: (e) => this._ytOnError(e)
+            }
+          });
+        } catch (err) {
+          console.warn('[video-glass-frame] No se pudo crear el player de YouTube', err);
+          this._ytFail();
+        }
+      };
+
+      // Si la API ya está cargada, el player se crea en el mismo gesto del usuario
+      if (window.YT && window.YT.Player) make(window.YT);
+      else loadYouTubeAPI().then(make).catch(() => { if (token === this._ytToken) this._ytFail(); });
+    }
+
+    _applyYtMute(m) {
+      this._ytMuted = m;
+      const p = this._ytPlayer;
+      if (!p || !this._ytReady) return;
+      try { if (m) p.mute(); else { p.unMute(); p.setVolume(100); } } catch (_) { /* noop */ }
+    }
+
+    // YouTube activa los subtítulos según la cuenta/idioma del visitante: se descargan
+    // los módulos de subtítulos del player (al estar listo y al empezar a reproducir).
+    _ytNoCaptions(p) {
+      if (this._c.captions || !p) return;
+      try { p.unloadModule('captions'); p.unloadModule('cc'); } catch (_) { /* noop */ }
+    }
+
+    _ytOnReady(e) {
+      this._ytReady = true;
+      this._ytPending = false;
+      if (this._ytBtn) this._ytBtn.classList.remove('loading');
+      const p = e.target;
+      try {
+        this._ytNoCaptions(p);
+        const ifr = p.getIframe && p.getIframe();
+        if (ifr && this._c.alt) ifr.title = this._c.alt;
+        this._applyYtMute(this._ytMuted);
+        if (this._ytWanted) p.playVideo(); else p.pauseVideo();
+      } catch (_) { /* noop */ }
+      this._syncBtn();
+    }
+
+    _ytOnState(e) {
+      const S = window.YT.PlayerState;
+      if (e.data === S.PLAYING) {
+        this._ytPlaying = true;
+        this._ytNoCaptions(e.target);
+        if (this._ytPoster) this._ytPoster.hidden = true;
+        if (this._ytBtn) this._ytBtn.hidden = true;
+      } else if (e.data === S.PAUSED) {
+        this._ytPlaying = false;
+      } else if (e.data === S.ENDED) {
+        this._ytPlaying = false;
+        if (this._c.loop) {
+          try { e.target.seekTo(0, true); e.target.playVideo(); } catch (_) { /* noop */ }
+          return;
+        }
+        // Vuelve al poster (evita las sugerencias de fin de video de YouTube)
+        try { e.target.stopVideo(); } catch (_) { /* noop */ }
+        if (this._ytPoster) this._ytPoster.hidden = false;
+        if (this._ytBtn) this._ytBtn.hidden = false;
+      }
+    }
+
+    // iOS puede bloquear el autoplay: se deja el poster y el botón para tocar de nuevo
+    _ytOnBlocked() {
+      this._ytPending = false;
+      if (this._ytBtn) { this._ytBtn.classList.remove('loading'); this._ytBtn.hidden = false; }
+    }
+
+    // Ej: 101 / 150 = el dueño del video no permite incrustarlo
+    _ytOnError(e) {
+      console.warn(`[video-glass-frame] YouTube devolvió el error ${e && e.data}`);
+      this._ytFail();
+    }
+
+    _ytFail() {
+      this._ytDestroy();
+      const host = this.shadowRoot && this.shadowRoot.querySelector('.ythost');
+      if (host) host.textContent = '';
+      if (this._ytPoster) this._ytPoster.hidden = false;
+      if (this._ytBtn) { this._ytBtn.classList.remove('loading'); this._ytBtn.hidden = false; }
+    }
+
+    _ytDestroy() {
+      const p = this._ytPlayer;
+      this._ytPlayer = null;
+      this._ytReady = false;
+      this._ytPending = false;
+      this._ytPlaying = false;
+      if (p) { try { p.destroy(); } catch (_) { /* noop */ } }
+    }
+
     _teardown() {
       if (this._io) { this._io.disconnect(); this._io = null; }
       const v = this._video;
@@ -548,6 +867,10 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
         try { v.load(); } catch (_) { /* noop */ }   // libera lo descargado
         this._video = null;
       }
+      // YouTube: invalida cargas pendientes y destruye el player
+      this._ytToken++;
+      this._ytDestroy();
+      this._yt = null; this._ytPoster = null; this._ytBtn = null; this._ytWanted = false;
     }
   }
 

@@ -7,10 +7,19 @@
  *
  * ATRIBUTOS:
  *   titulo        — texto del título
- *   video         — URL del video (mp4 recomendado)
+ *   video         — URL del video. Acepta mp4 o YouTube (watch?v=, youtu.be,
+ *                   shorts, embed, live; entiende ?t=90 / ?t=1m30s).
+ *   video-mobile  — (opcional) video para pantallas <= 767px (ej: un short).
+ *                   Si no se pasa, mobile usa el mismo `video` de desktop.
  *   frame         — URL de la imagen del marco (default: "./frame.png")
  *   badge         — texto del badge superior (default: "Premium")
- *   poster        — imagen poster del video (opcional)
+ *   poster        — imagen poster del video (opcional). Con YouTube, si no se
+ *                   pasa, se usa la miniatura del video.
+ *   poster-mobile — (opcional) poster para mobile. Si no se pasa, usa `poster`.
+ *   video-vertical — (opcional, sin valor) fuerza el modo vertical 9:16 para un
+ *                   video de YouTube cuya URL no es /shorts/.
+ *   captions      — (opcional) captions="on" permite los subtítulos de YouTube.
+ *                   Por defecto se ocultan siempre.
  *   frame-ratio   — proporción ancho/alto de la imagen de marco, ej "695/1266"
  *                   (default calculado para frame.png)
  *   inset-top     — % desde arriba donde empieza el hueco del video (default 20.6)
@@ -23,6 +32,11 @@
  *   - Sin `poster`: se carga solo metadata (primer frame) al entrar en pantalla.
  *   - Un solo video a la vez: al dar play, las demás tarjetas se pausan.
  *   - Al cambiar `video`, se aborta y libera la descarga anterior.
+ *   - YouTube: no se carga ni la API ni el iframe hasta que el usuario toca
+ *     play; mientras tanto se muestra la miniatura. También suena uno solo a
+ *     la vez (mp4 y YouTube se pausan entre sí).
+ *   - Si desktop y mobile usan la misma fuente, al cruzar el breakpoint no se
+ *     recarga nada.
  *
  * USO:
  *   <script src="video-card-frame.js"></script>
@@ -31,6 +45,15 @@
  *     video="./27.mp4"
  *     frame="./frame.png"
  *   ></video-card-frame>
+ *
+ *   YouTube en desktop + short de YouTube en mobile:
+ *   <video-card-frame
+ *     video="https://www.youtube.com/watch?v=XXXXXXXXXXX"
+ *     video-mobile="https://www.youtube.com/shorts/YYYYYYYYYYY"
+ *   ></video-card-frame>
+ *
+ *   Un solo video para los dos (no hace falta `video-mobile`), y también vale
+ *   mezclar: mp4 en desktop y YouTube en mobile, o al revés.
  *
  *   Con un marco distinto (otras proporciones), ajustá los insets:
  *   <video-card-frame
@@ -48,6 +71,8 @@ _tpl.innerHTML = `
   @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  [hidden] { display: none !important; }
 
   :host {
     display: block;
@@ -98,6 +123,7 @@ _tpl.innerHTML = `
     background: #0f0a1e;
     border-radius: 4px;
     z-index: 1;
+    container-type: size;   /* habilita cqw/cqh para dimensionar el iframe de YouTube */
   }
 
   video {
@@ -108,7 +134,55 @@ _tpl.innerHTML = `
     transition: transform 0.5s ease;
   }
 
-  .card:hover video { transform: scale(1.04); }
+  .card:hover video,
+  .card:hover .poster-layer { transform: scale(1.04); }
+
+  /* ─── YouTube ─────────────────────────────────────────────────────
+     El player de YouTube es 16:9 y no tiene object-fit. Para que "cubra"
+     el hueco (como object-fit: cover) se agranda el iframe hasta que el
+     video interno llene el hueco, recortando lo que sobra.
+     --cr = proporción del contenido: 16/9 normal, 9/16 para shorts
+     (el short viene centrado dentro del player 16:9, con barras laterales). */
+  .yt-host {
+    position: absolute;
+    top: 50%; left: 50%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -50%);
+    pointer-events: none;           /* los controles son los de la tarjeta */
+    --cr: 1.7778;
+    transition: transform 0.5s ease;
+  }
+  .yt-host.is-vertical { --cr: 0.5625; }
+
+  @supports (width: 1cqw) {
+    .yt-host {
+      --h: max(100cqh, calc(100cqw / var(--cr)));
+      height: var(--h);
+      width: calc(var(--h) * 1.7778);
+    }
+  }
+
+  .yt-host iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .card:hover .yt-host { transform: translate(-50%, -50%) scale(1.04); }
+
+  /* Poster / miniatura mientras el iframe de YouTube todavía no existe */
+  .poster-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    transition: transform 0.5s ease;
+  }
 
   .overlay {
     position: absolute;
@@ -191,6 +265,12 @@ _tpl.innerHTML = `
 
   .play-btn.is-playing:hover {
     transform: scale(1.12);
+  }
+
+  .play-btn.is-loading {
+    opacity: 0.6;
+    cursor: progress;
+    animation: none;
   }
 
   .play-icon {
@@ -290,6 +370,8 @@ _tpl.innerHTML = `
 <div class="card">
   <div class="video-wrap">
     <video id="vid" src="" playsinline></video>
+    <div class="yt-host" id="ytHost" hidden></div>
+    <img class="poster-layer" id="posterEl" alt="" hidden />
     <div class="overlay"></div>
     <div class="info">
       <div class="badge"><span class="badge-dot"></span><span id="badgeEl">Premium</span></div>
@@ -314,16 +396,89 @@ _tpl.innerHTML = `
 </div>
 `;
 
+// Mismo breakpoint que `hide-mobile`
+const _MOBILE_QUERY = '(max-width: 767px)';
+
+/* ─── Helpers de YouTube ─────────────────────────────────────────────── */
+
+// "90" | "1m30s" | "1h2m3s"  →  segundos
+function _parseStart(v) {
+  if (!v) return 0;
+  if (/^\d+$/.test(v)) return parseInt(v, 10);
+  const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(v);
+  if (!m) return 0;
+  return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+}
+
+// Si la URL es de YouTube devuelve { id, vertical, start }; si no, null (→ mp4).
+// Soporta: watch?v=ID, youtu.be/ID, /shorts/ID, /embed/ID, /live/ID.
+function _parseYouTube(input) {
+  if (!input) return null;
+  let u;
+  try { u = new URL(input, location.href); } catch (_) { return null; }
+
+  const host = u.hostname.replace(/^(www\.|m\.|music\.)/, '');
+  let id = '';
+  let vertical = false;
+
+  if (host === 'youtu.be') {
+    id = u.pathname.slice(1).split('/')[0];
+  } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (parts[0] === 'watch') {
+      id = u.searchParams.get('v') || '';
+    } else if (['shorts', 'embed', 'live', 'v'].includes(parts[0])) {
+      id = parts[1] || '';
+      vertical = parts[0] === 'shorts';
+    }
+  } else {
+    return null;
+  }
+
+  if (!/^[\w-]{11}$/.test(id)) return null;
+  return {
+    id,
+    vertical,
+    start: _parseStart(u.searchParams.get('t') || u.searchParams.get('start')),
+  };
+}
+
 class VideoCardFrame extends HTMLElement {
   static get observedAttributes() {
     return [
-      'titulo', 'video', 'badge', 'poster', 'frame',
+      'titulo', 'video', 'video-mobile', 'badge', 'poster', 'poster-mobile', 'frame',
       'frame-ratio', 'inset-top', 'inset-right', 'inset-bottom', 'inset-left'
     ];
   }
 
   // Tarjeta que está reproduciendo ahora (compartida por todas las instancias)
   static _current = null;
+
+  // Promesa compartida: la API de YouTube se carga una sola vez por página
+  static _ytApi = null;
+
+  static _loadYouTubeAPI() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (!VideoCardFrame._ytApi) {
+      VideoCardFrame._ytApi = new Promise((resolve, reject) => {
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          if (typeof prev === 'function') prev();
+          resolve(window.YT);
+        };
+        const s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.async = true;
+        s.onerror = () => {
+          VideoCardFrame._ytApi = null;
+          window.onYouTubeIframeAPIReady = prev;
+          reject(new Error('No se pudo cargar la API de YouTube'));
+        };
+        document.head.appendChild(s);
+      });
+    }
+    return VideoCardFrame._ytApi;
+  }
 
   connectedCallback() {
     // Si el elemento se mueve en el DOM, connectedCallback corre de nuevo:
@@ -332,25 +487,37 @@ class VideoCardFrame extends HTMLElement {
       this._shadow = this.attachShadow({ mode: 'open' });
       this._shadow.appendChild(_tpl.content.cloneNode(true));
 
-      this._card    = this._shadow.querySelector('.card');
-      this._vid     = this._shadow.getElementById('vid');
-      this._btn     = this._shadow.getElementById('playBtn');
-      this._icon    = this._shadow.getElementById('playIcon');
-      this._titleEl = this._shadow.getElementById('titleEl');
-      this._timeEl  = this._shadow.getElementById('timeEl');
-      this._dots    = this._shadow.querySelectorAll('.meta-dot');
-      this._frameEl = this._shadow.getElementById('frameImg');
-      this._badgeEl = this._shadow.getElementById('badgeEl');
-      this._playing = false;
+      this._card     = this._shadow.querySelector('.card');
+      this._vid      = this._shadow.getElementById('vid');
+      this._ytHost   = this._shadow.getElementById('ytHost');
+      this._posterEl = this._shadow.getElementById('posterEl');
+      this._btn      = this._shadow.getElementById('playBtn');
+      this._icon     = this._shadow.getElementById('playIcon');
+      this._titleEl  = this._shadow.getElementById('titleEl');
+      this._timeEl   = this._shadow.getElementById('timeEl');
+      this._dots     = this._shadow.querySelectorAll('.meta-dot');
+      this._frameEl  = this._shadow.getElementById('frameImg');
+      this._badgeEl  = this._shadow.getElementById('badgeEl');
+      this._playing  = false;
+
+      // Fuente actual: 'html5' (mp4) o 'youtube'
+      this._mode = 'html5';
+      this._yt = null;              // { id, vertical, start } si la fuente es YouTube
+      this._ytPlayer = null;
+      this._ytPending = false;      // cargando API / player
+      this._ytToken = 0;            // invalida cargas viejas al cambiar de fuente
+      this._ytTimer = null;
+      this._thumbFallbackDone = false;
+
+      // Desktop / mobile
+      this._mq = window.matchMedia(_MOBILE_QUERY);
+      this._onViewport = () => this._refreshSource();
 
       this._titleEl.textContent = this.getAttribute('titulo') || 'Sin título';
       this._badgeEl.textContent = this.getAttribute('badge') || 'Premium';
 
       // Marco: por defecto ./frame.png, reemplazable por prop
       this._frameEl.src = this.getAttribute('frame') || './frame.png';
-
-      this._posterSrc = this.getAttribute('poster') || '';
-      if (this._posterSrc) this._vid.poster = this._posterSrc;
 
       this._applyGeometry();
 
@@ -364,16 +531,41 @@ class VideoCardFrame extends HTMLElement {
       this._vid.addEventListener('play',  () => this._onPlay());
       this._vid.addEventListener('pause', () => this._onPause());
       this._vid.addEventListener('ended', () => this._onPause());
+
+      // Miniatura de YouTube: si no existe maxresdefault, YouTube devuelve un
+      // placeholder diminuto (o 404) → caemos a la de menor resolución.
+      this._posterEl.addEventListener('load', () => {
+        if (this._posterEl.naturalWidth <= 120) this._thumbFallback();
+      });
+      this._posterEl.addEventListener('error', () => this._thumbFallback());
+
+      // Precalienta la API de YouTube cuando el usuario se acerca al botón,
+      // así el play responde rápido (y en mobile conserva el gesto del usuario).
+      const warm = () => {
+        if (this._mode === 'youtube') VideoCardFrame._loadYouTubeAPI().catch(() => {});
+      };
+      this._btn.addEventListener('pointerenter', warm, { passive: true });
+      this._btn.addEventListener('touchstart', warm, { passive: true });
     }
 
+    this._watchViewport();
     this._prepareSource();
     this._initDotAnim();
   }
 
   disconnectedCallback() {
     clearInterval(this._dotInterval);
+    if (!this._shadow) return;
     this._disconnectObserver();
-    if (this._vid && !this._vid.paused) this._vid.pause();
+    this._unwatchViewport();
+    if (this._mode === 'youtube') {
+      // Mover/quitar el host recarga el iframe y corta la conexión con la API:
+      // se destruye el player y, al reconectar, vuelve a mostrarse el poster.
+      this._releaseYouTube();
+      this._setUIPlaying(false);
+    } else if (!this._vid.paused) {
+      this._vid.pause();
+    }
     if (VideoCardFrame._current === this) VideoCardFrame._current = null;
   }
 
@@ -391,12 +583,62 @@ class VideoCardFrame extends HTMLElement {
     if (left)   this._card.style.setProperty('--inset-left', `${left}%`);
   }
 
+  /* ─── Desktop / mobile ───────────────────────────────────────────── */
+
+  _watchViewport() {
+    if (this._mq.addEventListener) this._mq.addEventListener('change', this._onViewport);
+    else this._mq.addListener(this._onViewport);          // Safari < 14
+  }
+
+  _unwatchViewport() {
+    if (this._mq.removeEventListener) this._mq.removeEventListener('change', this._onViewport);
+    else this._mq.removeListener(this._onViewport);
+  }
+
+  // En mobile usa `video-mobile` si existe; si no, el mismo `video` de desktop.
+  _resolveSource() {
+    const desktop = this.getAttribute('video') || '';
+    const mobile  = this.getAttribute('video-mobile') || '';
+    return (this._mq.matches && mobile) ? mobile : desktop;
+  }
+
+  _resolvePoster() {
+    const desktop = this.getAttribute('poster') || '';
+    const mobile  = this.getAttribute('poster-mobile') || '';
+    return (this._mq.matches && mobile) ? mobile : desktop;
+  }
+
+  // Se llama al cruzar el breakpoint o al cambiar video / video-mobile.
+  // Si la fuente efectiva es la misma, NO se recarga nada (no se corta la reproducción).
+  _refreshSource() {
+    if (this._resolveSource() === this._src) {
+      this._applyPoster();
+      return;
+    }
+    this._releaseVideo();
+    this._prepareSource();
+  }
+
   /* ─── Carga de video ─────────────────────────────────────────────── */
 
-  // Decide cómo y cuándo se descarga el video. NO descarga nada si hay poster.
+  // Decide cómo y cuándo se descarga el video. NO descarga nada si hay poster
+  // (y con YouTube tampoco: el iframe recién se crea al tocar play).
   _prepareSource() {
     this._disconnectObserver();
-    this._src = this.getAttribute('video') || '';
+    this._src = this._resolveSource();
+    this._posterSrc = this._resolvePoster();
+    this._yt = _parseYouTube(this._src);
+    if (this._yt && this.hasAttribute('video-vertical')) this._yt.vertical = true;
+
+    if (this._yt) {
+      this._enterYouTube();
+      return;
+    }
+
+    this._leaveYouTube();
+    if (this._posterSrc) this._vid.poster = this._posterSrc;
+    else this._vid.removeAttribute('poster');
+
     if (!this._src) return;
 
     // Ya cargado (ej: elemento movido en el DOM): no hacer nada más.
@@ -429,33 +671,38 @@ class VideoCardFrame extends HTMLElement {
     this._vid.src = this._src;
   }
 
-  // Aborta la descarga actual y libera el video anterior.
+  // Aborta la descarga actual y libera el video anterior (mp4 o YouTube).
   _releaseVideo() {
     this._disconnectObserver();
+    this._releaseYouTube();
     this._vid.pause();
     this._vid.removeAttribute('src');
     this._vid.load();               // fuerza al navegador a soltar el recurso
     this._timeEl.textContent = '0:00';
     this._setUIPlaying(false);
+    if (VideoCardFrame._current === this) VideoCardFrame._current = null;
   }
 
   _disconnectObserver() {
     if (this._observer) { this._observer.disconnect(); this._observer = null; }
   }
 
+  _applyPoster() {
+    this._posterSrc = this._resolvePoster();
+    if (this._mode === 'youtube') { this._setYouTubePoster(); return; }
+    if (this._posterSrc) this._vid.poster = this._posterSrc;
+    else this._vid.removeAttribute('poster');
+  }
+
   attributeChangedCallback(name, _old, val) {
     if (!this._shadow) return;
     if (name === 'titulo') this._titleEl.textContent = val || 'Sin título';
-    if (name === 'video') {
-      this._releaseVideo();
-      this._prepareSource();
-    }
+    if (name === 'video' || name === 'video-mobile') this._refreshSource();
     if (name === 'badge')  this._badgeEl.textContent = val || 'Premium';
-    if (name === 'poster') {
-      this._posterSrc = val || '';
-      this._vid.poster = this._posterSrc;
+    if (name === 'poster' || name === 'poster-mobile') {
+      this._applyPoster();
       // Si todavía no se descargó nada, re-evaluar la estrategia de carga.
-      if (!this._vid.getAttribute('src')) this._prepareSource();
+      if (this._mode === 'html5' && !this._vid.getAttribute('src')) this._prepareSource();
     }
     if (name === 'frame')  this._frameEl.src = val || './frame.png';
     if (['frame-ratio', 'inset-top', 'inset-right', 'inset-bottom', 'inset-left'].includes(name)) {
@@ -463,9 +710,187 @@ class VideoCardFrame extends HTMLElement {
     }
   }
 
+  /* ─── YouTube ────────────────────────────────────────────────────── */
+
+  _enterYouTube() {
+    this._mode = 'youtube';
+    this._vid.hidden = true;
+    this._ytHost.hidden = false;
+    this._ytHost.classList.toggle('is-vertical', !!this._yt.vertical);
+    this._timeEl.textContent = '0:00';
+    this._setUIPlaying(false);
+    this._setYouTubePoster();
+    this._posterEl.hidden = false;
+  }
+
+  _leaveYouTube() {
+    this._mode = 'html5';
+    this._vid.hidden = false;
+    this._ytHost.hidden = true;
+    this._posterEl.hidden = true;
+    this._posterEl.removeAttribute('src');
+  }
+
+  // Poster explícito, o la miniatura del video de YouTube
+  _setYouTubePoster() {
+    if (!this._yt) return;
+    this._thumbFallbackDone = false;
+    this._posterEl.src = this._posterSrc ||
+      `https://i.ytimg.com/vi/${this._yt.id}/maxresdefault.jpg`;
+  }
+
+  _thumbFallback() {
+    if (!this._yt || this._posterSrc || this._thumbFallbackDone) return;
+    this._thumbFallbackDone = true;
+    this._posterEl.src = `https://i.ytimg.com/vi/${this._yt.id}/mqdefault.jpg`;
+  }
+
+  _startYouTube() {
+    const yt = this._yt;
+    if (!yt || this._ytPending) return;
+
+    const token = ++this._ytToken;
+    this._ytPending = true;
+    this._btn.classList.add('is-loading');
+
+    const create = (YT) => {
+      // La fuente cambió o el elemento se quitó mientras se cargaba la API
+      if (token !== this._ytToken || !this.isConnected) return;
+
+      const vars = {
+        autoplay: 1,
+        controls: 0,          // los controles son los de la tarjeta
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1,       // iOS: reproducir dentro de la tarjeta, no a pantalla completa
+        fs: 0,
+        disablekb: 1,
+        iv_load_policy: 3,
+        cc_load_policy: this._captionsOn() ? 1 : 0,   // subtítulos
+      };
+      if (yt.start) vars.start = yt.start;
+      if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+
+      const mount = document.createElement('div');
+      this._ytHost.appendChild(mount);
+      try {
+        this._ytPlayer = new YT.Player(mount, {
+          host: 'https://www.youtube-nocookie.com',
+          videoId: yt.id,
+          playerVars: vars,
+          events: {
+            onReady: (e) => this._onYouTubeReady(e),
+            onStateChange: (e) => this._onYouTubeState(e),
+            onAutoplayBlocked: () => this._onYouTubeLoaded(),
+            onError: (e) => this._onYouTubeError(e),
+          },
+        });
+      } catch (err) {
+        console.warn('[video-card-frame] No se pudo crear el player de YouTube', err);
+        this._releaseYouTube();
+      }
+    };
+
+    // Si la API ya está cargada se crea el player en el mismo gesto del usuario
+    if (window.YT && window.YT.Player) {
+      create(window.YT);
+    } else {
+      VideoCardFrame._loadYouTubeAPI().then(create).catch(() => {
+        if (token === this._ytToken) this._releaseYouTube();
+      });
+    }
+  }
+
+  _toggleYouTube() {
+    if (this._ytPending) return;
+    const p = this._ytPlayer;
+    if (!p) { this._startYouTube(); return; }
+    const S = window.YT.PlayerState;
+    const st = p.getPlayerState();
+    if (st === S.PLAYING || st === S.BUFFERING) p.pauseVideo();
+    else p.playVideo();
+  }
+
+  _captionsOn() {
+    return (this.getAttribute('captions') || '').trim().toLowerCase() === 'on';
+  }
+
+  // YouTube activa los subtítulos según la cuenta/idioma del visitante: se descargan
+  // los módulos de subtítulos del player (al estar listo y al empezar a reproducir).
+  _hideYouTubeCaptions(p) {
+    if (this._captionsOn() || !p) return;
+    try { p.unloadModule('captions'); p.unloadModule('cc'); } catch (_) {}
+  }
+
+  _onYouTubeLoaded() {
+    this._ytPending = false;
+    this._btn.classList.remove('is-loading');
+  }
+
+  _onYouTubeReady(e) {
+    this._onYouTubeLoaded();
+    this._hideYouTubeCaptions(e.target);
+    try { e.target.playVideo(); } catch (_) {}
+  }
+
+  _onYouTubeState(e) {
+    const S = window.YT.PlayerState;
+    if (e.data === S.PLAYING) {
+      this._posterEl.hidden = true;
+      this._hideYouTubeCaptions(e.target);
+      this._startYouTubeTimer();
+      this._onPlay();
+    } else if (e.data === S.PAUSED) {
+      this._stopYouTubeTimer();
+      this._onPause();
+    } else if (e.data === S.ENDED) {
+      // Vuelve al poster (evita las sugerencias de fin de video de YouTube)
+      this._stopYouTubeTimer();
+      try { e.target.stopVideo(); } catch (_) {}
+      this._posterEl.hidden = false;
+      this._renderTime(0, 0);
+      this._onPause();
+    }
+  }
+
+  // Ej: 101 / 150 = el dueño del video no permite incrustarlo
+  _onYouTubeError(e) {
+    console.warn(`[video-card-frame] YouTube devolvió el error ${e && e.data} para "${this._src}"`);
+    this._releaseYouTube();
+    this._setUIPlaying(false);
+    this._posterEl.hidden = false;
+  }
+
+  // YouTube no emite "timeupdate": se consulta el tiempo mientras reproduce.
+  _startYouTubeTimer() {
+    this._stopYouTubeTimer();
+    this._ytTimer = setInterval(() => {
+      const p = this._ytPlayer;
+      if (p && p.getCurrentTime) this._renderTime(p.getCurrentTime(), p.getDuration());
+    }, 250);
+  }
+
+  _stopYouTubeTimer() {
+    clearInterval(this._ytTimer);
+    this._ytTimer = null;
+  }
+
+  _releaseYouTube() {
+    this._stopYouTubeTimer();
+    this._ytToken++;
+    this._ytPending = false;
+    this._btn.classList.remove('is-loading');
+    if (this._ytPlayer) {
+      try { this._ytPlayer.destroy(); } catch (_) {}
+      this._ytPlayer = null;
+    }
+    this._ytHost.textContent = '';
+  }
+
   /* ─── Reproducción ───────────────────────────────────────────────── */
 
   _toggle() {
+    if (this._mode === 'youtube') { this._toggleYouTube(); return; }
     if (this._vid.paused) {
       this._loadSource();
       this._vid.preload = 'auto';   // ahora sí, el usuario quiere verlo
@@ -476,10 +901,18 @@ class VideoCardFrame extends HTMLElement {
     }
   }
 
+  _pauseMedia() {
+    if (this._mode === 'youtube') {
+      try { if (this._ytPlayer) this._ytPlayer.pauseVideo(); } catch (_) {}
+    } else {
+      this._vid.pause();
+    }
+  }
+
   _onPlay() {
-    // Un solo video a la vez
+    // Un solo video a la vez (mp4 o YouTube)
     const prev = VideoCardFrame._current;
-    if (prev && prev !== this) prev._vid.pause();
+    if (prev && prev !== this) prev._pauseMedia();
     VideoCardFrame._current = this;
     this._setUIPlaying(true);
   }
@@ -487,7 +920,7 @@ class VideoCardFrame extends HTMLElement {
   _onPause() {
     if (VideoCardFrame._current === this) VideoCardFrame._current = null;
     this._setUIPlaying(false);
-    if (this._posterSrc) this._vid.poster = this._posterSrc;
+    if (this._mode === 'html5' && this._posterSrc) this._vid.poster = this._posterSrc;
   }
 
   _setUIPlaying(on) {
@@ -504,12 +937,16 @@ class VideoCardFrame extends HTMLElement {
   }
 
   _updateTime() {
-    const t = this._vid.currentTime || 0;
+    this._renderTime(this._vid.currentTime, this._vid.duration);
+  }
+
+  _renderTime(t, duration) {
+    t = t || 0;
     const m = Math.floor(t / 60);
     const s = Math.floor(t % 60).toString().padStart(2, '0');
     this._timeEl.textContent = `${m}:${s}`;
-    if (this._vid.duration) {
-      const pct = t / this._vid.duration;
+    if (duration) {
+      const pct = t / duration;
       const idx = pct < 0.33 ? 0 : pct < 0.66 ? 1 : 2;
       this._dots.forEach((d, i) => d.classList.toggle('active', i === idx));
     }
