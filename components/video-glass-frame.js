@@ -187,7 +187,7 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
 .ytbox{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--vr);box-shadow:var(--vshadow);background:#000}
 .ytbox.v{aspect-ratio:9/16}
 .ythost{position:absolute;inset:0;pointer-events:none}
-.ytbox.ctl .ythost,.ytbox.tap .ythost{pointer-events:auto}
+.ytbox.ctl .ythost{pointer-events:auto}
 .ytbox.v .ythost{inset:0 auto 0 50%;width:316.05%;translate:-50% 0}
 .ythost iframe{display:block;width:100%;height:100%;border:0}
 .media .ytposter{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none}
@@ -481,6 +481,9 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       this._ytToken = 0;        // invalida cargas viejas al re-renderizar
       this._ytPoster = null;
       this._ytBtn = null;
+      this._ytStartAt = null;   // segundo desde el que retoma un player recreado
+      this._ytForceCtl = false; // fallback: player con los controles de YouTube
+      this._touch = false;      // pantalla táctil / mobile
       this._onMq = () => this._schedule();
     }
     connectedCallback() { INSTANCES.add(this); this._schedule(); }
@@ -556,6 +559,7 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       const yt = parseYouTube(src);
       if (yt && c.vertical[mobile ? 'mobile' : 'desktop']) yt.vertical = true;
       const hasVideo = !!yt || isVideo(src);
+      this._touch = !!mobile || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
       const e = c.theme === 'christmas' ? christmasDecor(c, mobile) : goldDecor(c);
       const showBtn = hasVideo && c.soundBtn && !c.controls;
       const pos = showBtn ? c.pos : 'none';
@@ -628,19 +632,20 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
     _toggleSound(forceOn) {
       if (!this._video && !this._yt) return;
       const wantOn = forceOn === true ? true : this._isMuted();
-      if (wantOn) {
-        INSTANCES.forEach((i) => { if (i !== this) i._setMuted(true); });  // suena un solo video a la vez (mp4 o YouTube)
-        if (this._video) { this._video.muted = false; this._video.volume = 1; }
-        else this._applyYtMute(false);
-      } else if (this._video) {
-        this._video.muted = true;
-      } else {
-        this._applyYtMute(true);
+      if (wantOn) INSTANCES.forEach((i) => { if (i !== this) i._setMuted(true); });  // suena un solo video a la vez (mp4 o YouTube)
+      if (this._video) {
+        this._video.muted = !wantOn;
+        if (wantOn) this._video.volume = 1;
+        this._syncBtn();
+        if (this._video.paused) this._play();
+        return;
       }
+      // YouTube en pantalla táctil: no se "desmutea" en pleno play (Android lo congela, iOS lo pausa)
+      if (wantOn && this._touch && !this._ytForceCtl && this._ytPlayer) { this._ytReloadWithSound(); return; }
+      this._applyYtMute(!wantOn);
       this._syncBtn();
-      // YouTube: al activar el sonido se vuelve a pedir play dentro del mismo gesto del usuario
-      if (this._isPaused() || (this._yt && wantOn)) this._play();
-      if (this._yt && wantOn) this._ytVerifySound();
+      if (this._isPaused()) this._play();
+      if (wantOn) this._ytVerifySound();
     }
 
     _play() {
@@ -741,19 +746,27 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
         if (token !== this._ytToken || !this.isConnected) return;
         const host = this.shadowRoot.querySelector('.ythost');
         if (!host) return;
+        const ctl = c.controls || this._ytForceCtl;
         const vars = {
-          autoplay: 1,
-          controls: c.controls ? 1 : 0,
+          autoplay: this._ytForceCtl ? 0 : 1,
+          controls: ctl ? 1 : 0,
           rel: 0,
           modestbranding: 1,
           playsinline: 1,          // iOS: reproducir dentro del marco, no a pantalla completa
-          fs: c.controls ? 1 : 0,
-          disablekb: c.controls ? 0 : 1,
+          fs: ctl ? 1 : 0,
+          disablekb: ctl ? 0 : 1,
           iv_load_policy: 3,
           cc_load_policy: c.captions ? 1 : 0,   // subtítulos
           mute: this._ytMuted ? 1 : 0
         };
-        if (yt.start) vars.start = yt.start;
+        if (this._ytStartAt != null) vars.start = this._ytStartAt;
+        else if (yt.start) vars.start = yt.start;
+        const box = host.parentNode;
+        if (box && box.classList) box.classList.toggle('ctl', !!ctl);
+        if (this._ytForceCtl) {   // se ve el play propio de YouTube, no nuestra miniatura
+          if (this._ytPoster) this._ytPoster.hidden = true;
+          if (this._ytBtn) this._ytBtn.hidden = true;
+        }
         if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
         // El iframe se crea acá (y no con YT.Player(div)) para poder darle allow="autoplay":
         // sin ese permiso Chrome no deja que un video incrustado suene sin que el usuario haya
@@ -799,26 +812,48 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       try { p.unloadModule('captions'); p.unloadModule('cc'); } catch (_) { /* noop */ }
     }
 
-    // En mobile (sobre todo iOS) el navegador no deja activar el sonido de un video incrustado
-    // desde afuera del iframe: pausa el video o lo deja mudo. Se verifica y, si pasó, el iframe
-    // pasa a recibir los toques, así el próximo toque cae DENTRO del player (que ya tiene el
-    // sonido pedido) y reproduce con audio.
+    // En mobile el navegador no deja pasar de mudo a con sonido un video incrustado desde afuera
+    // del iframe (YouTube se pausa o se congela). Por eso, en pantallas táctiles el sonido se
+    // activa recreando el player ya sin silencio, en el mismo toque, retomando donde iba.
+    _ytReloadWithSound() {
+      let t = 0;
+      try { t = this._ytPlayer.getCurrentTime() || 0; } catch (_) { /* noop */ }
+      this._ytMuted = false;
+      this._ytStartAt = Math.floor(t);
+      this._ytWanted = true;
+      this._ytRecreate();
+      this._syncBtn();
+      this._ytVerifySound();
+    }
+
+    // Si igual el navegador bloquea el audio, se muestra el player de YouTube con sus propios
+    // controles: el toque en su play cae dentro del iframe y reproduce con sonido.
+    _ytForceControls() {
+      if (this._ytForceCtl || !this._yt) return;
+      let t = 0;
+      try { t = this._ytPlayer.getCurrentTime() || 0; } catch (_) { /* noop */ }
+      this._ytForceCtl = true;
+      this._ytMuted = false;
+      this._ytStartAt = Math.floor(t || this._ytStartAt || 0);
+      this._ytRecreate();
+      this._syncBtn();
+    }
+
+    _ytRecreate() {
+      this._ytDestroy();
+      const host = this.shadowRoot.querySelector('.ythost');
+      if (host) host.textContent = '';
+      if (this._ytPoster && !this._ytForceCtl) this._ytPoster.hidden = false;   // la miniatura tapa la recarga
+      this._ytCreate();
+    }
+
     _ytVerifySound() {
       clearTimeout(this._ytVerifyT);
       const token = this._ytToken;
       this._ytVerifyT = setTimeout(() => {
-        if (token !== this._ytToken || this._ytMuted || !this._ytReady || !this._ytPlayer) return;
-        let st;
-        try { st = this._ytPlayer.getPlayerState(); } catch (_) { return; }
-        const S = window.YT.PlayerState;
-        if (st === S.PLAYING || st === S.BUFFERING) return;   // suena bien
-        this._ytTapThrough(true);
-      }, 800);
-    }
-
-    _ytTapThrough(on) {
-      const box = this.shadowRoot && this.shadowRoot.querySelector('.ytbox');
-      if (box) box.classList.toggle('tap', !!on);
+        if (token !== this._ytToken || this._ytMuted || this._ytForceCtl || this._ytPlaying) return;
+        this._ytForceControls();
+      }, 3500);
     }
 
     _ytOnReady(e) {
@@ -840,8 +875,6 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       const S = window.YT.PlayerState;
       if (e.data === S.PLAYING) {
         this._ytPlaying = true;
-        this._ytTapThrough(false);
-        if (!this._ytMuted) this._applyYtMute(false);   // reafirma el sonido (ahora con gesto dentro del iframe, si hizo falta)
         this._ytNoCaptions(e.target);
         if (this._ytPoster) this._ytPoster.hidden = true;
         if (this._ytBtn) this._ytBtn.hidden = true;
@@ -863,6 +896,7 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
     // iOS puede bloquear el autoplay: se deja el poster y el botón para tocar de nuevo
     _ytOnBlocked() {
       this._ytPending = false;
+      if (!this._ytMuted) this._ytForceControls();   // el audio quedó bloqueado
       if (this._ytBtn) { this._ytBtn.classList.remove('loading'); this._ytBtn.hidden = false; }
     }
 
@@ -903,6 +937,7 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       clearTimeout(this._ytVerifyT);
       this._ytDestroy();
       this._yt = null; this._ytPoster = null; this._ytBtn = null; this._ytWanted = false;
+      this._ytStartAt = null; this._ytForceCtl = false;
     }
   }
 
