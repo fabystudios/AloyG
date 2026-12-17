@@ -187,7 +187,7 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
 .ytbox{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--vr);box-shadow:var(--vshadow);background:#000}
 .ytbox.v{aspect-ratio:9/16}
 .ythost{position:absolute;inset:0;pointer-events:none}
-.ytbox.ctl .ythost{pointer-events:auto}
+.ytbox.ctl .ythost,.ytbox.tap .ythost{pointer-events:auto}
 .ytbox.v .ythost{inset:0 auto 0 50%;width:316.05%;translate:-50% 0}
 .ythost iframe{display:block;width:100%;height:100%;border:0}
 .media .ytposter{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none}
@@ -638,7 +638,9 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
         this._applyYtMute(true);
       }
       this._syncBtn();
-      if (this._isPaused()) this._play();
+      // YouTube: al activar el sonido se vuelve a pedir play dentro del mismo gesto del usuario
+      if (this._isPaused() || (this._yt && wantOn)) this._play();
+      if (this._yt && wantOn) this._ytVerifySound();
     }
 
     _play() {
@@ -753,13 +755,18 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
         };
         if (yt.start) vars.start = yt.start;
         if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
-        const mount = document.createElement('div');
-        host.appendChild(mount);
+        // El iframe se crea acá (y no con YT.Player(div)) para poder darle allow="autoplay":
+        // sin ese permiso Chrome no deja que un video incrustado suene sin que el usuario haya
+        // tocado DENTRO del iframe → al activar el sonido se pausaba o quedaba mudo.
+        const ifr = document.createElement('iframe');
+        ifr.src = `https://www.youtube-nocookie.com/embed/${yt.id}?enablejsapi=1&${new URLSearchParams(vars)}`;
+        ifr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        ifr.referrerPolicy = 'strict-origin-when-cross-origin';
+        ifr.title = c.alt || 'YouTube';
+        ifr.setAttribute('allowfullscreen', '');
+        host.appendChild(ifr);
         try {
-          this._ytPlayer = new YT.Player(mount, {
-            host: 'https://www.youtube-nocookie.com',
-            videoId: yt.id,
-            playerVars: vars,
+          this._ytPlayer = new YT.Player(ifr, {
             events: {
               onReady: (e) => this._ytOnReady(e),
               onStateChange: (e) => this._ytOnState(e),
@@ -792,6 +799,28 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       try { p.unloadModule('captions'); p.unloadModule('cc'); } catch (_) { /* noop */ }
     }
 
+    // En mobile (sobre todo iOS) el navegador no deja activar el sonido de un video incrustado
+    // desde afuera del iframe: pausa el video o lo deja mudo. Se verifica y, si pasó, el iframe
+    // pasa a recibir los toques, así el próximo toque cae DENTRO del player (que ya tiene el
+    // sonido pedido) y reproduce con audio.
+    _ytVerifySound() {
+      clearTimeout(this._ytVerifyT);
+      const token = this._ytToken;
+      this._ytVerifyT = setTimeout(() => {
+        if (token !== this._ytToken || this._ytMuted || !this._ytReady || !this._ytPlayer) return;
+        let st;
+        try { st = this._ytPlayer.getPlayerState(); } catch (_) { return; }
+        const S = window.YT.PlayerState;
+        if (st === S.PLAYING || st === S.BUFFERING) return;   // suena bien
+        this._ytTapThrough(true);
+      }, 800);
+    }
+
+    _ytTapThrough(on) {
+      const box = this.shadowRoot && this.shadowRoot.querySelector('.ytbox');
+      if (box) box.classList.toggle('tap', !!on);
+    }
+
     _ytOnReady(e) {
       this._ytReady = true;
       this._ytPending = false;
@@ -811,6 +840,8 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       const S = window.YT.PlayerState;
       if (e.data === S.PLAYING) {
         this._ytPlaying = true;
+        this._ytTapThrough(false);
+        if (!this._ytMuted) this._applyYtMute(false);   // reafirma el sonido (ahora con gesto dentro del iframe, si hizo falta)
         this._ytNoCaptions(e.target);
         if (this._ytPoster) this._ytPoster.hidden = true;
         if (this._ytBtn) this._ytBtn.hidden = true;
@@ -869,6 +900,7 @@ ${Object.keys(BALLS).map((n) => `<radialGradient id="gBall${n}" cx=".35" cy=".3"
       }
       // YouTube: invalida cargas pendientes y destruye el player
       this._ytToken++;
+      clearTimeout(this._ytVerifyT);
       this._ytDestroy();
       this._yt = null; this._ytPoster = null; this._ytBtn = null; this._ytWanted = false;
     }

@@ -771,13 +771,17 @@ class VideoCardFrame extends HTMLElement {
       if (yt.start) vars.start = yt.start;
       if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
 
-      const mount = document.createElement('div');
-      this._ytHost.appendChild(mount);
+      // El iframe se crea acá (y no con YT.Player(div)) para poder darle allow="autoplay":
+      // sin ese permiso Chrome puede bloquear el audio de un video incrustado.
+      const ifr = document.createElement('iframe');
+      ifr.src = `https://www.youtube-nocookie.com/embed/${yt.id}?enablejsapi=1&${new URLSearchParams(vars)}`;
+      ifr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      ifr.referrerPolicy = 'strict-origin-when-cross-origin';
+      ifr.title = this.getAttribute('titulo') || 'YouTube';
+      ifr.setAttribute('allowfullscreen', '');
+      this._ytHost.appendChild(ifr);
       try {
-        this._ytPlayer = new YT.Player(mount, {
-          host: 'https://www.youtube-nocookie.com',
-          videoId: yt.id,
-          playerVars: vars,
+        this._ytPlayer = new YT.Player(ifr, {
           events: {
             onReady: (e) => this._onYouTubeReady(e),
             onStateChange: (e) => this._onYouTubeState(e),
