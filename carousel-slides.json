@@ -1,7 +1,22 @@
 [
+          {
+    "id": "ermita",
+    "position": 1,
+    "hasVideo": false,
+    "link": "",
+    "time": { "desktop": 6, "mobile": 6 },
+    "desktop": {
+      "type": "image",
+      "src": "./slides2/ermita-dic_desk.webp"
+    },
+    "mobile": {
+      "type": "image",
+      "src": "./slides2/ermita-dic_mob.webp"
+    }
+  },
    {
     "id": "pesebre ensayo",
-    "position": 1,
+    "position": 2,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -32,7 +47,7 @@
      
    {
     "id": "pesebre",
-    "position": 2,
+    "position": 3,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -75,24 +90,10 @@
       "src": "./slides2/adv33_mob.webp"
     }
   },
-        {
-    "id": "ermita",
-    "position": -1,
-    "hasVideo": false,
-    "link": "",
-    "time": { "desktop": 6, "mobile": 6 },
-    "desktop": {
-      "type": "image",
-      "src": "./slides2/ermita_desk.webp"
-    },
-    "mobile": {
-      "type": "image",
-      "src": "./slides2/ermita_mob.webp"
-    }
-  },
+
       {
     "id": "coro2",
-    "position": 3,
+    "position": 4,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 8, "mobile": 8 },
@@ -156,7 +157,7 @@
 
                       {
     "id": "alias",
-    "position": 4,
+    "position": 5,
     "hasVideo": false,
     "link": "#",
     "time": { "desktop": 5, "mobile": 5 },
