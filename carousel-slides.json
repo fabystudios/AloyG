@@ -14,9 +14,24 @@
       "src": "./slides2/ermita-dic_mob.webp"
     }
   },
+            {
+    "id": "lujan retiros",
+    "position": 2,
+    "hasVideo": false,
+    "link": "",
+    "time": { "desktop": 6, "mobile": 6 },
+    "desktop": {
+      "type": "image",
+      "src": "./slides2/lujan_desk.webp"
+    },
+    "mobile": {
+      "type": "image",
+      "src": "./slides2/lujan_mob.webp"
+    }
+  },
    {
     "id": "pesebre ensayo",
-    "position": 2,
+    "position": 3,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -47,7 +62,7 @@
      
    {
     "id": "pesebre",
-    "position": 3,
+    "position": 4,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -93,7 +108,7 @@
 
       {
     "id": "coro2",
-    "position": 4,
+    "position": -1,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 8, "mobile": 8 },
