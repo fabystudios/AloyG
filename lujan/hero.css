@@ -1,0 +1,186 @@
+/* =========================================================
+   HERO / BANNER – Casa de Retiro Nuestra Señora de Luján
+   Va entre el <header> (navbar) y #galeria
+   ========================================================= */
+.hero-lujan {
+  --hero-max-h: 72vh;          /* alto máximo de la imagen en pantallas grandes */
+  --hero-ratio: 1.5;           /* top1.jpg 1536x1024 */
+  --verde: #0b3d1f;
+  --verde-medio: #14702f;
+  --oro: #d9b04a;
+  --oro-claro: #f3dc8f;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #f8f9fa;
+  padding-bottom: clamp(1.25rem, 3vw, 2.25rem);
+}
+@media (min-width: 576px)  { .hero-lujan { --hero-ratio: 1.7778; } } /* top2.jpg 1344x756 */
+@media (min-width: 1200px) { .hero-lujan { --hero-ratio: 2.3328; } } /* top3.jpg 1493x640 */
+
+/* --- Fondo extremo a extremo: la misma imagen, desenfocada --- */
+.hero-lujan__bg {
+  position: absolute;
+  inset: -40px;
+  z-index: -2;
+  background: url("top1.jpg") center / cover no-repeat;
+  filter: blur(26px) saturate(1.25);
+  transform: scale(1.08);
+}
+@media (min-width: 576px)  { .hero-lujan__bg { background-image: url("top2.jpg"); } }
+@media (min-width: 1200px) { .hero-lujan__bg { background-image: url("top3.jpg"); } }
+
+/* velo para fundir con el fondo claro de la página */
+.hero-lujan::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom,
+              rgba(248,249,250,0) 55%,
+              rgba(248,249,250,.85) 100%);
+  pointer-events: none;
+}
+
+/* --- Escenario: la imagen nítida, sin recortar nunca el texto --- */
+.hero-lujan__stage {
+  position: relative;
+  margin: 0 auto;
+  width: min(100%, calc(var(--hero-max-h) * var(--hero-ratio)));
+  aspect-ratio: var(--hero-ratio);
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 40, 15, .35);
+}
+@media (min-width: 1400px) {
+  .hero-lujan__stage { border-radius: 0 0 28px 28px; }
+}
+.hero-lujan__picture,
+.hero-lujan__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-lujan__img {
+  object-fit: cover;
+  transform-origin: 50% 40%;
+  animation: hero-in 1.1s cubic-bezier(.2,.7,.2,1) both,
+             hero-zoom 24s ease-in-out 1.1s infinite alternate;
+}
+@keyframes hero-in   { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+@keyframes hero-zoom { from { transform: scale(1); } to { transform: scale(1.045); } }
+
+/* destello de luz que cruza el cartel cada tanto */
+.hero-lujan__shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg,
+              transparent 40%,
+              rgba(255,248,215,.38) 50%,
+              transparent 60%);
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  mix-blend-mode: soft-light;
+  animation: hero-shine 9s ease-in-out 2s infinite;
+}
+@keyframes hero-shine {
+  0%        { background-position: 150% 0; }
+  35%, 100% { background-position: -50% 0; }
+}
+
+/* --- Canvas de hojas con brisa (cubre todo el hero) --- */
+.hero-lujan__leaves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* --- Tarjeta de vidrio (glassmorphism) con los llamados a la acción --- */
+.hero-lujan__glass {
+  position: relative;
+  z-index: 2;
+  width: min(92%, 860px);
+  margin: clamp(.9rem, 2.2vw, 1.5rem) auto 0;
+  padding: clamp(.9rem, 2vw, 1.3rem) clamp(1rem, 3vw, 1.8rem);
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(255,255,255,.78), rgba(255,255,255,.52));
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(255,255,255,.75);
+  box-shadow: 0 12px 34px rgba(0, 60, 25, .22),
+              inset 0 1px 0 rgba(255,255,255,.9),
+              0 0 0 1px rgba(217,176,74,.35);
+  text-align: center;
+  animation: hero-glass-in .9s cubic-bezier(.2,.7,.2,1) .5s both;
+}
+@keyframes hero-glass-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.hero-lujan__info {
+  margin: 0 0 .8rem;
+  color: var(--verde);
+  font-size: clamp(.82rem, 1.6vw, .98rem);
+  line-height: 1.5;
+}
+.hero-lujan__info i { color: var(--verde-medio); margin-right: .3rem; }
+.hero-lujan__info a { color: inherit; text-decoration: none; font-weight: 700; }
+.hero-lujan__info a:hover { text-decoration: underline; }
+.hero-lujan__sep { margin: 0 .55rem; opacity: .5; }
+
+.hero-lujan__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+}
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .6rem 1.25rem;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.hero-btn .material-icons { font-size: 1.15rem; }
+.hero-btn:hover { transform: translateY(-2px); }
+.hero-btn:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
+
+.hero-btn--oro {
+  color: var(--verde);
+  background: linear-gradient(180deg, var(--oro-claro), var(--oro) 60%, #b88a1e);
+  box-shadow: 0 4px 12px rgba(184,138,30,.45), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.hero-btn--oro:hover { filter: brightness(1.06); box-shadow: 0 7px 18px rgba(184,138,30,.55), inset 0 1px 0 rgba(255,255,255,.7); color: var(--verde); }
+
+.hero-btn--verde {
+  color: #fff;
+  background: linear-gradient(180deg, #1b8a3b, var(--verde-medio) 60%, #0e5a25);
+  box-shadow: 0 4px 12px rgba(14,90,37,.4), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.hero-btn--verde:hover { filter: brightness(1.08); color: #fff; }
+
+.hero-btn--borde {
+  color: var(--verde);
+  background: rgba(255,255,255,.55);
+  box-shadow: inset 0 0 0 2px rgba(20,112,47,.55);
+}
+.hero-btn--borde:hover { background: rgba(255,255,255,.9); color: var(--verde); }
+
+@media (max-width: 575.98px) {
+  .hero-btn { flex: 1 1 100%; justify-content: center; }
+  .hero-lujan__sep { display: none; }
+  .hero-lujan__info a, .hero-lujan__info span.d { display: block; }
+}
+
+/* --- Accesibilidad: sin movimiento si el usuario lo pidió --- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-lujan__img, .hero-lujan__shine, .hero-lujan__glass { animation: none; }
+  .hero-lujan__leaves { display: none; }
+}

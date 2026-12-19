@@ -34,7 +34,7 @@
       "mobilePos": "bottom-quarter",
       "effect": "blink",
       "desktopScale": 0.2,
-      "mobileScale": 0.4
+      "mobileScale": 0.6
     }
   },
    {
@@ -245,7 +245,7 @@
     }
   },
        
-                {
+  {
     "id": "ultimas-vacantes",
     "position": -1,
     "hasVideo": false,

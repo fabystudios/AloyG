@@ -1,0 +1,229 @@
+/* =========================================================
+   CONTACTO + UBICACIÓN – mismo lenguaje 3D que header y footer
+   (verde profundo + bisel dorado). Está acotado a #contacto y #mapa,
+   así style.css queda intacto y no afecta a las otras páginas.
+   ========================================================= */
+#contacto, #mapa {
+  --verde: #0f5226;
+  --verde-osc: #093418;
+  --oro-1: #fff6c8;
+  --oro-2: #f2d676;
+  --oro-3: #d9a82e;
+  --oro-4: #8a6212;
+}
+
+/* ---------- Tarjetas con relieve ---------- */
+#contacto { gap: 2rem; margin-top: 1.5rem; }
+
+#contacto .tarjeta {
+  position: relative;
+  overflow: hidden;
+  padding: 2.4rem 2rem 2rem;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f8f1 100%);
+  border: 1px solid rgba(217,168,46,.5);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 3px 0 rgba(138,98,18,.28),                 /* canto dorado */
+    0 16px 30px rgba(8,52,24,.2),
+    0 3px 7px rgba(8,52,24,.12);
+}
+#contacto .tarjeta::before {                     /* cinta dorada superior */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(180deg, var(--oro-1) 0, var(--oro-2) 2px, var(--oro-3) 4px, var(--oro-4) 6px);
+}
+
+#contacto .titulo-seccion {
+  position: relative;
+  margin: 0 0 1.4rem;
+  padding-bottom: .75rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--verde);
+  text-shadow: 0 1px 0 #fff, 0 2px 3px rgba(8,52,24,.25);
+}
+#contacto .titulo-seccion::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 54px; height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--oro-3), var(--oro-1), var(--oro-3));
+  box-shadow: 0 1px 0 rgba(0,0,0,.25);
+}
+
+/* Íconos: medallones verdes biselados (antes rojos) */
+#contacto .icono {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 38px; height: 38px;
+  margin-top: 0;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  color: var(--oro-2);
+  background: radial-gradient(circle at 35% 28%, #2a8f48 0%, var(--verde) 55%, var(--verde-osc) 100%);
+  box-shadow: 0 2px 0 #062a12, 0 5px 8px rgba(8,52,24,.35), inset 0 1px 0 rgba(255,255,255,.35);
+}
+#contacto .item-contacto { align-items: center; gap: .9rem; }
+#contacto .texto-contacto { color: #26332b; line-height: 1.45; }
+#contacto .texto-contacto a { font-weight: 500; transition: color .2s; }
+#contacto .texto-contacto a:hover { color: var(--verde); text-decoration: underline; }
+
+/* ---------- Campos "hundidos" ---------- */
+#contacto .campo-formulario {
+  padding: .75rem 1rem;
+  border: 1px solid #d6dacb;
+  border-radius: 12px;
+  background: #f7f8f3;
+  color: #1d2b22;
+  box-shadow: inset 0 2px 5px rgba(8,52,24,.14), 0 1px 0 #fff;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+#contacto .campo-formulario::placeholder { color: #7b857d; }
+#contacto .campo-formulario:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--oro-3);
+  box-shadow: inset 0 2px 5px rgba(8,52,24,.1), 0 0 0 3px rgba(217,168,46,.4);
+}
+
+/* ---------- Botones biselados (se hunden al apretar) ---------- */
+#contacto .boton-md3,
+#mapa .boton-md3 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  width: 100%;
+  padding: .85rem 1.4rem;
+  border-radius: 14px;
+  font-family: 'Roboto', sans-serif;
+  font-weight: 700;
+  font-size: .95rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transform: translateY(0);
+  transition: transform .15s ease, box-shadow .15s ease, filter .2s ease;
+}
+#contacto .boton-md3 i, #mapa .boton-md3 i { margin: 0; font-size: 1.25rem; }
+
+/* Dorado: acción principal (Enviar / Cómo llegar) */
+#contacto .formulario .boton-md3,
+#mapa .boton-md3 {
+  color: var(--verde-osc);
+  border: 1px solid #6e4d0d;
+  background: linear-gradient(180deg, #fbeaa6 0%, #e3b947 48%, #c1912a 100%);
+  text-shadow: 0 1px 0 rgba(255,255,255,.55);
+  box-shadow:
+    0 5px 0 #7a5510,
+    0 10px 14px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(255,255,255,.8),
+    inset 0 -2px 3px rgba(122,85,16,.45);
+}
+#contacto .formulario .boton-md3:hover,
+#mapa .boton-md3:hover {
+  color: var(--verde-osc);
+  background: linear-gradient(180deg, #fff3bd 0%, #ecc65a 48%, #cc9c33 100%);
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 0 #7a5510,
+    0 14px 18px rgba(0,0,0,.32),
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -2px 3px rgba(122,85,16,.45);
+}
+
+/* Verde con filo dorado: Instagram (antes naranja) */
+#contacto a.boton-instagram {
+  margin-top: .2rem;
+  color: #f6e7ae;
+  border: 1px solid #c9962a;
+  background: linear-gradient(180deg, #2a8f48 0%, #146b2f 50%, #0c4a20 100%);
+  text-shadow: 0 1px 0 rgba(0,0,0,.6);
+  box-shadow:
+    0 5px 0 #062a12,
+    0 10px 14px rgba(0,0,0,.3),
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 0 0 1px rgba(243,220,143,.35);
+}
+#contacto a.boton-instagram:hover {
+  color: #fff6c8;
+  background: linear-gradient(180deg, #34a455 0%, #1a7c38 50%, #0f5626 100%);
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 0 #062a12,
+    0 14px 18px rgba(0,0,0,.34),
+    inset 0 1px 0 rgba(255,255,255,.4),
+    inset 0 0 0 1px rgba(243,220,143,.5);
+}
+#contacto a.boton-instagram i { color: var(--oro-2); }
+
+#contacto .boton-md3:active,
+#mapa .boton-md3:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #3d2a06, 0 3px 6px rgba(0,0,0,.35), inset 0 2px 4px rgba(0,0,0,.3);
+}
+#contacto .boton-md3:focus-visible,
+#mapa .boton-md3:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
+
+/* ---------- Ubicación ---------- */
+#mapa.seccion-ubicacion { margin-top: 3.5rem; }
+
+#mapa .titulo-principal {
+  position: relative;
+  margin-bottom: 2.2rem;
+  padding-bottom: 1rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+  letter-spacing: .14em;
+  color: var(--verde);
+  text-shadow: 0 1px 0 #fff, 0 2px 0 rgba(217,168,46,.55), 0 5px 7px rgba(8,52,24,.25);
+}
+#mapa .titulo-principal::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: 0;
+  width: 96px; height: 4px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--oro-3), var(--oro-1), var(--oro-3), transparent);
+  box-shadow: 0 1px 0 rgba(0,0,0,.25);
+}
+
+/* Marco dorado biselado alrededor del mapa */
+#mapa .contenedor-mapa {
+  padding: 7px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fff1b0 0%, var(--oro-3) 45%, var(--oro-4) 100%);
+  box-shadow: 0 16px 32px rgba(8,52,24,.3), inset 0 1px 0 rgba(255,255,255,.85);
+  margin-bottom: 1.9rem;
+}
+#mapa .mapa {
+  display: block;
+  height: clamp(300px, 48vw, 440px);
+  border-radius: 16px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.35);
+}
+
+/* Botón "Cómo llegar": centrado, ya no ocupa todo el ancho */
+#mapa .contenedor-boton-como-llegar {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+}
+#mapa .contenedor-boton-como-llegar .boton-md3 { width: auto; min-width: min(100%, 300px); }
+
+@media (max-width: 768px) {
+  #contacto .tarjeta { padding: 2.2rem 1.4rem 1.6rem; }
+  #contacto .titulo-seccion::after { left: 50%; transform: translateX(-50%); }
+  #contacto .titulo-seccion { font-size: 1.05rem; }
+}

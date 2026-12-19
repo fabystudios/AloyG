@@ -18,8 +18,14 @@
    <link rel="icon" href="/api/placeholder/32/32" type="image/png">
    <!-- Google Fonts -->
    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+   <!-- Fuentes del header: Cinzel + Dancing Script -->
+   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
    <!-- Custom CSS -->
    <link rel="stylesheet" href="style.css">
+   <link rel="stylesheet" href="hero.css">
+   <link rel="stylesheet" href="header.css">
+   <link rel="stylesheet" href="footer.css">
+   <link rel="stylesheet" href="contacto.css">
 
    <!-- Theme CSS -->
    <link href="css/bootstrap.min.css" rel="stylesheet">
@@ -56,14 +62,14 @@
           sans-serif; font-size: 0.9em; line-height: 1.3; display:block;
           text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">SanLuisGonzaga</span>  -->
             <!-- Header -->
-            <header id="inicio" class="bg-gradient-dark text-light py-3 shadow-sm">
+            <header id="inicio" class="header-lujan text-light">
                 <div class="containerHeader d-flex flex-wrap justify-content-between align-items-center">
                     <!-- Logo y Título -->
-                    <a href="#inicio" class="d-flex align-items-center text-light text-decoration-none">
-                        <img src="../img/logo-lujan.webp" alt="Logo Casa de Retiros" height="70" class="me-3">
+                    <a href="#inicio" class="header-lujan__brand">
+                        <span class="header-lujan__logo"><img src="../img/logo-lujan.webp" alt="Logo Casa de Retiros" height="70"></span>
                         <div>
-                            <h1 class="fs-3 fw-bold mb-0">Ntra. Señora de Luján</h1>
-                            <h2 class="fs-4 text-light opacity-75 mb-0">Casa de Retiros</h2>
+                            <h1 class="header-lujan__nombre">Ntra. Señora de Luján</h1>
+                            <h2 class="header-lujan__sub">Casa de Retiros</h2>
                                                  
                             <!-- <h1 class="fs-5 fw-bold mb-0" style="font-family: 'amarillo', 'Arial Rounded MT Bold', Arial, 
                                 sans-serif; font-size: 0.6em; line-height: 1.6; display:block;
@@ -82,12 +88,44 @@
                            class="btn-md3 text-decoration-none" target="_blank" rel="noopener noreferrer">
                             <i class="material-icons align-middle me-2">streetview</i> Google Street
                         </a>
-                        <a href="javascript:void(0)" class="btn-md3 text-decoration-none" onclick="cerrarPagina();">
+                        <a href="javascript:void(0)" class="btn-md3 btn-md3--sec text-decoration-none" onclick="cerrarPagina();">
                             <i class="material-icons align-middle me-2">arrow_back</i> Volver
                         </a>
                     </div>
                 </div>
             </header>
+
+    <!-- ===== BANNER / HERO (entre navbar y galería) ===== -->
+    <section id="banner" class="hero-lujan" aria-label="Casa de Retiro Nuestra Señora de Luján">
+        <div class="hero-lujan__bg" aria-hidden="true"></div>
+
+        <div class="hero-lujan__stage">
+            <picture class="hero-lujan__picture">
+                <source media="(min-width: 1200px)" srcset="top3.jpg" width="1493" height="640">
+                <source media="(min-width: 576px)" srcset="top2.jpg" width="1344" height="756">
+                <img class="hero-lujan__img" src="top1.jpg" width="1536" height="1024"
+                     alt="Casa de Retiro Nuestra Señora de Luján: un espacio de paz y encuentro"
+                     fetchpriority="high" decoding="async">
+            </picture>
+            <div class="hero-lujan__shine" aria-hidden="true"></div>
+        </div>
+
+        <canvas class="hero-lujan__leaves" aria-hidden="true"></canvas>
+
+        <div class="hero-lujan__glass">
+            <p class="hero-lujan__info">
+                <span class="d"><i class="material-icons align-middle" style="font-size:1.1rem">location_on</i>Calle 8 N° 1950, Villa Elisa</span>
+                <span class="hero-lujan__sep">|</span>
+                <span class="d"><i class="material-icons align-middle" style="font-size:1.1rem">phone</i><a href="tel:+542215947600">+54 221 594-7600</a></span>
+            </p>
+            <div class="hero-lujan__actions">
+                <a href="#galeria" class="hero-btn hero-btn--oro"><i class="material-icons">photo_library</i> Ver galería</a>
+                <a href="#contacto" class="hero-btn hero-btn--verde"><i class="material-icons">mail</i> Contacto</a>
+                <a href="#mapa" class="hero-btn hero-btn--borde"><i class="material-icons">directions</i> Cómo llegar</a>
+            </div>
+        </div>
+    </section>
+    <!-- ===== /BANNER ===== -->
         
     
     <div id="galeria" class="container mt-5">
@@ -359,9 +397,9 @@
       action="https://formspree.io/f/xwpvnrne"
       method="POST"
       class="formulario">
-        <input type="text" name="nombre" placeholder="Nombre" class="campo-formulario">
-        <input type="email" name="email" placeholder="Email" class="campo-formulario">
-        <textarea name="mensaje" placeholder="Mensaje" class="campo-formulario"></textarea>
+        <input type="text" name="nombre" placeholder="Nombre" aria-label="Nombre" autocomplete="name" class="campo-formulario">
+        <input type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required class="campo-formulario">
+        <textarea name="mensaje" placeholder="Mensaje" aria-label="Mensaje" required class="campo-formulario"></textarea>
         <button type="submit" class="boton-md3">
           <i class="material-icons">send</i>
           <span>Enviar Mensaje</span>
@@ -376,7 +414,7 @@
     <div class="contenedor-mapa">
  <iframe
         src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d52320.52026172315!2d-57.996486724853504!3d-34.95579368953324!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95a2e9d01ae19a85%3A0xca207dae1659d8dc!2sCasa%20de%20retiros%20Nuestra%20Se%C3%B1ora%20de%20Luj%C3%A1n%20(Ex%20Seminario%20Menor)!5e0!3m2!1ses!2sar!4v1738186309066!5m2!1ses!2sar"
-        class="mapa"
+        class="mapa" title="Mapa de la Casa de Retiro Nuestra Señora de Luján"
         allowfullscreen=""
         loading="lazy">
       </iframe>
@@ -391,7 +429,7 @@
 </div>
 </section>  
 
-<footer class="footer bg-dark text-light py-5">
+<footer class="footer footer-lujan text-light">
     <div class="containerFooter container-fluid">
         <div class="row text-center">
             <!-- Información -->
@@ -441,6 +479,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/simplelightbox/2.8.0/simple-lightbox.min.js"></script>
 <script src="./simple_lightbox.js"></script>
+<script src="./hero.js"></script>
      <!-- Script para "Volver" -->
      <script>
         function cerrarPagina() {

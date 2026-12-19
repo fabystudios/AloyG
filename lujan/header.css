@@ -1,0 +1,230 @@
+/* =========================================================
+   HEADER 3D – Casa de Retiro Nuestra Señora de Luján
+   Verde profundo + bisel dorado, luz desde arriba.
+   Se carga DESPUÉS de style.css (usa #inicio para ganar especificidad).
+   ========================================================= */
+#inicio.header-lujan {
+  --oro-1: #fff6c8;
+  --oro-2: #f2d676;
+  --oro-3: #d9a82e;
+  --oro-4: #8a6212;
+  --oro-5: #4a3408;
+  position: relative;
+  z-index: 5;
+  padding: 0;
+  color: #fff;
+  background:
+    /* brillo suave arriba, como luz sobre metal */
+    radial-gradient(120% 140% at 50% -45%, rgba(255,255,255,.22), transparent 58%),
+    /* trama fina tipo tela/cuero repujado */
+    repeating-linear-gradient(135deg, rgba(255,255,255,.028) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #1f8040 0%, #125c2a 42%, #0a3a1b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),        /* filo de luz arriba */
+    inset 0 -3px 8px rgba(0,0,0,.45),           /* hundido hacia el borde */
+    0 12px 24px rgba(0, 28, 10, .5);            /* sombra proyectada sobre el banner */
+}
+
+/* Línea dorada fina superior */
+#inicio.header-lujan::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--oro-4), var(--oro-2), var(--oro-1), var(--oro-2), var(--oro-4));
+  opacity: .9;
+}
+
+/* Borde inferior dorado biselado (con destello que lo recorre) */
+#inicio.header-lujan::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 9px;
+  background:
+    linear-gradient(100deg, transparent 42%, rgba(255,255,255,.85) 50%, transparent 58%) 140% 0 / 280% 100% no-repeat,
+    linear-gradient(180deg, var(--oro-1) 0, var(--oro-2) 2px, var(--oro-3) 5px, var(--oro-4) 7px, var(--oro-5) 9px);
+  box-shadow: 0 -1px 0 rgba(0,0,0,.55), 0 3px 8px rgba(0,0,0,.45);
+  animation: header-brillo 7s ease-in-out 1.5s infinite;
+}
+@keyframes header-brillo {
+  0%        { background-position: 140% 0, 0 0; }
+  40%, 100% { background-position: -40% 0, 0 0; }
+}
+
+#inicio .containerHeader {
+  padding: 1.05rem clamp(1rem, 3.5vw, 2.75rem) 1.35rem;
+  gap: 1rem 1.5rem;
+}
+
+/* ---------- Marca: logo + títulos ---------- */
+#inicio .header-lujan__brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(.8rem, 2vw, 1.25rem);
+  color: inherit;
+  text-decoration: none;
+}
+
+#inicio .header-lujan__logo {
+  display: inline-block;
+  perspective: 600px;
+  flex: none;
+}
+#inicio .header-lujan__logo img {
+  display: block;
+  height: clamp(66px, 9vw, 96px);
+  width: auto;
+  transition: transform .5s cubic-bezier(.2,.7,.2,1), filter .5s ease;
+  filter:
+    drop-shadow(0 1px 0 rgba(255,240,170,.55))
+    drop-shadow(0 4px 4px rgba(0,0,0,.55))
+    drop-shadow(0 0 14px rgba(255,214,102,.35));
+}
+#inicio .header-lujan__brand:hover .header-lujan__logo img {
+  transform: rotateY(-14deg) rotateX(6deg) scale(1.05);
+  filter:
+    drop-shadow(0 1px 0 rgba(255,240,170,.7))
+    drop-shadow(8px 7px 6px rgba(0,0,0,.5))
+    drop-shadow(0 0 20px rgba(255,214,102,.55));
+}
+
+/* Nombre: letra script con relieve dorado (extrusión con sombras apiladas) */
+#inicio .header-lujan__nombre {
+  margin: 0;
+  font-family: 'Dancing Script', 'Brush Script MT', cursive;
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: .01em;
+  background: linear-gradient(180deg, #fffbe3 0%, #f7e08f 32%, #dcae35 58%, #fbe9a2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter:
+    drop-shadow(0 1px 0 #8a6212)
+    drop-shadow(0 2px 0 #6b4a0c)
+    drop-shadow(0 3px 0 #4a3408)
+    drop-shadow(0 6px 6px rgba(0,0,0,.55));
+}
+
+/* Subtítulo: mayúsculas con filetes dorados a los lados */
+#inicio .header-lujan__sub {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin: .25rem 0 0;
+  font-family: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(.86rem, 1.9vw, 1.2rem);
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: #f6e7ae;
+  text-shadow: 0 1px 0 rgba(0,0,0,.7), 0 2px 4px rgba(0,0,0,.5);
+}
+#inicio .header-lujan__sub::before,
+#inicio .header-lujan__sub::after {
+  content: "";
+  height: 2px;
+  flex: 1 1 18px;
+  min-width: 18px;
+  background: linear-gradient(90deg, transparent, var(--oro-3));
+  box-shadow: 0 1px 0 rgba(0,0,0,.45);
+}
+#inicio .header-lujan__sub::after { background: linear-gradient(270deg, transparent, var(--oro-3)); }
+
+/* ---------- Botones biselados (se hunden al apretar) ---------- */
+#inicio .btn-md3 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .72rem 1.35rem;
+  border: 1px solid #6e4d0d;
+  border-radius: 14px;
+  color: #0b3d1f;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: .88rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fbeaa6 0%, #e3b947 48%, #c1912a 100%);
+  box-shadow:
+    0 5px 0 #7a5510,                              /* el "canto" del botón */
+    0 10px 14px rgba(0,0,0,.45),
+    inset 0 1px 0 rgba(255,255,255,.8),
+    inset 0 -2px 3px rgba(122,85,16,.45);
+  text-shadow: 0 1px 0 rgba(255,255,255,.55);
+  transform: translateY(0);
+  transition: transform .15s ease, box-shadow .15s ease, filter .2s ease;
+}
+#inicio .btn-md3 .material-icons { font-size: 1.25rem; margin: 0 !important; }
+#inicio .btn-md3:hover {
+  background: linear-gradient(180deg, #fff3bd 0%, #ecc65a 48%, #cc9c33 100%);
+  color: #0b3d1f;
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 0 #7a5510,
+    0 14px 18px rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -2px 3px rgba(122,85,16,.45);
+}
+#inicio .btn-md3:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #7a5510,
+    0 3px 6px rgba(0,0,0,.45),
+    inset 0 2px 4px rgba(122,85,16,.5);
+}
+#inicio .btn-md3:focus-visible { outline: 3px solid #fff6c8; outline-offset: 3px; }
+
+/* Botón secundario (Volver): verde con filo dorado */
+#inicio .btn-md3--sec {
+  color: #f6e7ae;
+  border-color: #c9962a;
+  background: linear-gradient(180deg, #2a8f48 0%, #146b2f 50%, #0c4a20 100%);
+  box-shadow:
+    0 5px 0 #062a12,
+    0 10px 14px rgba(0,0,0,.45),
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 0 0 1px rgba(243,220,143,.35);
+  text-shadow: 0 1px 0 rgba(0,0,0,.6);
+}
+#inicio .btn-md3--sec:hover {
+  background: linear-gradient(180deg, #34a455 0%, #1a7c38 50%, #0f5626 100%);
+  color: #fff6c8;
+  box-shadow:
+    0 7px 0 #062a12,
+    0 14px 18px rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,255,255,.4),
+    inset 0 0 0 1px rgba(243,220,143,.5);
+}
+#inicio .btn-md3--sec:active {
+  box-shadow: 0 1px 0 #062a12, 0 3px 6px rgba(0,0,0,.45), inset 0 2px 4px rgba(0,0,0,.45);
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 768px) {
+  #inicio .containerHeader { padding: .9rem 1rem 1.35rem; justify-content: center; text-align: center; }
+  #inicio .header-lujan__brand { justify-content: center; }
+  #inicio .header-lujan__sub { justify-content: center; letter-spacing: .18em; }
+  #inicio .header-lujan__sub::before { flex: 0 0 14px; min-width: 14px; }
+  #inicio .header-lujan__sub::after  { flex: 0 0 14px; min-width: 14px; }
+  #inicio .btn-md3 {
+    flex: 1 1 calc(33.33% - 10px);
+    min-width: 0;
+    padding: .6rem .4rem;
+    font-size: .68rem;
+    letter-spacing: .04em;
+    gap: .2rem;
+    border-radius: 12px;
+  }
+  #inicio .btn-md3 .material-icons { font-size: 1.05rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #inicio.header-lujan::after { animation: none; }
+  #inicio .header-lujan__logo img { transition: none; }
+}
