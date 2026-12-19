@@ -39,7 +39,7 @@
   },
    {
     "id": "pesebre ensayo",
-    "position": 2,
+    "position": -1,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -70,7 +70,7 @@
      
    {
     "id": "pesebre",
-    "position": 3,
+    "position": 2,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -180,7 +180,7 @@
 
                       {
     "id": "alias",
-    "position": 4,
+    "position": 3,
     "hasVideo": false,
     "link": "#",
     "time": { "desktop": 5, "mobile": 5 },
