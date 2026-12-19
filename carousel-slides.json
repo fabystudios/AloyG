@@ -18,7 +18,7 @@
     "id": "lujan retiros",
     "position": 2,
     "hasVideo": false,
-    "link": "",
+    "link": "./lujan/lujan.html",
     "time": { "desktop": 6, "mobile": 6 },
     "desktop": {
       "type": "image",
@@ -27,6 +27,14 @@
     "mobile": {
       "type": "image",
       "src": "./slides2/lujan_mob.webp"
+    },
+      "overlay": {
+      "src": "./slides2/clic.webp",
+      "desktopPos": "top.quarter",
+      "mobilePos": "bottom-quarter",
+      "effect": "blink",
+      "desktopScale": 0.2,
+      "mobileScale": 0.4
     }
   },
    {

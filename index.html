@@ -1282,6 +1282,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   tema="dorado"
   efecto="luz"
   slides='[
+
+    {"mob": "dia4.mp4", "poster": "", "title": ""},
     {"mob": "dia3.mp4", "poster": "", "title": ""},
     {"mob": "francis-cumple.mp4", "poster": "", "title": ""},
     {"mob": "vida.mp4", "poster": "", "title": ""},
@@ -1495,8 +1497,80 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 
 
+<!-- SANTOS   DE  LA SEMANA -->
 
-<video-gold-special
+<video-deck-gold
+
+ sticker="./asantos/sticker2.webp"
+  sticker-alt="Santos de la semana, en tiempo de Adviento"
+  sticker-position="top-left"
+  sticker-offset-x="-8px" sticker-offset-y="-22px"
+  sticker-width-mobile="150px" sticker-width-desktop="240px"
+  sticker-rotate="-4"
+  sticker-effect-mobile="float"
+  sticker-effect-desktop="swing sparkle"
+
+  width="95vw"
+  mode="fan" mode-desktop="carousel"
+  front="first"
+  card-width="min(260px, 54vw)" card-width-desktop="300px"
+  spread="1.1"
+  background-desktop="./asantos/mazo-desk4.webp"
+  background-mobile="./asantos/mazo-mob.webp"
+  background-dim="0.2"
+  background-radius="20px">
+
+  <video-card-gold video="./asantos/19dic_mob.mp4" poster="./asantos/19dic_mob.webp"
+    video-desktop="https://youtu.be/b1wxkYvwJs0" poster-desktop="./asantos/19dic_desk.webp"
+    badge="19 de Diciembre" titulo="Beato Urbano V"
+  ></video-card-gold> 
+
+  <video-card-gold video="./asantos/18dic_mob.mp4" poster="./asantos/18dic_mob.webp"
+    video-desktop="https://youtu.be/KZdbmqNbfbw" poster-desktop="./asantos/18dic_desk.webp"
+    badge="La Virgen de la O" titulo="Nuestra Señora de la Esperanza"
+  ></video-card-gold> 
+
+  <video-card-gold video="./asantos/17dic_mob.mp4" poster="./asantos/17dic_mob.webp"
+    video-desktop="https://youtu.be/BmlQFvzqn6Y" poster-desktop="./asantos/17dic_desk.webp"
+    badge="San Lázaro de Betania" titulo="El hombre por el que Jesús lloró"
+    ></video-card-gold> 
+
+  <video-card-gold video="./asantos/16dic_mob.mp4" poster="./asantos/16dic_mob.webp"
+    video-desktop="https://youtu.be/1Bcaod3DH4U" poster-desktop="./asantos/16dic_desk.webp"
+    badge="Santa Adelaida" titulo="Ejemplo de fe y perdón en medio de la traición"
+    ></video-card-gold> 
+
+  <video-card-gold video="./asantos/15dic-1.mp4" poster="./asantos/15dic-1.webp"
+    badge="15 de Diciembre" titulo="Beato János Brenner"
+      video-desktop="https://youtu.be/5FHhBgFimgs" poster-desktop="./asantos/15dic_1.webp"
+    ></video-card-gold>
+
+  <video-card-gold video="./asantos/15dic_mob.mp4" poster="./asantos/15dic_mob.webp"
+    video-desktop="https://youtu.be/2zB9Nyjjmkg" poster-desktop="./asantos/15dic_desk.webp"
+    badge="Santa María Crucificada de la Rosa" titulo="fundadora de las Siervas de la Caridad"
+    ></video-card-gold> 
+
+      <video-card-gold video="./asantos/15dic-2.mp4" poster="./asantos/15dic-2.webp"
+    badge="15 de Diciembre" titulo="San Valeriano de Avensa"
+    ></video-card-gold>
+
+  <video-card-gold video="./asantos/14dic_mob.mp4" poster="./asantos/14dic_mob.webp"
+    video-desktop="https://youtu.be/w9Ojuwt9x_I" poster-desktop="./asantos/14dic_desk.webp"
+    badge="San Juan de la Cruz" titulo="Patrono de los Poetas"
+    ></video-card-gold> 
+
+    <video-card-gold video="./asantos/13dic-2.mp4" poster="./asantos/13dic-2.webp"
+    badge="13 de Diciembre" titulo="Santa Lucía"
+    ></video-card-gold>
+
+  <video-card-gold video="./asantos/13dic_mob.mp4" poster="./asantos/13dic_mob.webp"
+    video-desktop="https://youtu.be/ixhqu6jNpjg" poster-desktop="./asantos/13dic_desk.webp"
+    badge="Santa Lucía" titulo="Patrona de la vista, los ciegos y las enfermedades oculares"
+    ></video-card-gold> 
+
+</video-deck-gold>
+
+<!-- <video-gold-special
       poster-desktop="./asantos/18dic_desk.webp"
       video-desktop="https://youtu.be/KZdbmqNbfbw"
       video-mobile="./asantos/18dic_mob.mp4"
@@ -1512,6 +1586,9 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
       logo="./logos/logo-navidad.png"
       logo-duracion="4">
 </video-gold-special>
+
+ -->
+
       <!-- badge-desktop="Virgen de la esperanza" -->
 
 
@@ -1628,68 +1705,6 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 </div>
 
 
-<!-- SANTOS   DE  LA SEMANA -->
-
-<video-deck-gold
-
- sticker="./asantos/sticker2.webp"
-  sticker-alt="Santos de la semana, en tiempo de Adviento"
-  sticker-position="top-left"
-  sticker-offset-x="-8px" sticker-offset-y="-22px"
-  sticker-width-mobile="150px" sticker-width-desktop="240px"
-  sticker-rotate="-4"
-  sticker-effect-mobile="float"
-  sticker-effect-desktop="swing sparkle"
-
-  width="95vw"
-  mode="fan" mode-desktop="carousel"
-  front="first"
-  card-width="min(260px, 54vw)" card-width-desktop="300px"
-  spread="1.1"
-  background-desktop="./asantos/mazo-desk4.webp"
-  background-mobile="./asantos/mazo-mob.webp"
-  background-dim="0.2"
-  background-radius="20px">
-
-  <video-card-gold video="./asantos/17dic_mob.mp4" poster="./asantos/17dic_mob.webp"
-    video-desktop="https://youtu.be/BmlQFvzqn6Y" poster-desktop="./asantos/17dic_desk.webp"
-    badge="San Lázaro de Betania" titulo="El hombre por el que Jesús lloró"
-    ></video-card-gold> 
-
-  <video-card-gold video="./asantos/16dic_mob.mp4" poster="./asantos/16dic_mob.webp"
-    video-desktop="https://youtu.be/1Bcaod3DH4U" poster-desktop="./asantos/16dic_desk.webp"
-    badge="Santa Adelaida" titulo="Ejemplo de fe y perdón en medio de la traición"
-    ></video-card-gold> 
-
-  <video-card-gold video="./asantos/15dic-1.mp4" poster="./asantos/15dic-1.webp"
-    badge="15 de Diciembre" titulo="Beato János Brenner"
-      video-desktop="https://youtu.be/5FHhBgFimgs" poster-desktop="./asantos/15dic_1.webp"
-    ></video-card-gold>
-
-  <video-card-gold video="./asantos/15dic_mob.mp4" poster="./asantos/15dic_mob.webp"
-    video-desktop="https://youtu.be/2zB9Nyjjmkg" poster-desktop="./asantos/15dic_desk.webp"
-    badge="Santa María Crucificada de la Rosa" titulo="fundadora de las Siervas de la Caridad"
-    ></video-card-gold> 
-
-      <video-card-gold video="./asantos/15dic-2.mp4" poster="./asantos/15dic-2.webp"
-    badge="15 de Diciembre" titulo="San Valeriano de Avensa"
-    ></video-card-gold>
-
-  <video-card-gold video="./asantos/14dic_mob.mp4" poster="./asantos/14dic_mob.webp"
-    video-desktop="https://youtu.be/w9Ojuwt9x_I" poster-desktop="./asantos/14dic_desk.webp"
-    badge="San Juan de la Cruz" titulo="Patrono de los Poetas"
-    ></video-card-gold> 
-
-    <video-card-gold video="./asantos/13dic-2.mp4" poster="./asantos/13dic-2.webp"
-    badge="13 de Diciembre" titulo="Santa Lucía"
-    ></video-card-gold>
-
-  <video-card-gold video="./asantos/13dic_mob.mp4" poster="./asantos/13dic_mob.webp"
-    video-desktop="https://youtu.be/ixhqu6jNpjg" poster-desktop="./asantos/13dic_desk.webp"
-    badge="Santa Lucía" titulo="Patrona de la vista, los ciegos y las enfermedades oculares"
-    ></video-card-gold> 
-
-</video-deck-gold>
 
 
 
@@ -1698,13 +1713,22 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 
 <!-- --------- -->
+     <video-card-frame
+    video="./eva/19-12.mp4"
+    frame="./eva/frame-gold.png"
+    badge="Sábado"
+    titulo="19 de Diciembre"
+    style="width:auto; flex:0 0 auto;"
+    poster=".eve/19-12.webp"
+  ></video-card-frame>
+
     <video-card-frame
     video="./eva/18-12.mp4"
     frame="./eva/frame-gold.png"
-    badge="Viérnes"
+    badge="Viernes"
     titulo="18 de Diciembre"
     style="width:auto; flex:0 0 auto;"
-  
+    hide-mobile
   ></video-card-frame>
 
     <video-card-frame
@@ -1725,14 +1749,6 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
     hide-mobile
   ></video-card-frame>
 
-   <video-card-frame
-    video="./eva/15-12.mp4"
-    frame="./eva/frame-gold.png"
-    badge="Martes"
-    titulo="15 de Diciembre"
-    style="width:auto; flex:0 0 auto;"
-    hide-mobile
-  ></video-card-frame>
 
 </div>  
 
