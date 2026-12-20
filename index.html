@@ -1282,6 +1282,11 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   tema="dorado"
   efecto="luz"
   slides='[
+    {"mob":"20--1.webp","desk":"","title":"","": false},
+    {"mob":"20--2.webp","desk":"","title":"","": false},
+    {"mob":"20--3.webp","desk":"","title":"","": false},
+    {"mob":"20--4.webp","desk":"","title":"","": false},
+
     {"mob": "20dic-a.mp4", "poster": "", "title": ""},
     {"mob": "20dic-b.mp4", "poster": "", "title": ""},
     {"mob": "20dic-c.mp4", "poster": "", "title": ""},
@@ -1656,6 +1661,23 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 <!-- TRAD  biblioteca 1   frame="./trad/biblia4.png" -->
 
  <div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
+
+<video-frame-navidad
+  frame="./trad/marco_navideno2.png"
+  video-offset-y="2.5"
+      video-offset-x=".3"
+  video="./trad/aure.mp4"
+  poster=""
+  autoplay
+  loop
+  zoom
+
+  zoom-bg="./fondo.jpg"
+  zoom-float="./candy.png ./vela.png"
+  zoom-float-count="12"
+
+></video-frame-navidad>
+
 <video-frame-navidad
   frame="./trad/marco_navideno2.png"
   video-offset-y="2.5"
@@ -1665,7 +1687,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   autoplay
   loop
   zoom
-
+  hide-mobile
   zoom-bg="./fondo.jpg"
   zoom-float="./candy.png ./vela.png"
   zoom-float-count="12"
@@ -1688,23 +1710,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 ></video-frame-navidad>
 
-   <video-frame-navidad
-  frame="./trad/marco_navideno2.png"
-  video-offset-y="2.5"
-      video-offset-x=".3"
-  video="./trad/6dic.mp4"
-  poster=""
-  autoplay
-  loop
-  zoom
-  hide-mobile
-  zoom-bg="./fondo.jpg"
-  zoom-float="./candy.png ./vela.png"
-  zoom-float-count="12"
 
-></video-frame-navidad>
-
- 
 </div>
 
 
@@ -1716,13 +1722,22 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 
 <!-- --------- -->
-     <video-card-frame
+   <video-card-frame
+    video="./eva/20-12.mp4"
+    frame="./eva/frame-gold.png"
+    badge="Domingo"
+    titulo="20 de Diciembre"
+    style="width:auto; flex:0 0 auto;"
+
+  ></video-card-frame>
+
+  <video-card-frame
     video="./eva/19-12.mp4"
     frame="./eva/frame-gold.png"
     badge="Sábado"
     titulo="19 de Diciembre"
     style="width:auto; flex:0 0 auto;"
-
+    hide-mobile
   ></video-card-frame>
 
     <video-card-frame
@@ -1739,15 +1754,6 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
     frame="./eva/frame-gold.png"
     badge="Jueves"
     titulo="17 de Diciembre"
-    style="width:auto; flex:0 0 auto;"
-    hide-mobile
-  ></video-card-frame>
-
-    <video-card-frame
-    video="./eva/16-12.mp4"
-    frame="./eva/frame-gold.png"
-    badge="Miércoles"
-    titulo="16 de Diciembre"
     style="width:auto; flex:0 0 auto;"
     hide-mobile
   ></video-card-frame>
