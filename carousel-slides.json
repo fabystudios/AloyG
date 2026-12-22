@@ -16,7 +16,7 @@
   },
             {
     "id": "lujan retiros",
-    "position": 1,
+    "position": 2,
     "hasVideo": false,
     "link": "./lujan/lujan.html",
     "time": { "desktop": 6, "mobile": 6 },
@@ -70,7 +70,7 @@
      
    {
     "id": "pesebre",
-    "position": 2,
+    "position": 1,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
