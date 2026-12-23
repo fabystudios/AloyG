@@ -110,3 +110,13 @@ galeria-espacios:not(:defined) img { width: 100%; height: auto; border-radius: 1
 @media (max-width: 575.98px) {
   .hero-lujan__info a { display: inline; }        /* teléfono al lado de su ícono */
 }
+
+/* ---------- H1 único en el header y dirección sobre el mapa ---------- */
+#inicio .header-lujan__h1 { margin: 0; font-size: 1rem; line-height: 1.02; }
+#inicio .header-lujan__nombre { display: block; }
+#mapa .direccion-lujan { margin: -1.2rem 0 1.8rem; text-align: center; font-size: 1.08rem; color: #26332b; }
+
+/* ---------- H1 único en el header y dirección sobre el mapa ---------- */
+#inicio .header-lujan__h1 { margin: 0; font-size: 1rem; line-height: 1.02; }
+#inicio .header-lujan__nombre { display: block; }
+#mapa .direccion-lujan { margin: -1.2rem 0 1.8rem; text-align: center; font-size: 1.08rem; color: #26332b; }
