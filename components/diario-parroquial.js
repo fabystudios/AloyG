@@ -1003,8 +1003,8 @@
             </div>
             <hr class="dp-mhead-rules-top">
             <div class="dp-mhead-title-row">
-              <img src="./img/extra2.png" alt="" class="dp-mhead-icon" aria-hidden="true">
-              <img src="./img/extra3.png" alt="" class="dp-mhead-icon-mob" aria-hidden="true">
+              <img src="./img/extra2-opt.webp" loading="lazy" alt="" class="dp-mhead-icon" aria-hidden="true">
+              <img src="./img/extra3-opt.webp" loading="lazy" alt="" class="dp-mhead-icon-mob" aria-hidden="true">
               <h1 class="dp-mhead-title">${esc(this._title)}</h1>
             </div>
             ${this._subtitle ? `<div class="dp-mhead-sub">${esc(this._subtitle)}</div>` : ''}

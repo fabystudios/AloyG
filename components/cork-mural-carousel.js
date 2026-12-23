@@ -213,7 +213,7 @@ class CorkMuralCarousel extends HTMLElement {
 
             <!-- Mascota lupa: indica que las fotos se pueden ampliar -->
             <div id="${uid}-hint" class="cmc-zoom-hint" role="button" tabindex="0" aria-label="Ampliar foto actual">
-              <img src="./img/lupa.png" alt="" class="cmc-lupa" loading="lazy">
+              <img src="./img/lupa-opt.webp" alt="" class="cmc-lupa" loading="lazy">
               <span class="cmc-hint-bubble">¡Tocá para agrandar!</span>
             </div>
 

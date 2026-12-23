@@ -1,5 +1,5 @@
 /**
- * <panel-photo-wall>  — v9 · derivado de panel-photo-gallery v8 (el original queda intacto y puede convivir en la misma página)
+ * <panel-photo-gallery>  — v9 · la versión nueva con otro diseño es <panel-photo-wall> (panel-photo-wall.js); pueden convivir en la misma página
  * Novedades vs. v8: wallpaper de fondo, grilla uniforme columns×rows, fit-screen del bloque de fotos,
  * dispersión natural (tilt) y controles de navegación más visibles.
  * Shadow DOM · totalmente aislado del CSS de la plataforma.
@@ -91,7 +91,7 @@
  * ══════════════════════════════════════════════════════════
  *
  *  <!-- Misa de Ramos -->
- *  <panel-photo-wall
+ *  <panel-photo-gallery
  *    base-path="./actividades/ramos/"
  *    particle-src="./img/ramo.png"
  *    lightbox-particle-src="./img/ramo.png"
@@ -100,10 +100,10 @@
  *    title="Misa de" title-em="Ramos"
  *    captions='["Procesión","Bendición","Comunidad","Palmas","Celebración","Fe","Oración","Ramos","Alegría"]'
  *    total="9" width="80%">
- *  </panel-photo-wall>
+ *  </panel-photo-gallery>
  *
  *  <!-- Jueves Santo -->
- *  <panel-photo-wall
+ *  <panel-photo-gallery
  *    base-path="./actividades/jueves-santo/"
  *    particle-src="./img/gota.png, ./img/hostia.png, ./img/pan.png"
  *    lightbox-particle-src="./img/paloma.png"
@@ -111,12 +111,12 @@
  *    eyebrow="Conmemorando la última cena de Jesús"
  *    title="Celebrando" title-em="Jueves Santo"
  *    total="20" width="80%">
- *  </panel-photo-wall>
+ *  </panel-photo-gallery>
  */
 
 (function(){
 'use strict';
-if (customElements.get('panel-photo-wall')) return;   // evita doble registro
+if (customElements.get('panel-photo-gallery')) return;   // evita doble registro
 
 // ── Temas ────────────────────────────────────────────────
 const THEMES = {
@@ -138,7 +138,7 @@ const hex2rgb = h=>{ const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h.
 const darken  = (c,f=.15)=>[Math.round(c[0]*f),Math.round(c[1]*f),Math.round(c[2]*f)];
 const loadImgs = s=>{ if(!s||!s.trim())return[]; return s.split(',').map(v=>v.trim()).filter(Boolean).map(src=>{ const i=new Image();i.src=src;return i;}); };
  
-class PanelPhotoWall extends HTMLElement {
+class PanelPhotoGallery extends HTMLElement {
   connectedCallback(){
     // ── Atributos ────────────────────────────────────
     const basePath      = this.getAttribute('base-path')             || './actividades/ramos/';
@@ -253,12 +253,23 @@ class PanelPhotoWall extends HTMLElement {
       if (isVideo(name)) {
         const attrs = lightbox
           ? 'autoplay loop playsinline controls'
-          : 'autoplay muted loop playsinline preload="metadata"';
+          : 'muted loop playsinline preload="none"';
+        // En la grilla y el carrusel el video se pide recién al verse (ver lazyVideos)
+        if (!lightbox) return `<video data-src="${src}" ${attrs} aria-label="${alt}"></video>`;
         return `<video src="${src}" ${attrs} aria-label="${alt}"></video>`;
       }
       return `<img src="${src}" alt="${alt}" loading="lazy"/>`;
     };
  
+    // Videos de la grilla/carrusel: se bajan y corren solo mientras están en pantalla
+    const videoIO = new IntersectionObserver(es => es.forEach(({target:v, isIntersecting}) => {
+      if (!isIntersecting) { v.pause(); return; }
+      if (!v.getAttribute('src')) v.src = v.dataset.src;
+      v.muted = true;
+      v.play().catch(()=>{});
+    }), { threshold: .15 });
+    const lazyVideos = root => root.querySelectorAll('video[data-src]').forEach(v => videoIO.observe(v));
+
     // ── Paleta ───────────────────────────────────────
     let pal = THEMES[themeName] || THEMES['violeta-dorado'];
     if(customC1||customC2){
@@ -619,7 +630,9 @@ class PanelPhotoWall extends HTMLElement {
     const card    = shadow.getElementById('ramosCard');
     const pImgs   = loadImgs(particleRaw);
     let particles=[], rafId=null;
-    const DPR = window.devicePixelRatio||1;
+    const DPR = Math.min(window.devicePixelRatio||1, 2);
+    let cardVisible = false;   // las partículas corren solo con la card en pantalla
+    lazyVideos(shadow.getElementById('crTrack'));
 
     /* ═══════════════════════════════════════
        POLVO DE ESTRELLAS + EXPLOSIONES
@@ -704,6 +717,8 @@ class PanelPhotoWall extends HTMLElement {
     }
     function initP(){particles=[];for(let i=0;i<40;i++){const p=makeP();p.y=Math.random()*card.offsetHeight;particles.push(p);}}
     function animateP(){
+      rafId=null;
+      if(!cardVisible) return;
       const lw=card.offsetWidth,lh=card.offsetHeight;
       ctx.clearRect(0,0,lw,lh);
       particles.forEach(p=>{
@@ -724,15 +739,18 @@ class PanelPhotoWall extends HTMLElement {
     if(pImgs.length){let n=0;pImgs.forEach(img=>{const d=()=>{if(++n===1)startP();};img.onload=d;img.onerror=d;if(img.complete)d();});}
     else startP();
     new ResizeObserver(()=>{resizeCanvas();initP();}).observe(card);
+    new IntersectionObserver(es=>{
+      cardVisible=es[es.length-1].isIntersecting;
+      if(cardVisible && !rafId && particles.length) animateP();
+    }).observe(card);
 
     // ── Polvo de estrellas (brillitos) + explosiones periódicas y al hacer click ──
     if(sparkOn){
       const dust=[], bursts=[];
-      let fxFrame=0, nextBurst=60, fxVisible=true;
-      new IntersectionObserver(es=>{fxVisible=es[0].isIntersecting;}).observe(card);
+      let fxFrame=0, nextBurst=60, fxVisible=false, fxRaf=0;
       resizeFX();
       const fxStep=()=>{
-        requestAnimationFrame(fxStep);
+        fxRaf=fxVisible?requestAnimationFrame(fxStep):0;
         if(!fxVisible) return;
         const w=card.offsetWidth,h=card.offsetHeight;
         if(fxCanvas.width!==Math.round(w*DPR)) resizeFX();
@@ -755,7 +773,10 @@ class PanelPhotoWall extends HTMLElement {
         }
         stepBursts(bursts,fxCtx);
       };
-      requestAnimationFrame(fxStep);
+      new IntersectionObserver(es=>{
+        fxVisible=es[es.length-1].isIntersecting;
+        if(fxVisible && !fxRaf) fxRaf=requestAnimationFrame(fxStep);
+      }).observe(card);
       card.addEventListener('click',e=>{
         const r=card.getBoundingClientRect();
         makeBurst(bursts,e.clientX-r.left,e.clientY-r.top,28);
@@ -949,7 +970,9 @@ class PanelPhotoWall extends HTMLElement {
  
     function goPage(p){
       curPage=Math.max(0,Math.min(totalPages-1,p));
+      grid.querySelectorAll('video').forEach(v=>videoIO.unobserve(v));
       grid.innerHTML=makeGridPage(curPage);
+      lazyVideos(grid);
       grid.querySelectorAll('.photo-item').forEach(el=>{
         el.style.animation='none';el.offsetHeight;el.style.animation='';
         el.addEventListener('click',()=>openLB(+el.dataset.idx));
@@ -1018,5 +1041,5 @@ class PanelPhotoWall extends HTMLElement {
   }
 }
  
-customElements.define('panel-photo-wall', PanelPhotoWall);
+customElements.define('panel-photo-gallery', PanelPhotoGallery);
 })();

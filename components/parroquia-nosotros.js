@@ -5,7 +5,8 @@ class ParroquiaNosotros extends HTMLElement {
   }
 
   _render() {
-    const gifSrc    = this.getAttribute('gif-src')    || '/img/padres.gif';
+    const gifSrc    = this.getAttribute('gif-src')    || '/img/padres.gif';   // gif/imagen o video (mp4/webm)
+    const gifPoster = this.getAttribute('gif-poster') || '';                  // imagen fija mientras carga el video
     const headerSrc = this.getAttribute('header-src') || './img/apaisado.png';
     const badge     = this.getAttribute('badge')      || 'Parroquia San Luis Gonzaga · Villa Elisa';
     const title     = this.getAttribute('title')      || 'Nuestra Parroquia';
@@ -68,13 +69,15 @@ class ParroquiaNosotros extends HTMLElement {
             0 10px 24px -14px rgba(0,0,0,0.10),
             0 0 0 1px rgba(91,33,182,0.06);
         }
-        .aside-frame img {
+        .aside-frame img,
+        .aside-frame video {
           width: 100%;
           height: auto;
           display: block;
           transition: transform .9s ease;
         }
-        .aside-frame:hover img { transform: scale(1.015); }
+        .aside-frame:hover img,
+        .aside-frame:hover video { transform: scale(1.015); }
         .aside-caption {
           margin-top: 12px;
           font-family: 'Cormorant Garamond', Georgia, serif;
@@ -421,7 +424,9 @@ class ParroquiaNosotros extends HTMLElement {
         ${gifSrc ? `
           <aside class="aside">
             <figure class="aside-frame">
-              <img src="${gifSrc}" alt="Comunidad Parroquial San Luis Gonzaga" loading="lazy">
+              ${/\.(mp4|webm)(\?|$)/i.test(gifSrc)
+                ? `<video data-src="${gifSrc}" ${gifPoster ? `poster="${gifPoster}"` : ''} width="480" height="868" muted loop playsinline preload="none" aria-label="Comunidad Parroquial San Luis Gonzaga"></video>`
+                : `<img src="${gifSrc}" alt="Comunidad Parroquial San Luis Gonzaga" loading="lazy">`}
             </figure>
             <figcaption class="aside-caption">Padre párroco Marcelo Cerniato</figcaption>
           </aside>
@@ -462,6 +467,19 @@ class ParroquiaNosotros extends HTMLElement {
         </article>
       </div>
     `;
+
+    // Video del aside: se baja y corre solo mientras está en pantalla
+    const vid = shadow.querySelector('.aside-frame video');
+    if (vid) {
+      const run = () => {
+        if (!vid.getAttribute('src')) vid.src = vid.dataset.src;
+        vid.muted = true;
+        vid.play().catch(() => {});
+      };
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(es => { es[es.length - 1].isIntersecting ? run() : vid.pause(); }).observe(vid);
+      } else run();
+    }
   }
 }
 

@@ -313,7 +313,7 @@ _tpl.innerHTML = `
     <svg class="ico-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
   </button>
 
-  <img class="frame-img" id="frameImg" alt="" />
+  <img class="frame-img" id="frameImg" alt="" loading="lazy" decoding="async" />
 </div>
 `;
 

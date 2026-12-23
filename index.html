@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- <html lang="es-AR" class="footer-paneles">  -->
-<html lang="es-AR" class="footer-paneles tema-navidad titulo-imagen luces-header luces-header-girnaldas">
+<html lang="es-AR" data-st-animados="2" class="footer-paneles tema-navidad titulo-imagen luces-header luces-header-girnaldas">
 
   <!-- <html lang="es-AR" class="footer-paneles titulo-imagen tema-navidad luces-header luces-titulos">  -->
   <!-- Interruptores (separar con espacio): tema-papa = bandera del Vaticano · footer-paneles = footer con paneles de vidrio -->
@@ -24,9 +24,9 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   window.TEMA_NAVIDAD = {
     logo:    './logos/mistle.png',
     titulo: './logos/lenci-marca-navi2.webp',
-    footerLogo:      './logos/cristal-marca-opt.png',
+    footerLogo:      './logos/cristal-marca-opt.webp',
     footerLogoWidth: '260px',     // opcional
-    botonFlotante: './logos/flot-lenci.webp'
+    botonFlotante: './logos/flot-lenci-opt.webp'
   };
   //  logo:   './logos/logo-navi2.webp',     titulo: './logos/lenci-marca-navi.webp',
 // luces   logo:   './logos/pino-logo.webp',  titulo: './logos/pino-titulo.webp',
@@ -83,22 +83,23 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   ═══════════════════════════════════════════════ -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Inter:wght@400;600;800;900&family=Playfair+Display:wght@600&family=Dancing+Script&family=Lilita+One&family=Oswald:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght@24,400;24,700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Changa+One&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined" rel="stylesheet">
-  <link href="https://fonts.cdnfonts.com/css/amarillo" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Inter:wght@400;600;800;900&family=Playfair+Display:wght@600&family=Dancing+Script&family=Lilita+One&family=Oswald:wght@500;600;700&family=Archivo+Black&family=Changa+One&family=Poppins:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght@24,400;24,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- Amarillo: no frena el primer dibujo de la página -->
+  <link href="https://fonts.cdnfonts.com/css/amarillo" rel="stylesheet" media="print" onload="this.media='all'">
 
   <!-- ═══════════════════════════════════════════════
        CSS — frameworks
   ═══════════════════════════════════════════════ -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+  <!-- Sin uso en esta página (no hay clases animate__ ni atributos data-aos). Si volvés a usarlas, descomentá:
   <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">  -->
 
   <!-- Tabler Icons (icon font used by classes `ti ti-...`) -->
-  <link href="https://cdn.jsdelivr.net/npm/tabler-icons@latest/iconfont/tabler-icons.min.css" rel="stylesheet">
+  <!-- Sin uso en esta página (no hay íconos "ti ti-…"). Si los usás, descomentá:
+  <link href="https://cdn.jsdelivr.net/npm/tabler-icons@latest/iconfont/tabler-icons.min.css" rel="stylesheet">  -->
 
   <!-- ═══════════════════════════════════════════════
        CSS — estilos propios
@@ -173,30 +174,13 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 <!-- <script> window.TEMA_NAVIDAD = { logo: './logos/navi-opt.png'} </script> -->
 
   <!-- Adornos navideños en canvas: solo actúan si <html> tiene la clase tema-navidad -->
-  <script src="js/tema-navidad.js" defer></script>
-  <script src="./components/section-title.js" defer></script>
+  <script src="js/tema-navidad.js?v=2" defer></script>
+  <script src="./components/section-title.js?v=2" defer></script>
+  <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
+  <script src="js/carga-componentes.js?v=2"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
-  <script src="./components/efemerides-card.js" defer></script>
-  <script src="./components/glassmorphism-video.js?v=3" defer></script>
-  <script src="./components/glassmorphism-yt-player.js" defer></script>
-  <script src="./components/cork-mural-carousel.js" defer></script>
-  <script src="./components/diario-parroquial.js" defer></script>
-  <script src="./components/cartelera-carousel.js" defer></script>
-  <script src="./components/retro-tv-player.js?v=3" defer></script>
-  <script src="./components/semana-santa-programa.js" defer></script>
-  <script src="./components/parroquia-nosotros.js" defer></script>
-  <script src="./components/video-gold-special-flot.js" defer></script>
-  <script src="./components/video-card-gold.js?v=4" defer></script>
-  <script src="./components/video-deck-gold.js?v=2" defer></script>
-  <script src="./components/video-gold-special.js" defer></script>
-  <script src="./components/panel-photo-gallery.js" defer></script>
-  <script src="./components/comunicado-card.js" defer></script>
-  <script src="./components/youtube-glass-card.js" defer></script>
-  <script type="module" src="./components/ramos-expo.js"></script>
-  <script src="./components/noticia-card.js" defer></script>
-  <script src="./components/video-showcase.js" defer></script>
   <style>
     @media (max-width: 600px) {
       .rifa-bg-opacity {
@@ -302,13 +286,14 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 
   <!-- Antes del cierre del body -->
+  <!-- AOS sin uso (ver nota en el head):
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>  AOS.init(); </script>
+  <script>  AOS.init(); </script>  -->
 
   <!-- Botón Flotante con Imagen -->
   <a href="#inicio" class="btn-floating">
     <!-- <img src="./img/logo.png" alt="Contacto"> -->
-    <img src="./logos/flot-lenci.webp" alt="Contacto">
+    <img src="./logos/flot-lenci-opt.webp" alt="Contacto">
     <!-- <img src="./logos/flot-up.png" alt="Contacto"> -->
         <!-- <img src="./img/cristo_flot2.png" alt="Contacto"> -->
              <!-- <img src="./navidad/pesebre-flot.png" alt="Contacto"> -->
@@ -359,7 +344,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
         <div class="container d-flex align-items-center" style="width: 100%;">
           <!-- Logo y Título -->
           <a class="navbar-brand d-flex align-items-center gap-2" href="#footer" style="gap: 0.5rem;">
-            <img src="./logos/gfe.png" alt="Logo San Luis Gonzaga" height="80" class="me-2 logo" style="display: block; filter: drop-shadow(4px 5px 6px rgba(0, 0, 0, 0.45));">
+            <img src="./logos/gfe-opt.webp" alt="Logo San Luis Gonzaga" height="80" class="me-2 logo" style="display: block; filter: drop-shadow(4px 5px 6px rgba(0, 0, 0, 0.45));">
  <!-- filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)) borde negroenellogo?-->
             <div class="titulo-ppal d-flex flex-column justify-content-center" style="padding-top:0.8em">
               <span class="linea1 text-center" style="font-family: 'amarillo', 'Arial Rounded MT Bold', Arial, 
@@ -633,8 +618,6 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   </section>
 
   <style>
-    @import url('https://fonts.cdnfonts.com/css/amarillo');
-    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap');
     @media (max-width: 600px) {
       .navbar-brand .logo {
         height: 50px !important;
@@ -801,42 +784,6 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
       <!-- Script inline para carga INMEDIATA sin esperar archivos externos -->
       <script>
         (function() {
-                // --- PIROTECNIA ---
-                function fireworkBurst() {
-                  if (!stars.length) return;
-                  // Elige una estrella al azar
-                  const star = stars[Math.floor(Math.random() * stars.length)];
-                  const burstCount = width < 600 ? 22 : 38;
-                  // Flash central
-                  sparks.push({
-                    x: star.x,
-                    y: star.y,
-                    vx: 0,
-                    vy: 0,
-                    alpha: 1,
-                    r: width < 600 ? 7 : 13,
-                    color: '#fff'
-                  });
-                  for (let i = 0; i < burstCount; i++) {
-                    const angle = (Math.PI * 2) * (i / burstCount) + Math.random() * 0.18;
-                    const speed = (width < 600 ? 2.8 : 4.2) + Math.random() * 1.7;
-                    sparks.push({
-                      x: star.x,
-                      y: star.y,
-                      vx: Math.cos(angle) * speed,
-                      vy: Math.sin(angle) * speed,
-                      alpha: 1.15,
-                      r: Math.random() * (width < 600 ? 1.7 : 2.5) + (width < 600 ? 1.1 : 1.5),
-                      color: STAR_COLORS[Math.floor(Math.random()*STAR_COLORS.length)]
-                    });
-                  }
-                }
-                // Disparar pirotecnia cada 1.5–2.5 segundos
-                function scheduleFirework() {
-                  fireworkBurst();
-                  setTimeout(scheduleFirework, 1500 + Math.random() * 1000);
-                }
-                setTimeout(scheduleFirework, 1200 + Math.random() * 800);
           'use strict';
           
           const CACHE_KEY = 'carousel_order_cache';
@@ -880,7 +827,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
           function generateSlideHTML(slide, isFirst, preloadIndex) {
             const activeClass = isFirst ? ' active' : '';
             const hasVideoAttr = slide.hasVideo ? ' data-has-video="true"' : '';
-            const preloadAttr = (preloadIndex < 2) ? 'auto' : 'none';
+            const preloadAttr = 'none';   // el video se pide recién cuando le toca a su slide (ver playSlideVideos)
             
             // Calcular atributos de tiempo por slide
             let timeAttrs = '';
@@ -903,7 +850,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
               if (pm != null) { posterAttrs += ` data-poster-time-mobile="${pm}"`; hasPosterTime = true; }
             }
             // Con posterTime NO usamos autoplay: el JS inicia el video cuando termina el tiempo del poster
-            const autoplayAttr = hasPosterTime ? '' : 'autoplay ';
+            // Sin posterTime tampoco va: autoplay bajaba a la vez la versión de escritorio y la de móvil
+            const autoplayAttr = '';
             
             let content = '';
             if (slide.hasVideo && slide.desktop.type === 'video') {
@@ -1003,7 +951,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
               // Muestra el poster `posterTime` segundos y luego reproduce el video
               function playSlideVideos(slideEl) {
                 clearTimeout(posterTimeout);
-                const videos = slideEl.querySelectorAll('video');
+                // solo la versión que se ve (la otra está con display:none y no se baja)
+                const videos = Array.from(slideEl.querySelectorAll('video')).filter(v => v.offsetParent !== null);
                 if (!videos.length) return;
                 const posterMs = getPosterTime(slideEl);
                 
@@ -1021,7 +970,10 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
               }
               
               function showSlide(index) {
-                slides.forEach(slide => slide.classList.remove('active'));
+                slides.forEach(slide => {
+                  slide.classList.remove('active');
+                  slide.querySelectorAll('video').forEach(v => v.pause());
+                });
                 currentSlide = (index + totalSlides) % totalSlides;
                 slides[currentSlide].classList.add('active');
                 
@@ -1083,8 +1035,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
               carouselInner.parentElement.addEventListener('mouseenter', stopAutoplay);
               carouselInner.parentElement.addEventListener('mouseleave', startAutoplay);
               
-              // Si el primer slide es un video con posterTime, programar su inicio
-              if (getPosterTime(slides[0]) > 0) playSlideVideos(slides[0]);
+              // Si el primer slide es un video, iniciarlo (respetando posterTime)
+              playSlideVideos(slides[0]);
               
               // Iniciar autoplay
               startAutoplay();
@@ -1231,7 +1183,6 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 
 
-<script src="./components/info-parroquia-marquee.js"></script>
 <info-parroquia-marquee src="parroquia-info.json"></info-parroquia-marquee>
 
   <!-- titulo="Nuestros Rezos"
@@ -1257,7 +1208,6 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
     ]'
   ></cartelera-carousel> -->
-   <script src="./components/anuncios-carousel.js"></script>
 
         <!-- {"mob": "12-11.mp4", "poster": "", "title": ""}, -->
 
@@ -1274,14 +1224,18 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   icono-gap="16" icono-gap-mobile="-6"
   subtitulo="último domingo de adviento"
   base-path="./actividades/adv/"
-  floating-image="./img/paloma.png"
-  zoom-icon="./img/lupa.png"
+  floating-image="./img/paloma-opt.webp"
+  zoom-icon="./img/lupa-opt.webp"
 
   visible="3"
   visible-mobile="1"
   tema="dorado"
   efecto="luz"
   slides='[
+    {"mob":"23-1.webp","desk":"","title":"","": false},
+    {"mob":"23-2.webp","desk":"","title":"","": false},
+    {"mob":"23-3.webp","desk":"","title":"","": false},
+
     {"mob":"20--1.webp","desk":"","title":"","": false},
     {"mob":"20--2.webp","desk":"","title":"","": false},
     {"mob":"20--3.webp","desk":"","title":"","": false},
@@ -1461,14 +1415,6 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   ></cartelera-carousel> -->
 
   <!-- ═══ Fin Cartelera ═══ -->
-<script src="./components/showcase-card.js"></script>
-<script src="./components/video-card-frame.js"></script>
-<script src="./components/video-frame-tradiciones.js"></script>
-<script src="./components/video-card-frame.js"></script>
-<script src="./components/video-frame-navidad.js"></script>
-<script src="./components/video-glass-frame.js"></script>
-<script src="./components/info-glass-frame.js?v=3"></script>
-<script src="./components/panel-photo-wall.js"></script>
 <div   style="display:none"></div>  
  <!-- Super GFE -->
 <!-- confetti  -->
@@ -1491,14 +1437,14 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
              
               lights="on" lights-style="americano"
          
-               img="./navidad/pesebre.png"
+               img="./navidad/pesebre-opt.webp"
 
                img-idle="float"
                img-effect="wiggle"
                roof="paja"               
                effect="fairy-dust" 
                png-effect="float"
-               png-src="./navidad/fence2.webp, ./navidad/sheet2.png"
+               png-src="./navidad/fence2-opt.webp, ./navidad/sheet2.png"
                png-count="2" png-height="46px"
                >
 </section-title>
@@ -1545,6 +1491,11 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   background-dim="0.2"
   background-radius="20px">
  
+  <video-card-gold video="./asantos/23dic_mob.mp4" poster="./asantos/23dic_mob.webp"
+    badge="23 de Diciembre" titulo="San Juan Cancio"
+    video-desktop="https://youtu.be/WhWoS310PNg" poster-desktop="./asantos/23dic_desk.webp"
+    ></video-card-gold> 
+
   <video-card-gold video="./asantos/22dic_mob.mp4" poster="./asantos/22dic_mob.webp"
     badge="22 de Diciembre" titulo="Santa Francisca Javiera Cabrini"
     video-desktop="https://youtu.be/TjKAZeEDC3E" poster-desktop="./asantos/22dic_desk.webp"
@@ -1631,7 +1582,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
  <div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
 
 <video-frame-navidad
-  frame="./trad/marco_navideno2.png"
+  frame="./trad/marco_navideno2-opt.webp"
   video-offset-y="2.5"
       video-offset-x=".3"
   video="./trad/aure.mp4"
@@ -1647,7 +1598,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 ></video-frame-navidad>
 
 <video-frame-navidad
-  frame="./trad/marco_navideno2.png"
+  frame="./trad/marco_navideno2-opt.webp"
   video-offset-y="2.5"
       video-offset-x=".3"
   video="./trad/trad12dic.mp4"
@@ -1663,7 +1614,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 ></video-frame-navidad>
 
      <video-frame-navidad
-  frame="./trad/marco_navideno2.png"
+  frame="./trad/marco_navideno2-opt.webp"
   video-offset-y="2.5"
       video-offset-x=".3"
   video="./trad/trad8dic.mp4"
@@ -1692,7 +1643,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 <!-- --------- -->
    <video-card-frame
     video="./eva/20-12.mp4"
-    frame="./eva/frame-gold.png"
+    frame="./eva/frame-gold-opt.webp"
     badge="Domingo"
     titulo="20 de Diciembre"
     style="width:auto; flex:0 0 auto;"
@@ -1701,7 +1652,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
   <video-card-frame
     video="./eva/19-12.mp4"
-    frame="./eva/frame-gold.png"
+    frame="./eva/frame-gold-opt.webp"
     badge="Sábado"
     titulo="19 de Diciembre"
     style="width:auto; flex:0 0 auto;"
@@ -1710,7 +1661,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
     <video-card-frame
     video="./eva/18-12.mp4"
-    frame="./eva/frame-gold.png"
+    frame="./eva/frame-gold-opt.webp"
     badge="Viernes"
     titulo="18 de Diciembre"
     style="width:auto; flex:0 0 auto;"
@@ -1719,7 +1670,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
     <video-card-frame
     video="./eva/17-12.mp4"
-    frame="./eva/frame-gold.png"
+    frame="./eva/frame-gold-opt.webp"
     badge="Jueves"
     titulo="17 de Diciembre"
     style="width:auto; flex:0 0 auto;"
@@ -1760,8 +1711,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   
  <video-frame-navidad
   zoom
-  zoom-float="./navidad/candy.png ./navidad/vela.png"
-  zoom-bg-mobile="./navidad/fondo_mob.png" zoom-bg-desktop="./navidad/fondo_desk.png"
+  zoom-float="./navidad/candy-opt.webp ./navidad/vela-opt.webp"
+  zoom-bg-mobile="./navidad/fondo_mob-opt.webp" zoom-bg-desktop="./navidad/fondo_desk-opt.webp"
   frame="./navidad/cartoon.webp"
   video="./trad/navi-4-12.mp4"
   poster=""
@@ -1771,8 +1722,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
  <video-frame-navidad
   zoom
-  zoom-float="./navidad/candy.png ./navidad/vela.png"
-  zoom-bg-mobile="./navidad/fondo_mob.png" zoom-bg-desktop="./navidad/fondo_desk.png"
+  zoom-float="./navidad/candy-opt.webp ./navidad/vela-opt.webp"
+  zoom-bg-mobile="./navidad/fondo_mob-opt.webp" zoom-bg-desktop="./navidad/fondo_desk-opt.webp"
   frame="./navidad/cartoon.webp"
   video="./trad/adv2.mp4"
     autoplay
@@ -1784,8 +1735,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
  <video-frame-navidad
   zoom
-  zoom-float="./navidad/candy.png ./navidad/vela.png"
-  zoom-bg-mobile="./navidad/fondo_mob.png" zoom-bg-desktop="./navidad/fondo_desk.png"
+  zoom-float="./navidad/candy-opt.webp ./navidad/vela-opt.webp"
+  zoom-bg-mobile="./navidad/fondo_mob-opt.webp" zoom-bg-desktop="./navidad/fondo_desk-opt.webp"
   frame="./navidad/cartoon.webp"
     autoplay
   video="./trad/adv3.mp4"
@@ -1913,16 +1864,16 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
   <div class="vframe d-none d-md-block">
     <div class="vglass">
-      <video src="./video/secre_desk.mp4" poster="./img/secre_desk2.png"
-             muted loop playsinline preload="metadata" aria-label="Información parroquial"></video>
+      <video src="./video/secre_desk.mp4" poster="./img/secre_desk2-opt.webp"
+             muted loop playsinline preload="none" aria-label="Información parroquial"></video>
       <button class="vsound" type="button"></button>
     </div>
   </div>
 
   <div class="vframe d-block d-md-none">
     <div class="vglass">
-      <video src="./video/secre_mob.mp4" poster="./img/secre_mob2.jpg"
-             muted loop playsinline preload="metadata" aria-label="Información parroquial"></video>
+      <video src="./video/secre_mob.mp4" poster="./img/secre_mob2-opt.webp"
+             muted loop playsinline preload="none" aria-label="Información parroquial"></video>
       <button class="vsound" type="button"></button>
     </div>
   </div>
@@ -1991,7 +1942,7 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
   <video-card-frame
     video="./eva/agus.mp4"
-    frame="./eva/frame_aloy.png"
+    frame="./eva/frame_aloy-opt.webp"
     badge="primer Papa agustino"
     titulo="que reza ante San Agustín"
     style="width:auto; flex:0 0 auto;"
@@ -2000,7 +1951,7 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
   <video-card-frame
     video="./eva/rosa.mp4"
-    frame="./eva/frame_aloy.png"
+    frame="./eva/frame_aloy-opt.webp"
     badge="Sta Rosa de Lima"
     titulo="el pozo"
     style="width:auto; flex:0 0 auto;"
@@ -3040,9 +2991,9 @@ id="Anuncios"
 <panel-photo-gallery
   id="merendero2"
   base-path="./actividades/merendero2/"
-  mascot-src="./actividades/merendero2/logo.png"
+  mascot-src="./actividades/merendero2/logo-opt.webp"
   mascot-size="200px"
-  particle-src="./actividades/merendero/taza.png, ./actividades/merendero/pudin.png, ./actividades/merendero/torta.png"
+  particle-src="./actividades/merendero/taza-opt.webp, ./actividades/merendero/pudin-opt.webp, ./actividades/merendero/torta-opt.webp"
   lightbox-particle-src="./img/estrella.png"
   theme="rojo-dorado"
   eyebrow="✦Merendero parroquial con apoyo escolar✦"
@@ -3998,16 +3949,16 @@ id="Anuncios"
 <panel-photo-gallery
   id="merendero"
   base-path="./actividades/merendero/"
-  mascot-src="./actividades/merendero/logo.png"
+  mascot-src="./actividades/merendero/logo-opt.webp"
   mascot-size="200px"
-  particle-src="./actividades/merendero/taza.png, ./actividades/merendero/pudin.png, ./actividades/merendero/torta.png"
+  particle-src="./actividades/merendero/taza-opt.webp, ./actividades/merendero/pudin-opt.webp, ./actividades/merendero/torta-opt.webp"
   lightbox-particle-src="./img/estrella.png"
   theme="rojo-dorado"
   eyebrow="✦ Pquia San Luis Gonzaga ✦"
   title="Ya tenemos el"
   title-em="Merendero con Apoyo Escolar"
   total="6"
-  sources='["1.jpg","2.jpg","3.jpg","4.jpg","5.jpg","6.gif"]'
+  sources='["1-opt.webp","2.jpg","3.jpg","4.jpg","5.jpg","6-opt.mp4"]'
   width="80%"></panel-photo-gallery>
   <!-- captions='["El silencio que habla","El amor hasta el extremo","La entrega total","Contemplando la cruz","El Señor entre nosotros","La Pasión del Señor","Jesús camino al Calvario","El abrazo de la cruz","El sacrificio redentor","Viernes de entrega","La última mirada","Amor sin límites","En la cruz nos encontramos","El peso del amor","Hasta el extremo","Silencio que conmueve","La corona y la gloria","El Hijo entregado","Contemplación en comunidad","Unidos en la Pasión"]'> -->
 
@@ -4798,9 +4749,9 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
       <div class="rifa-pausa-inner">
         <div class="rifa-pausa-foto">
           <div class="rifa-foto-wrapper">
-            <img class="rifa-foto-winner" src="./rifa/carlos1.png" alt="Carlos Carrera - Ganador de la Rifa" />
+            <img loading="lazy" decoding="async" class="rifa-foto-winner" src="./rifa/carlos1-opt.webp" alt="Carlos Carrera - Ganador de la Rifa" />
             <div class="rifa-winner-stamp"><span class="stamp-emoji">🏆</span><span class="stamp-sub">GANADOR</span></div>
-            <img class="rifa-trophy-mini" src="./rifa/copa2.png" alt="Copa del sorteo" />
+            <img loading="lazy" decoding="async" class="rifa-trophy-mini" src="./rifa/copa2-opt.webp" alt="Copa del sorteo" />
           </div>
         </div>
         <div class="rifa-pausa-texts">
@@ -5086,7 +5037,7 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
     title="Horarios de Misa"
     gradient="#ff9800, #ffc107"
     icon="church"
-    poster="./img/poster_horarios.png"
+    poster="./img/poster_horarios-opt.webp"
     info-url="./homilias.html"
     autoplay
     loop
@@ -5111,7 +5062,7 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
             <span class="material-icons">play_circle_filled</span>
           </button>
           <!-- poster="./img/ado_mob.jpg" -->
-          <video id="adoracionVideo" controls playsinline preload="none" poster="./img/jueves.jpg"
+          <video id="adoracionVideo" controls playsinline preload="none" poster="./img/jueves-foto-opt.webp"
             onended="try{this.currentTime=0;this.pause();document.getElementById('adoracionPlayBtn')?.classList.remove('ado-hidden');}catch(e){}"
             style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" data-src="./video/ado.mp4">
             <source data-src="./video/ado.mp4" type="video/mp4">
@@ -5204,7 +5155,7 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
            En desktop ocupa el área "promo" debajo del video (balancea la columna izquierda).
            En mobile aparece naturalmente al final por orden DOM. -->
       <div class="ado-promo-img">
-        <img src="./img/jueves.png" alt="Jueves de Adoración Eucarística" />
+        <img loading="lazy" decoding="async" src="./img/jueves-opt.webp" alt="Jueves de Adoración Eucarística" />
       </div>
     </div>
 
@@ -6196,9 +6147,9 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
           <div class="flyer-header-main">
             <p class="parish-name">Parroquia San Luis Gonzaga · Villa Elisa</p>
             <div class="flyer-title-row">
-              <img class="header-logo" src="./img/misa2.png" alt="" onerror="this.style.display='none'"/>
+              <img loading="lazy" decoding="async" class="header-logo" src="./img/misa2-opt.webp" alt="" onerror="this.style.display='none'"/>
               <h1 class="misa-title">MISA</h1>
-              <img class="header-medal" src="./img/medalla3.png" alt="" onerror="this.style.display='none'"/>
+              <img loading="lazy" decoding="async" class="header-medal" src="./img/medalla3-opt.webp" alt="" onerror="this.style.display='none'"/>
             </div>
             <p class="subtitle">Para orar por enfermos y afligidos</p>
           </div>
@@ -6215,7 +6166,7 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
 
           <div class="flyer-photo">
             <div class="photo-frame">
-              <img src="/img-cards/misa-foto.jpg" alt="Misa de sanación" onerror="this.parentElement.style.display='none'"/>
+              <img loading="lazy" decoding="async" src="/img-cards/misa-foto.jpg" alt="Misa de sanación" onerror="this.parentElement.style.display='none'"/>
               <div class="photo-overlay"></div>
             </div>
           </div>
@@ -6312,8 +6263,9 @@ for (let i = 0; i < 18; i++) {
 ></section-title>
 
   <parroquia-nosotros
-    gif-src="/img/padres.gif"
-    header-src="./img/apaisado3.png"
+    gif-src="/img/padres-opt.mp4"
+    gif-poster="/img/padres-poster-opt.webp"
+    header-src="./img/apaisado3-opt.webp"
     badge="rep. estilizada · Vincent Van Gogh"
     title="Nuestra Parroquia">
     <p slot="lead">Desde hace más de un siglo, las campanas de San Luis Gonzaga acompañan la vida de Villa Elisa, convocando a la oración, al encuentro y a la esperanza. Entre sus muros se conserva la memoria de generaciones enteras que encontraron aquí un lugar donde la fe hizo comunidad.</p>
@@ -6324,7 +6276,7 @@ for (let i = 0; i < 18; i++) {
   <!-- theme="3d" -->
   <section-title id="HISTORIA" icon="📜" text="Más Historia"
 
-                 effect="floating-png" png-src="./img/libro.png"
+                 effect="floating-png" png-src="./img/libro-opt.webp"
                  png-count="5" png-size="36px" icon-mobile="off"></section-title>
 
 
@@ -6808,7 +6760,7 @@ for (let i = 0; i < 18; i++) {
               </span>
             </div>
                         <div class="portfolio-img" data-tag="Devoción">
-              <img src="img/ermita.jpeg" alt="Ermita de Schoenstatt" class="img-fluid">
+              <img loading="lazy" decoding="async" src="img/ermita.jpeg" alt="Ermita de Schoenstatt" class="img-fluid">
               <div class="overlay">
                 <i class="fa fa-search-plus fa-3x"></i>
               </div>
@@ -6830,7 +6782,7 @@ for (let i = 0; i < 18; i++) {
               </span>
             </div>
             <div class="portfolio-img" data-tag="Comunidad">
-              <img src="img/capus.png" alt="Capuchinos Franciscanos" class="img-fluid">
+              <img loading="lazy" decoding="async" src="img/capus-opt.webp" alt="Capuchinos Franciscanos" class="img-fluid">
               <div class="overlay">
                 <i class="fa fa-search-plus fa-3x"></i>
               </div>
@@ -6855,7 +6807,7 @@ for (let i = 0; i < 18; i++) {
               </span>
             </div>
                      <div class="portfolio-img" data-tag="Historia">
-              <img src="img/ElDiario2.png" alt="Historia Parroquial" class="img-fluid">
+              <img loading="lazy" decoding="async" src="img/ElDiario2.png" alt="Historia Parroquial" class="img-fluid">
               <div class="overlay">
                 <i class="fa fa-search-plus fa-3x"></i>
               </div>
@@ -6929,7 +6881,7 @@ id="MISAS"
         <!-- Imagen lateral con marco neomórfico -->
         <div class="misas-img-wrap d-none d-md-block">
           <div class="misas-img-frame">
-            <img src="./img/misa.jpg" alt="Iglesia San Luis Gonzaga">
+            <img loading="lazy" decoding="async" src="./img/misa.jpg" alt="Iglesia San Luis Gonzaga">
             <div class="misas-img-glow"></div>
           </div>
         </div>
@@ -6940,7 +6892,7 @@ id="MISAS"
           <!-- Tarjeta del párroco -->
           <div class="misas-priest">
             <div class="misas-priest-avatar">
-              <img src="./img/padre.png" alt="Padre Marcelo Cerniato">
+              <img loading="lazy" decoding="async" src="./img/padre.png" alt="Padre Marcelo Cerniato">
             </div>
             <div class="misas-priest-info">
               <span class="misas-priest-label">Párroco</span>
@@ -7509,7 +7461,7 @@ id="MISAS"
  
   <section-title id="ACTIVIDADES" icon="🎭" text="Vida y Actividades Sociales"
   theme="3d"
-                 effect="popping-bubbles" png-src="./img/bande.png"
+                 effect="popping-bubbles" png-src="./img/bande-opt.webp"
                  png-count="8" png-size="44px" icon-mobile="off"></section-title>
 
   <!-- Sección Actividades Parroquiales -->
@@ -7525,7 +7477,7 @@ id="MISAS"
                 </div>
             </div> -->
         <div class="actividad-card">
-          <img src="/img/caritas.jpg" class="card-img" alt="Cáritas">
+          <img loading="lazy" decoding="async" src="/img/caritas.jpg" class="card-img" alt="Cáritas">
           <div class="card-content">
             <h5 class="card-title">Caritas Parroquial</h5>
             <p class="card-text">Ayuda y asistencia a los más necesitados <br>
@@ -7541,7 +7493,7 @@ id="MISAS"
         </div>
         <div id="usca" class="actividad-card">
           <!-- <img src="/img/scautSLG.png" class="card-img" alt="Grupos Juveniles"> -->
-          <img src="/img/usca.png" class="card-img" alt="Grupos Juveniles">
+          <img loading="lazy" decoding="async" src="/img/usca-opt.webp" class="card-img" alt="Grupos Juveniles">
           <div class="card-content">
             <h5 class="card-title">Grupo Scout San Francisco de Asís (USCA)</h5>
             <p class="card-text">Sábados de 14:00 a 18:00 <br> Cupos desde los 11 años</p>
@@ -7560,16 +7512,15 @@ id="MISAS"
 <!-- inicio videos usca  -->
 
 <div style="display:flex;justify-content:center;">
-<script src="./wc-draft/video-showcase-yt.js"></script>
 
 <video-showcase-yt
   video="https://www.youtube.com/embed/lrFwPfBOfYA"
   sound-control
   sound-position="right"
-  frame-image="/video/star.png"
+  frame-image="/video/star-opt.webp"
   frame-speed="30"
   frame-size="10"
-  effect-image="./video/candy2.png"
+  effect-image="./video/candy2-opt.webp"
   effect-mode="none"
   confetti-button
   confetti-button-label="🎉 Festejar"
@@ -7586,8 +7537,9 @@ id="MISAS"
     subtitle="Nuevo Mural"
     description="Nuevo mural en el atrio del templo, resaltando el jubileo franciscano y el grupo Scout San Francisco."
     folder="./actividades/mural/"
+    ext="jpg"
     count="5"
-    board="./actividades/dibujo.png"
+    board="./actividades/dibujo-opt.webp"
     icon="photo_library">
   </cork-mural-carousel>
     <!-- ═══ Mural de Actividades ═══ -->
@@ -7970,7 +7922,7 @@ id="MISAS"
 </video-card-gold>
     <!-- Card 1 — 2026 Volvimos -->
     <div id="volvimos" class="glass-card">
-       <img
+       <img loading="lazy" decoding="async"
         src="./img/scout3.png"
         alt="Grupo Scout"
         class="scout-avatar"
@@ -7980,7 +7932,7 @@ id="MISAS"
       <p class="card-title">· 2026 · <br> ¡Volvimos!</p>
       <hr class="card-divider">
       <div class="card-video-wrap">
-        <video controls preload="none" poster="./img/volvimos.jpeg">
+        <video controls preload="none" poster="./img/volvimos-opt.webp">
           <source src="./video/usca2.mp4" type="video/mp4">
           Tu navegador no soporta video.
         </video>
@@ -7993,7 +7945,7 @@ id="MISAS"
 
     <!-- Card 2 — Tierra Santa -->
     <div class="glass-card">
-      <img
+      <img loading="lazy" decoding="async"
         src="./img/scout3.png"
         alt="Grupo Scout"
         class="scout-avatar"
@@ -8014,7 +7966,7 @@ id="MISAS"
         onclick="document.getElementById('usca').scrollIntoView({ behavior: 'smooth' })"
         type="button"
       >
-        <img
+        <img loading="lazy" decoding="async"
           src="./img/scout-simbolo-white.png"
           alt=""
           class="scout-btn-icon"
@@ -8136,7 +8088,7 @@ id="MISAS"
       <!-- https://youtu.be/SEUXl24mHkY -->
       <!-- Video centrado en la card -->
       <div class="video-container2">
-        <iframe src="https://www.youtube.com/embed/SEUXl24mHkY?rel=0" title="Video Día del Niño" frameborder="0"
+        <iframe loading="lazy" src="https://www.youtube.com/embed/SEUXl24mHkY?rel=0" title="Video Día del Niño" frameborder="0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowfullscreen>
         </iframe>
@@ -8334,10 +8286,18 @@ id="MISAS"
       });
     }
 
-    (function animateConfetti() {
+    // Solo se anima mientras está en pantalla
+    let confettiRaf = 0;
+    function animateConfetti() {
       drawConfetti();
-      requestAnimationFrame(animateConfetti);
-    })();
+      confettiRaf = requestAnimationFrame(animateConfetti);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => {
+        cancelAnimationFrame(confettiRaf);
+        if (es[es.length - 1].isIntersecting) animateConfetti();
+      }).observe(canvas);
+    } else animateConfetti();
   </script>
   <!-- <br class="d-none d-lg-block"><br class="d-none d-lg-block">
   <br class="d-none d-lg-block"><br class="d-none d-lg-block"> -->
@@ -8347,7 +8307,7 @@ id="MISAS"
 
   <section-title id="EDUCACION" icon=" " text="Educación"
   theme="3d"
-                 effect="floating-png" png-src="./img/escudo.png"
+                 effect="floating-png" png-src="./img/escudo-opt.webp"
                  png-count="5" png-size="36px" icon-mobile="off"></section-title>
   <section id="educacion" class="section-padding bg-light">
     <div class="container">
@@ -8361,7 +8321,7 @@ id="MISAS"
           <p class="card-text"
             style="background-color: orange; color: white; padding: 10px; border-radius: 5px; font-size: 150%; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">
             Sábados a las 15hs</p>
-          <img src="./img/cate-inf.png" alt="Catequesis" class="img-fluid" style="width: 90%;">
+          <img loading="lazy" decoding="async" src="./img/cate-inf-opt.webp" alt="Catequesis" class="img-fluid" style="width: 90%;">
         </div>
         <!-- <div class="educacion-card">
                 <div class="icon-wrapper">
@@ -8378,7 +8338,7 @@ id="MISAS"
           <p class="card-text"
             style="background-color: orange; color: white; padding: 10px; border-radius: 5px; font-size: 150%; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">
             Formación continua para adultos.</p>
-          <img src="./img/cate-adultos.jpg" alt="Catequesis" class="img-fluid" style="width: 85%;">
+          <img loading="lazy" decoding="async" src="./img/cate-adultos-opt.webp" alt="Catequesis" class="img-fluid" style="width: 85%;">
         </div>
       </div>
     </div>
@@ -8387,7 +8347,7 @@ id="MISAS"
   <section id="colegio" class="section-padding">
     <div class="container text-center">
       <div class="text-center mb-4">
-        <img src="./img/escudo.png" alt="Escudo Colegio" class="escudo">
+        <img loading="lazy" decoding="async" src="./img/escudo-opt.webp" alt="Escudo Colegio" class="escudo">
       </div>
       <h2 class="mb-4">Colegio San Francisco de Asís</h2>
       <p class="text-muted mb-5 lead">
@@ -8396,7 +8356,7 @@ id="MISAS"
       <div class="row align-items-center">
         <!-- Imagen del colegio -->
         <div class="col-lg-6 text-center">
-          <img src="./img/colegio.jpg" alt="Colegio San Francisco de Asís" class="img-fluid rounded shadow-lg"
+          <img loading="lazy" decoding="async" src="./img/colegio-opt.webp" alt="Colegio San Francisco de Asís" class="img-fluid rounded shadow-lg"
             style="max-width: 100%; border-radius: 15px;">
         </div>
         <!-- Información -->
@@ -8432,7 +8392,7 @@ id="MISAS"
 
   <section-title icon="phone" text="Contacto"
   theme="3d"
-                 effect="floating-png" png-src="./img/avion.png"
+                 effect="floating-png" png-src="./img/avion-opt.webp"
                  png-count="6" png-height="54px" icon-mobile="off"></section-title>
 
   <!-- Contacto -->
@@ -8557,16 +8517,16 @@ id="MISAS"
 
   <div class="vframe d-none d-md-block">
     <div class="vglass">
-      <video src="./video/secre_desk.mp4" poster="./img/secre_desk2.png"
-             muted loop playsinline preload="metadata" aria-label="Información parroquial"></video>
+      <video src="./video/secre_desk.mp4" poster="./img/secre_desk2-opt.webp"
+             muted loop playsinline preload="none" aria-label="Información parroquial"></video>
       <button class="vsound" type="button"></button>
     </div>
   </div>
 
   <div class="vframe d-block d-md-none">
     <div class="vglass">
-      <video src="./video/secre_mob.mp4" poster="./img/secre_mob2.jpg"
-             muted loop playsinline preload="metadata" aria-label="Información parroquial"></video>
+      <video src="./video/secre_mob.mp4" poster="./img/secre_mob2-opt.webp"
+             muted loop playsinline preload="none" aria-label="Información parroquial"></video>
       <button class="vsound" type="button"></button>
     </div>
   </div>
@@ -8577,14 +8537,17 @@ id="MISAS"
 (() => {
   const videos = document.querySelectorAll('.vglass video');
 
-  // Reproduce solo el video visible (el oculto no consume datos)
-  const sync = () => videos.forEach(v => {
-    const visible = v.offsetParent !== null;
-    if (visible) { v.preload = 'auto'; v.play().catch(() => {}); }
-    else { v.pause(); }
-  });
-  sync();
-  addEventListener('resize', sync);
+  // Reproduce solo el video que está EN PANTALLA: el resto no baja datos hasta que se llega a él.
+  // Si le activaron el sonido, sigue sonando aunque se desplacen.
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); }
+      else if (v.muted || v.offsetParent === null) v.pause();
+    }), { rootMargin: '150px 0px' });
+    videos.forEach(v => io.observe(v));
+  } else {
+    videos.forEach(v => { if (v.offsetParent !== null) v.play().catch(() => {}); });
+  }
 
   // Botón de sonido
   const ICON_ON  = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
@@ -8617,7 +8580,7 @@ id="MISAS"
   
   <section-title id="UBICACION" icon="📍" text="Ubicación"
   theme="3d"
-                 effect="floating-png" png-src="./img/gps.png"
+                 effect="floating-png" png-src="./img/gps-opt.webp"
                  png-count="6" png-height="28px" icon-mobile="off"></section-title>
   <section id="ubicacion" class="section-padding bg-light">
     <div class="container text-center">
@@ -8645,7 +8608,7 @@ id="MISAS"
     <div class="glass-shine-overlay"></div>
     <div class="container" style="position: relative; z-index: 1;">
       <a href="#RETIROS" class="footer-logo-link">
-        <img src="./img/IsoTipo-2-SanLuisGonzaga-Amarillo.png" alt="Isotipo Parroquia San Luis Gonzaga" style="max-width: 320px">
+        <img loading="lazy" decoding="async" src="./img/IsoTipo-2-SanLuisGonzaga-Amarillo.png" alt="Isotipo Parroquia San Luis Gonzaga" style="max-width: 320px">
          <!-- <img src="./logos/titulo-brillonavi.png" alt="Isotipo Parroquia San Luis Gonzaga" style="max-width: 320px"> -->
 
       </a>
@@ -8700,7 +8663,7 @@ id="MISAS"
       </div>
       <div class="footer-icon">
         <a href="#inicio">
-          <img src="/img/icono.png" alt="Distintivo" class="footer-logo">
+          <img loading="lazy" decoding="async" src="/img/icono-opt.webp" alt="Distintivo" class="footer-logo">
         </a>
       </div>
 
@@ -8737,53 +8700,7 @@ id="MISAS"
   <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js" defer></script>
   
   <!-- Manejo de videos del carrusel -->
-  <script>
-    // Esperar a que Bootstrap esté listo
-    setTimeout(function() {
-      const carousel = document.getElementById('mainCarousel');
-      if (!carousel) return;
-      
-      function loadAndPlayVideos(slide) {
-        if (!slide || !slide.hasAttribute('data-has-video')) return;
-        const videos = slide.querySelectorAll('video');
-        videos.forEach(video => {
-          if (video.readyState === 0) video.load();
-          video.play().catch(() => {});
-        });
-      }
-      
-      function pauseVideos(slide) {
-        if (!slide) return;
-        slide.querySelectorAll('video').forEach(v => v.pause());
-      }
-      
-      // Reproducir primer video
-      const activeSlide = carousel.querySelector('.carousel-item.active');
-      if (activeSlide) loadAndPlayVideos(activeSlide);
-      
-      // Manejar cambios de slide
-      carousel.addEventListener('slide.bs.carousel', function(e) {
-        const slides = Array.from(carousel.querySelectorAll('.carousel-item'));
-        pauseVideos(slides[e.from]);
-      });
-      
-      carousel.addEventListener('slid.bs.carousel', function(e) {
-        const slides = Array.from(carousel.querySelectorAll('.carousel-item'));
-        const currentSlide = slides[e.to];
-        if (currentSlide) loadAndPlayVideos(currentSlide);
-        
-        // Precargar siguiente
-        const nextIndex = (e.to + 1) % slides.length;
-        const nextSlide = slides[nextIndex];
-        if (nextSlide) {
-          nextSlide.querySelectorAll('video[preload="none"]').forEach(v => {
-            v.preload = 'auto';
-            v.load();
-          });
-        }
-      });
-    }, 100);
-  </script>
+  <!-- (acá había un segundo control de videos del carrusel, repetido: ya lo hace playSlideVideos) -->
 
   <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -8876,7 +8793,6 @@ id="MISAS"
   </script>
 
   <!-- Componente de Feria -->
-  <script src="./components/feria-poster.js" defer></script>
 
 
 </body>

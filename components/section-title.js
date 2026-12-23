@@ -23,6 +23,7 @@
  * │ roof             │ nieve|paja|none  (qué va sobre el cartel) │ nieve        │
  * │ roof-width       │ ancho del techo de paja: "33%" (1/3, por defecto), "50%"… │      │
  * │ canes            │ on|off  (bastones dibujados en canvas, tema navidad) │ auto │
+ * │ lite             │ on|off  (on = versión liviana)   │ según <html>       │
  * │ shadow           │ ""|"lg"                          │ ""                 │
  * │ extra-style      │ CSS inline extra para el section │ ""                 │
  * │ id               │ string                           │ ""                 │
@@ -49,6 +50,11 @@
  * │  Nieve (cont.): para apagarla en todos los que no lo fijen. Con nieve, la│
  * │  luces de arriba queda DEBAJO de ella y la nieve la cubre un poco (como  │
  * │  en el alero de una casa); sin nieve, a 9px del borde, como la base.     │
+ * │  RENDIMIENTO — versión liviana (lite): el título conserva nieve, luces, │
+ * │  imagen y PNG, pero quietos: se dibuja UNA vez y no gasta más CPU.      │
+ * │      <html data-st-animados="2">  → solo los 2 primeros títulos de la   │
+ * │      página se animan; el resto va liviano. Sin el atributo, se animan  │
+ * │      todos. En un título puntual manda lite="on" | lite="off".          │
  * │  Para activarlo en TODOS los títulos de una vez:                        │
  * │      <html data-st-theme="3d">   (el atributo theme del elemento manda) │
  * ├─────────────────────────────────────────────────────────────────────────┤
@@ -131,6 +137,14 @@
         overflow: hidden;
         border-radius: inherit;
       }
+      /* versión liviana: todo quieto (el efecto al tocar la imagen sigue andando) */
+      section-title.st-lite .st-png,
+      section-title.st-lite .st-svg { animation: none !important; }
+      section-title.st-lite .st-img-wrap .st-img:not(.st-play) { animation: none !important; }
+      /* fuera de pantalla: animaciones CSS en pausa */
+      section-title.st-off .st-fx-layer *,
+      section-title.st-off .st-img { animation-play-state: paused !important; }
+
       section-title .st-fx-layer canvas { width: 100%; height: 100%; display: block; }
 
       section-title .st-fx-layer .st-png,
@@ -534,8 +548,16 @@
       })
     : null;
 
+  // Pausa las animaciones CSS de los títulos que no están en pantalla
+  const offIO = ('IntersectionObserver' in window)
+    ? new IntersectionObserver(entries => {
+        entries.forEach(e => e.target.classList.toggle('st-off', !e.isIntersecting));
+      }, { rootMargin: '100px 0px' })
+    : null;
+
   function xmasLoop(ts) {
     xmasRaf = requestAnimationFrame(xmasLoop);
+    if (ts - xmasLast < 30) return;                    // ~30 cuadros/s: se ve igual y cuesta la mitad
     const dt = Math.min((ts - xmasLast) / 1000, 0.1);
     xmasLast = ts;
     xmasT += dt;
@@ -1199,11 +1221,11 @@
               'svg-shape', 'svg-color', 'svg-count', 'svg-size',
               'glow-color', 'rays-color', 'rays-count',
               'text-glow-color', 'text-glow-accent',
-              'shadow', 'extra-style', 'id', 'theme'];
+              'shadow', 'extra-style', 'id', 'theme', 'lite'];
     }
 
     connectedCallback()    { this._rafs = []; this._ros = []; this._render(); }
-    disconnectedCallback() { this._stopAll(); }
+    disconnectedCallback() { this._stopAll(); if (offIO) offIO.unobserve(this); }
     attributeChangedCallback() { if (this.isConnected) this._render(); }
 
     _stopAll() {
@@ -1211,6 +1233,18 @@
       if (this._rafs) for (const id of this._rafs) cancelAnimationFrame(id);
       if (this._ros)  for (const ro of this._ros)  ro.disconnect();
       this._rafs = []; this._ros = [];
+    }
+
+    /* ───── VERSIÓN LIVIANA ─────
+       lite="on"|"off" en el título manda; si no está, <html data-st-animados="N"> deja animados
+       solo los N primeros títulos de la página. Sin ninguno de los dos, todo se anima como siempre. */
+    _liteWanted() {
+      if (this.hasAttribute('lite')) {
+        return !['off', 'no', 'false', '0'].includes(this.getAttribute('lite').trim().toLowerCase());
+      }
+      const n = parseInt(document.documentElement.getAttribute('data-st-animados'), 10);
+      if (!isFinite(n)) return false;
+      return Array.prototype.indexOf.call(document.querySelectorAll('section-title'), this) >= n;
     }
 
     _get(k, fb) { return this.hasAttribute(k) ? this.getAttribute(k) : fb; }
@@ -1254,18 +1288,31 @@
         inner, canvas, ctx: canvas.getContext('2d'),
         cap: null, capCtx: null, roof: this._roofKind(), roofFrac: this._roofWidth(), snowOn: this._roofKind() !== 'none', snowStyle: this._snowStyle(), snowDown: 0, snow: null,
         canesOn: this._canesWanted(),
-        visible: true, W: 0, H: 0, stars: [], glints: [],
+        visible: true, still: !!this._lite, W: 0, H: 0, stars: [], glints: [],
         lights: this._lightsWanted(), lightsStyle: this._lightsStyle(), garland: null
       };
       if (st.snowOn) this._addSnowCanvas(st);
       this._xmas = st;
-      xmasResize(st);
-
-      if ('ResizeObserver' in window) {
-        st.ro = new ResizeObserver(() => xmasResize(st));
-        st.ro.observe(section);
-        if (st.h2) st.ro.observe(st.h2);
+      const boot = () => {
+        xmasResize(st);
+        if ('ResizeObserver' in window) {
+          st.ro = new ResizeObserver(() => xmasResize(st));
+          st.ro.observe(section);
+          if (st.h2) st.ro.observe(st.h2);
+        }
+      };
+      if (st.still) {                          // liviano: un solo dibujo, recién cuando el título está por verse
+        if ('IntersectionObserver' in window) {
+          st.bootIO = new IntersectionObserver(es => {
+            if (!es.some(e => e.isIntersecting)) return;
+            st.bootIO.disconnect(); st.bootIO = null;
+            boot();
+          }, { rootMargin: '600px 0px' });
+          st.bootIO.observe(section);
+        } else boot();
+        return;
       }
+      boot();
       XMAS.add(st);
       if (xmasIO) xmasIO.observe(this);
       if (xmasReduce()) xmasDraw(st, 0); else xmasEnsureLoop();
@@ -1461,7 +1508,7 @@
       st.lights = want;
       st.lightsStyle = style;
       xmasBuildLights(st);
-      if (xmasReduce()) xmasDraw(st, 0);
+      if (st.still || xmasReduce()) xmasDraw(st, 0);
     }
 
     _stopXmas() {
@@ -1470,6 +1517,7 @@
       XMAS.delete(st);
       if (xmasIO) xmasIO.unobserve(this);
       if (st.ro) st.ro.disconnect();
+      if (st.bootIO) st.bootIO.disconnect();
       if (st.inner.parentNode) st.inner.parentNode.removeChild(st.inner);
       if (st.cap && st.cap.parentNode) st.cap.parentNode.removeChild(st.cap);
       this.classList.remove('st-xmas-host');
@@ -1488,6 +1536,10 @@
 
     _render() {
       this._stopAll();
+      const lite = this._lite = this._liteWanted();
+      this.classList.toggle('st-lite', lite);
+      if (offIO && !lite) offIO.observe(this);
+      else if (offIO) { offIO.unobserve(this); this.classList.remove('st-off'); }
 
       const text       = this._get('text', '');
       const icon       = this._get('icon', '');
@@ -1497,10 +1549,12 @@
       const extraStyle = this._get('extra-style', '');
       const idAttr     = this._get('id', '');
 
-      const effects = effectRaw.split(/\s+/).map(s => s.trim()).filter(Boolean)
+      let effects = effectRaw.split(/\s+/).map(s => s.trim()).filter(Boolean)
                                .filter(e => ALL_EFFECTS.includes(e));
       // png-src por sí solo ya activa floating-png (no hace falta escribirlo en effect)
       if (this._pngSrc() && !effects.includes('floating-png')) effects.push('floating-png');
+      // liviano: solo quedan los PNG/SVG (quietos) y el resplandor del texto
+      if (lite) effects = effects.filter(e => ['floating-png', 'floating-svg', 'text-glow'].includes(e));
       const hasEffect = (e) => effects.includes(e);
       const anyEffect = effects.length > 0;
 
@@ -1622,7 +1676,7 @@
       const canvas = document.createElement('canvas');
       fxLayer.appendChild(canvas);
       const ctx = canvas.getContext('2d');
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       let W = 0, H = 0;
 
       const resize = () => {
@@ -1969,15 +2023,23 @@
           if (d.alpha <= 0) fairyDust.splice(i, 1);
         }
       };
+      // El bucle corre solo mientras el título está en pantalla
+      let rafId = 0, fxIO = null;
       const loop = () => {
-        if (!this.isConnected) { ro.disconnect(); return; }
+        if (!this.isConnected) { rafId = 0; ro.disconnect(); return; }
         drawFrame();
-        this._rafs.push(requestAnimationFrame(loop));
+        rafId = requestAnimationFrame(loop);
       };
+      const startLoop = () => { if (!rafId) rafId = requestAnimationFrame(loop); };
+      const stopLoop  = () => { cancelAnimationFrame(rafId); rafId = 0; };
       // Paint inicial síncrono para que el canvas no quede en blanco si rAF
       // no dispara enseguida (tabs en background, contexto headless).
       drawFrame();
-      this._rafs.push(requestAnimationFrame(loop));
+      if ('IntersectionObserver' in window) {
+        fxIO = new IntersectionObserver(es => { es[es.length - 1].isIntersecting ? startLoop() : stopLoop(); });
+        fxIO.observe(container);
+      } else startLoop();
+      this._ros.push({ disconnect() { stopLoop(); if (fxIO) fxIO.disconnect(); } });
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -1999,7 +2061,9 @@
       const srcs = raw.startsWith('data:') ? [raw] : raw.split(/[,|]/).map(x => x.trim()).filter(Boolean);
       if (!srcs.length) return;
 
-      const count  = Math.min(20, Math.max(1, parseInt(this._get('png-count', String(TN().pngCount || Math.max(6, srcs.length)))) || 6));
+      const lite   = this._lite;
+      let count    = Math.min(20, Math.max(1, parseInt(this._get('png-count', String(TN().pngCount || Math.max(6, srcs.length)))) || 6));
+      if (lite) count = Math.min(count, 4);              // quietos y a los costados del título: con 4 alcanza
       const pW     = this._get('png-width',  TN().pngWidth  || '');
       const pH     = this._get('png-height', TN().pngHeight || '');
       const pSize  = this._get('png-size',   TN().pngSize   || '');
@@ -2018,7 +2082,7 @@
 
       for (let i = 0; i < count; i++) {
         const src = srcs[i % srcs.length];
-        const fx  = mix ? EFFECTS[(Math.random() * EFFECTS.length) | 0] : effList[i % effList.length];
+        const fx  = lite ? 'float' : mix ? EFFECTS[(Math.random() * EFFECTS.length) | 0] : effList[i % effList.length];
         const opacity = (0.5 + Math.random() * 0.5).toFixed(2);
 
         if (fx === 'bounce') {
@@ -2032,6 +2096,7 @@
           wrap.style.animation = `st-png-bx ${(r1(9, 16) / speed).toFixed(2)}s linear ${(-r1(0, 14)).toFixed(2)}s infinite alternate`;
           const img = document.createElement('img');
           img.className = 'st-png-in';
+          img.loading = 'lazy'; img.decoding = 'async';
           img.src = src; img.alt = '';
           img.style.width  = widthCss === 'auto' ? 'auto' : '100%';
           img.style.height = heightCss;
@@ -2043,6 +2108,7 @@
 
         const img = document.createElement('img');
         img.className = 'st-png';
+        img.loading = 'lazy'; img.decoding = 'async';
         img.src = src;
         img.alt = '';
         img.style.width  = widthCss;
@@ -2050,6 +2116,13 @@
         img.style.opacity = opacity;
         img.style.left = (Math.random() * 90) + '%';
         img.style.top  = (Math.random() * 70 + 5) + '%';
+        if (lite) {                                      // izquierda / derecha, sin quedar detrás del texto
+          const k = i >> 1;
+          img.style.left = (i % 2 ? 88 - k * 10 : 4 + k * 10) + r1(-1.5, 1.5) + '%';
+          img.style.top  = r1(12, 40) + '%';
+          fxLayer.appendChild(img);
+          continue;
+        }
         const d = s => (s / speed).toFixed(2);
         const dl = m => (-Math.random() * m).toFixed(2);
 

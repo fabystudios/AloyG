@@ -460,7 +460,7 @@ _tpl.innerHTML = `
     <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></svg>
   </button>
 
-  <img class="frame-img" id="frameImg" alt="" />
+  <img class="frame-img" id="frameImg" alt="" loading="lazy" decoding="async" />
 </div>
 
 <dialog class="zoom" id="zoomDlg" aria-label="Video ampliado">

@@ -346,7 +346,7 @@ class GlassmorphismVideo extends HTMLElement {
               </div>
               ${infoUrl ? `
               <a class="gm-info-btn" href="${infoUrl}" aria-label="Más información" title="Ver más información">
-                <img src="./actividades/info.png" alt="Información" />
+                <img src="./actividades/info-opt.webp" loading="lazy" alt="Información" />
               </a>` : ''}
             </div>` : ''}
 

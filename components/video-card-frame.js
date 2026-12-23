@@ -392,7 +392,7 @@ _tpl.innerHTML = `
     <span class="play-icon" id="playIcon"></span>
   </button>
 
-  <img class="frame-img" id="frameImg" alt="" />
+  <img class="frame-img" id="frameImg" alt="" loading="lazy" decoding="async" />
 </div>
 `;
 

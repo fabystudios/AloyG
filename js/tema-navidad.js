@@ -524,6 +524,7 @@
 
   function frame(ts) {
     raf = requestAnimationFrame(frame);
+    if (ts - last < 30) return;                           // ~30 cuadros/s: se ve igual y cuesta la mitad
     var dt = Math.min((ts - last) / 1000, 0.1);
     last = ts;
     T += dt;

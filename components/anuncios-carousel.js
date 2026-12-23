@@ -747,10 +747,10 @@
           if (s.poster) {
             return `<img class="ac-media" src="${bp}${s.poster}" data-current-src="${path}" alt="${alt}" loading="lazy" />`;
           }
-          return `<video class="ac-media" src="${bp}${path}#t=0.1" data-current-src="${path}" data-static="1" muted playsinline preload="metadata" disablepictureinpicture aria-label="${alt}"></video>`;
+          return `<video class="ac-media" data-src="${bp}${path}#t=0.1" data-current-src="${path}" data-static="1" muted playsinline preload="metadata" disablepictureinpicture aria-label="${alt}"></video>`;
         }
         const poster = s && s.poster ? ` poster="${bp}${s.poster}"` : '';
-        return `<video class="ac-media" src="${bp}${path}#t=0.1" data-current-src="${path}"${poster} muted loop playsinline preload="metadata" disablepictureinpicture aria-label="${alt}"></video>`;
+        return `<video class="ac-media" data-src="${bp}${path}#t=0.1" data-current-src="${path}"${poster} muted loop playsinline preload="metadata" disablepictureinpicture aria-label="${alt}"></video>`;
       }
       return `<img class="ac-media" src="${bp}${path}" data-current-src="${path}" alt="${alt}" loading="lazy" />`;
     }
@@ -765,13 +765,18 @@
       const isVideo = old.tagName === 'VIDEO';
       if (wantVideo === isVideo) {
         old.dataset.currentSrc = path;
-        if (isVideo) { old.src = this._basePath + path + '#t=0.1'; old.load(); }
+        if (isVideo) {
+          const url = this._basePath + path + '#t=0.1';
+          if (old.getAttribute('src')) { old.src = url; old.load(); }
+          else old.dataset.src = url;                      /* se carga al acercarse a la vista */
+        }
         else { old.src = this._basePath + (this._isVideoSrc(path) ? s.poster : path); }
         return;
       }
       if (isVideo) {
         old.pause();
         if (this._videoIO) this._videoIO.unobserve(old);
+        if (this._videoLoadIO) this._videoLoadIO.unobserve(old);
         if (this._cardVideosVisible) this._cardVideosVisible.delete(old);
       }
       const tpl = document.createElement('template');
@@ -786,6 +791,14 @@
        visor abierto, ni con la pestaña oculta, ni con "reducir movimiento". */
     _setupCardVideos() {
       this._cardVideosVisible = new Set();
+      /* CARGA DIFERIDA: ningún video se pide hasta que su tarjeta está por verse; al verse
+         una, se preparan también las dos de cada lado para que el paso sea inmediato. */
+      if (typeof IntersectionObserver !== 'undefined') {
+        this._videoLoadIO = new IntersectionObserver((entries) => {
+          entries.forEach(en => { if (en.isIntersecting) this._loadCardVideosAround(en.target); });
+        }, { rootMargin: '300px 0px' });
+        this.querySelectorAll('.ac-media').forEach(m => this._videoLoadIO.observe(m));
+      }
       this._reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (typeof IntersectionObserver !== 'undefined') {
         this._videoIO = new IntersectionObserver((entries) => {
@@ -804,7 +817,23 @@
       document.addEventListener('visibilitychange', this._visHandler);
     }
 
+    _loadCardVideo(v) {
+      if (v && v.tagName === 'VIDEO' && !v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src;
+    }
+    _loadCardVideosAround(media) {
+      const slide = media.closest('.ac-slide');
+      if (!slide) return;
+      this._loadCardVideo(media);
+      let p = slide, n = slide;
+      for (let k = 0; k < 2; k++) {
+        p = p && p.previousElementSibling; n = n && n.nextElementSibling;
+        if (p) this._loadCardVideo(p.querySelector('.ac-media'));
+        if (n) this._loadCardVideo(n.querySelector('.ac-media'));
+      }
+    }
+
     _registerCardVideo(v) {
+      if (this._videoLoadIO) this._videoLoadIO.observe(v); else this._loadCardVideo(v);
       if (v.dataset.static) return; /* sin autoplay: nunca se reproduce en la tarjeta */
       v.muted = true; v.defaultMuted = true;
       if (this._videoIO) this._videoIO.observe(v);
@@ -816,6 +845,7 @@
         const shouldPlay = !this._lbOpen && !this._reducedMotion && !document.hidden
           && this._cardVideosVisible && this._cardVideosVisible.has(v);
         if (shouldPlay) {
+          this._loadCardVideo(v);
           const pr = v.play();
           if (pr && pr.catch) pr.catch(() => {});
         } else if (!v.paused) {
@@ -1701,6 +1731,7 @@
       if (this._keyHandler) document.removeEventListener('keydown', this._keyHandler);
       if (this._visHandler) document.removeEventListener('visibilitychange', this._visHandler);
       if (this._videoIO) { this._videoIO.disconnect(); this._videoIO = null; }
+      if (this._videoLoadIO) { this._videoLoadIO.disconnect(); this._videoLoadIO = null; }
       this._stopAudio();
       this._stopAmbientEffect();
     }

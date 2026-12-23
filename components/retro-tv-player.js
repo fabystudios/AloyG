@@ -937,12 +937,11 @@ class RetroTvPlayer extends HTMLElement {
             <video
               class="${uid}-video"
               id="${uid}-video"
-              src="${initSrc}"
-              ${doAutoplay ? 'autoplay' : ''}
+              data-src="${initSrc}"
               muted
               playsinline
               loop
-              preload="metadata"
+              preload="none"
             ></video>
             <div class="${uid}-scanlines"></div>
             <div class="${uid}-glare"></div>
@@ -1140,6 +1139,7 @@ class RetroTvPlayer extends HTMLElement {
     const swapSrc = (isMob) => {
       const newSrc = isMob ? srcMobile : srcDesktop;
       if (!newSrc) return;
+      if (!video.getAttribute('src')) { video.dataset.src = newSrc; return; }   // todavía no se cargó
       const wasPlaying = !video.paused;
       const ct = video.currentTime;
       video.pause();
@@ -1154,14 +1154,45 @@ class RetroTvPlayer extends HTMLElement {
     mql.addEventListener('change', (e) => swapSrc(e.matches));
 
     /* ── Autoplay ── */
+    /* El video se pide recién cuando el televisor está por verse. Con autoplay, arranca al
+       entrar en pantalla y descansa al salir (salvo que esté sonando o lo haya pausado la persona). */
+    const loadSrc = () => {
+      if (video.getAttribute('src') || !video.dataset.src) return;
+      video.preload = 'metadata';
+      video.src = video.dataset.src;
+      orientationRetries = 0;
+    };
+    playBtn.addEventListener('click', loadSrc, true);
+    if (!('IntersectionObserver' in window)) {
+      loadSrc();
+      if (doAutoplay) { video.classList.add('poweron'); video.play().catch(() => {}); }
+      return;
+    }
+    this._loadIO = new IntersectionObserver((es) => {
+      if (es.some(e => e.isIntersecting)) { loadSrc(); this._loadIO.disconnect(); }
+    }, { rootMargin: '300px 0px' });
+    this._loadIO.observe(this);
     if (doAutoplay) {
-      video.classList.add('poweron');
-      video.play().catch(() => {});
+      let resume = true;
+      this._playIO = new IntersectionObserver((es) => {
+        if (es[es.length - 1].isIntersecting) {
+          if (!resume) return;
+          resume = false;
+          loadSrc();
+          video.classList.add('poweron');
+          video.play().catch(() => {});
+        } else if (!video.paused && video.muted) {
+          resume = true;
+          video.pause();
+        }
+      }, { threshold: 0.15 });
+      this._playIO.observe(this);
     }
   }
 
   disconnectedCallback() {
-    /* Clean up any lingering touch/mouse listeners (delegated to document) */
+    if (this._loadIO) this._loadIO.disconnect();
+    if (this._playIO) this._playIO.disconnect();
   }
 }
 
