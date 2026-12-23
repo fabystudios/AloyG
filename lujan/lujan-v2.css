@@ -1,0 +1,112 @@
+/* =========================================================
+   LUJÁN v2 – lo nuevo de la página. Se carga último.
+   Header, banner, contacto y footer conservan sus propios CSS.
+   ========================================================= */
+
+/* ---------- Franja de los espacios ---------- */
+.espacios-lujan {
+  --sangria: clamp(1rem, 3.5vw, 2.75rem);
+  position: relative;
+  padding: clamp(2.6rem, 6vw, 4.5rem) var(--sangria) clamp(2.8rem, 6vw, 4.5rem);
+  color: #f6f1dc;
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(255,255,255,.12), transparent 70%),
+    linear-gradient(180deg, #11572a 0%, #0a3a1b 45%, #072c14 100%);
+}
+.espacios-lujan::before,
+.espacios-lujan::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(180deg, #fff6c8 0, #f2d676 2px, #d9a82e 4px, #8a6212 6px);
+}
+.espacios-lujan::after { inset: auto 0 0 0; }
+.espacios-lujan__in { max-width: 1320px; margin: 0 auto; }
+.espacios-lujan__cab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: .8rem 3rem;
+  align-items: end;
+  margin-bottom: clamp(1.4rem, 3vw, 2.2rem);
+}
+.espacios-lujan h2 {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(1.7rem, 4vw, 2.7rem);
+  line-height: 1.12;
+  color: #f7e08f;
+  text-shadow: 0 2px 0 #4a3408, 0 5px 8px rgba(0,0,0,.45);
+  text-wrap: balance;
+}
+.espacios-lujan__cab p { margin: 0; font-size: 1.08rem; line-height: 1.6; max-width: 60ch; }
+galeria-espacios { --ge-sangria: var(--sangria); }
+
+/* Mientras carga (o sin JavaScript): grilla simple */
+galeria-espacios:not(:defined) { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+galeria-espacios:not(:defined) img { width: 100%; height: auto; border-radius: 10px; }
+
+/* ---------- Contacto ---------- */
+.contacto-lujan { padding-top: clamp(1.6rem, 4vw, 3rem); }
+#contacto { scroll-margin-top: 1rem; }
+#contacto .campo { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+#contacto .campo > span { font-size: .92rem; font-weight: 700; color: #26332b; }
+#contacto .campo small { font-weight: 400; color: #5b665e; }
+#contacto .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+#contacto .campo--crece { flex: 1; }
+#contacto textarea.campo-formulario { min-height: 120px; }
+#contacto .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .3rem; }
+#contacto .formulario .boton-md3 { padding-inline: .8rem; font-size: .88rem; letter-spacing: .05em; }
+#contacto .formulario .boton-wa {
+  color: #f6e7ae;
+  border-color: #c9962a;
+  background: linear-gradient(180deg, #2a8f48 0%, #146b2f 50%, #0c4a20 100%);
+  text-shadow: 0 1px 0 rgba(0,0,0,.6);
+  box-shadow: 0 5px 0 #062a12, 0 10px 14px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35);
+}
+#contacto .formulario .boton-wa:hover {
+  color: #fff6c8;
+  background: linear-gradient(180deg, #34a455 0%, #1a7c38 50%, #0f5626 100%);
+  box-shadow: 0 7px 0 #062a12, 0 14px 18px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.4);
+}
+#contacto .boton-wa i { color: #f2d676; }
+
+/* ---------- WhatsApp flotante ---------- */
+.wa-flotante {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.9rem;
+  text-decoration: none;
+  background: radial-gradient(circle at 35% 28%, #34a455 0%, #146b2f 60%, #0c4a20 100%);
+  border: 2px solid #f2d676;
+  box-shadow: 0 4px 0 #062a12, 0 10px 18px rgba(0,0,0,.4);
+  transition: transform .2s, opacity .2s, visibility .2s;
+}
+.wa-flotante:hover { color: #fff; transform: translateY(-3px); }
+.wa-flotante:focus-visible { outline: 3px solid #0f5226; outline-offset: 3px; }
+.wa-flotante.oculto { opacity: 0; visibility: hidden; }
+
+@media (max-width: 768px) {
+  .espacios-lujan__cab { grid-template-columns: 1fr; }
+  #contacto .acciones { grid-template-columns: 1fr; }
+  #contacto .fila:first-of-type { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .wa-flotante { transition: none; } }
+
+/* ---------- Ajustes de header y banner en el celular ---------- */
+#form-consulta { scroll-margin-top: 3.5rem; }
+@media (max-width: 768px) {
+  #inicio .containerHeader > .d-flex { width: 100%; flex-wrap: nowrap !important; gap: .5rem !important; }
+  #inicio .btn-md3 { flex: 1 1 auto; white-space: nowrap; }
+}
+@media (max-width: 575.98px) {
+  .hero-lujan__info a { display: inline; }        /* teléfono al lado de su ícono */
+}

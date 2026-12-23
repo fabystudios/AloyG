@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa de Retiro Nuestra Señora de Luján | Villa Elisa</title>
+    <meta name="description" content="Casa de Retiro Nuestra Señora de Luján, en Villa Elisa: capilla, salones, comedor, cocina, habitaciones y parque para retiros y encuentros.">
+    <meta name="theme-color" content="#125c2a">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+    <link rel="manifest" href="../site.webmanifest">
+
+    <!-- Bootstrap (una sola versión), íconos y fuentes -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Dancing+Script:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="hero.css">
+    <link rel="stylesheet" href="header.css">
+    <link rel="stylesheet" href="footer.css">
+    <link rel="stylesheet" href="contacto.css">
+    <link rel="stylesheet" href="lujan-v2.css">
+
+    <script src="galeria-espacios.js" defer></script>
+</head>
+
+<body class="bg-light">
+            <header id="inicio" class="header-lujan text-light">
+                <div class="containerHeader d-flex flex-wrap justify-content-between align-items-center">
+                    <!-- Logo y Título -->
+                    <a href="#inicio" class="header-lujan__brand">
+                        <span class="header-lujan__logo"><img src="../img/logo-lujan.webp" alt="Logo Casa de Retiros" height="70"></span>
+                        <div>
+                            <h1 class="header-lujan__nombre">Ntra. Señora de Luján</h1>
+                            <h2 class="header-lujan__sub">Casa de Retiros</h2>
+                        </div>
+                    </a>
+        
+                    <!-- Botones de Navegación -->
+                    <div class="d-flex flex-wrap justify-content-center gap-3 ">
+                        <a href="#mapa" class="btn-md3 text-decoration-none">
+                            <i class="material-icons align-middle me-2">map</i> Mapa
+                        </a>
+                        <a href="https://www.google.com.ar/maps/place/Casa+de+retiros+Nuestra+Se%C3%B1ora+de+Luj%C3%A1n+(Ex+Seminario+Menor)/@-34.9631976,-57.9816194,3a,75y,21.72h,93.46t/data=!3m7!1e1!3m5!1sDLXOS7rXKq93Kn3KY3a0xQ!2e0!6shttps:%2F%2Fstreetviewpixels-pa.googleapis.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-3.464862261723681%26panoid%3DDLXOS7rXKq93Kn3KY3a0xQ%26yaw%3D21.72057156600761!7i16384!8i8192!4m14!1m7!3m6!1s0x95a2e9d01ae19a85:0xca207dae1659d8dc!2sCasa+de+retiros+Nuestra+Se%C3%B1ora+de+Luj%C3%A1n+(Ex+Seminario+Menor)!8m2!3d-34.9628717!4d-57.9812144!16s%2Fg%2F11kj412y6z!3m5!1s0x95a2e9d01ae19a85:0xca207dae1659d8dc!8m2!3d-34.9628717!4d-57.9812144!16s%2Fg%2F11kj412y6z?entry=ttu&g_ep=EgoyMDI1MDEyMi4wIKXMDSoASAFQAw%3D%3D" 
+                           class="btn-md3 text-decoration-none" target="_blank" rel="noopener noreferrer">
+                            <i class="material-icons align-middle me-2">streetview</i> Street View
+                        </a>
+                        <a href="javascript:void(0)" class="btn-md3 btn-md3--sec text-decoration-none" onclick="cerrarPagina();">
+                            <i class="material-icons align-middle me-2">arrow_back</i> Volver
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+    <!-- ===== BANNER / HERO (entre navbar y galería) ===== -->
+    <section id="banner" class="hero-lujan" aria-label="Casa de Retiro Nuestra Señora de Luján">
+        <div class="hero-lujan__bg" aria-hidden="true"></div>
+
+        <div class="hero-lujan__stage">
+            <picture class="hero-lujan__picture">
+                <source media="(min-width: 1200px)" srcset="top3.jpg" width="1493" height="640">
+                <source media="(min-width: 576px)" srcset="top2.jpg" width="1344" height="756">
+                <img class="hero-lujan__img" src="top1.jpg" width="1536" height="1024"
+                     alt="Casa de Retiro Nuestra Señora de Luján: un espacio de paz y encuentro"
+                     fetchpriority="high" decoding="async">
+            </picture>
+            <div class="hero-lujan__shine" aria-hidden="true"></div>
+        </div>
+
+        <canvas class="hero-lujan__leaves" aria-hidden="true"></canvas>
+
+        <div class="hero-lujan__glass">
+            <p class="hero-lujan__info">
+                <span class="d"><i class="material-icons align-middle" style="font-size:1.1rem">location_on</i>Calle 8 N° 1950, Villa Elisa</span>
+                <span class="hero-lujan__sep">|</span>
+                <span class="d"><i class="material-icons align-middle" style="font-size:1.1rem">phone</i><a href="tel:+542215947600">+54 221 594-7600</a></span>
+            </p>
+            <div class="hero-lujan__actions">
+                <a href="#galeria" class="hero-btn hero-btn--oro"><i class="material-icons">photo_library</i> Ver la casa</a>
+                <a href="#form-consulta" class="hero-btn hero-btn--verde"><i class="material-icons">event</i> Consultar fecha</a>
+                <a href="#mapa" class="hero-btn hero-btn--borde"><i class="material-icons">directions</i> Cómo llegar</a>
+            </div>
+        </div>
+    </section>
+    <!-- ===== /BANNER ===== -->
+
+    <!-- ===== ESPACIOS (galería) ===== -->
+    <!-- Para agregar, sacar o reordenar fotos: un <a> por foto. Instrucciones en galeria-espacios.js -->
+    <section id="galeria" class="espacios-lujan">
+        <div class="espacios-lujan__in">
+        <div class="espacios-lujan__cab">
+            <h2>Recorré la casa</h2>
+            <p>Capilla, salones, comedor, cocina y habitaciones alrededor de un patio con jardín, con un parque arbolado para caminar y rezar al aire libre.</p>
+        </div>
+        <galeria-espacios inicial="9">
+            <!-- Parque y jardín -->
+            <a href="img/galeria/1a.webp" data-espacio="Parque y jardín" data-destacada data-portada><img src="img/galeria/1a-800.webp" width="1599" height="899" alt="Jardín del patio, rodeado por la casa" loading="lazy"></a>
+            <a href="img/galeria/27a.webp" data-espacio="Parque y jardín" data-destacada><img src="img/galeria/27a-800.webp" width="1600" height="720" alt="El parque, con el frente de la casa al fondo" loading="lazy"></a>
+            <a href="img/galeria/3a.webp" data-espacio="Parque y jardín"><img src="img/galeria/3a-800.webp" width="1600" height="720" alt="Senderos del jardín del patio" loading="lazy"></a>
+            <a href="img/galeria/24a.webp" data-espacio="Parque y jardín" data-destacada><img src="img/galeria/24a-800.webp" width="1600" height="720" alt="Imagen religiosa entre los árboles" loading="lazy"></a>
+            <a href="img/galeria/2a.webp" data-espacio="Parque y jardín"><img src="img/galeria/2a-800.webp" width="1599" height="899" alt="Fogón de piedra bajo los árboles" loading="lazy"></a>
+            <a href="img/galeria/23a.webp" data-espacio="Parque y jardín"><img src="img/galeria/23a-800.webp" width="1600" height="720" alt="Entrada al parque" loading="lazy"></a>
+            <a href="img/galeria/4a.webp" data-espacio="Parque y jardín"><img src="img/galeria/4a-800.webp" width="1600" height="720" alt="El parque visto desde arriba" loading="lazy"></a>
+            <a href="img/galeria/4b.webp" data-espacio="Parque y jardín"><img src="img/galeria/4b-800.webp" width="1600" height="720" alt="Rincón a la sombra, junto a la casa" loading="lazy"></a>
+
+            <!-- Capilla -->
+            <a href="img/galeria/a11.webp" data-espacio="Capilla" data-destacada data-portada><img src="img/galeria/a11-800.webp" width="1599" height="899" alt="Capilla, con la Virgen junto al altar" loading="lazy"></a>
+            <a href="img/galeria/a22.webp" data-espacio="Capilla"><img src="img/galeria/a22-800.webp" width="1599" height="899" alt="Bancos y altar de la capilla" loading="lazy"></a>
+            <a href="img/galeria/12a.webp" data-espacio="Capilla"><img src="img/galeria/12a-800.webp" width="1600" height="720" alt="Vista general de la capilla" loading="lazy"></a>
+
+            <!-- Salones -->
+            <a href="img/galeria/a3.webp" data-espacio="Salones" data-destacada data-portada><img src="img/galeria/a3-800.webp" width="1599" height="899" alt="Salón de charlas con pupitres" loading="lazy"></a>
+            <a href="img/galeria/a1.webp" data-espacio="Salones" data-destacada><img src="img/galeria/a1-800.webp" width="1599" height="899" alt="Salón de usos múltiples" loading="lazy"></a>
+            <a href="img/galeria/a2.webp" data-espacio="Salones"><img src="img/galeria/a2-800.webp" width="1599" height="899" alt="Salón de usos múltiples, vista opuesta" loading="lazy"></a>
+            <a href="img/galeria/a4.webp" data-espacio="Salones"><img src="img/galeria/a4-800.webp" width="1599" height="899" alt="Salón de charlas con pizarra" loading="lazy"></a>
+            <a href="img/galeria/13a.webp" data-espacio="Salones"><img src="img/galeria/13a-800.webp" width="1600" height="720" alt="Salón de charlas, vista desde el frente" loading="lazy"></a>
+            <a href="img/galeria/8a.webp" data-espacio="Salones"><img src="img/galeria/8a-800.webp" width="1600" height="720" alt="Salón amplio con piso de madera" loading="lazy"></a>
+            <a href="img/galeria/9a.webp" data-espacio="Salones"><img src="img/galeria/9a-800.webp" width="1599" height="719" alt="Salón amplio, con sillones al fondo" loading="lazy"></a>
+
+            <!-- Comedor y cocina -->
+            <a href="img/galeria/20a.webp" data-espacio="Comedor y cocina" data-destacada data-portada><img src="img/galeria/20a-800.webp" width="1280" height="960" alt="Cocina equipada" loading="lazy"></a>
+            <a href="img/galeria/21a.webp" data-espacio="Comedor y cocina"><img src="img/galeria/21a-800.webp" width="1280" height="960" alt="Mesada de trabajo de la cocina" loading="lazy"></a>
+            <a href="img/galeria/og.webp" data-espacio="Comedor y cocina" data-destacada><img src="img/galeria/og-800.webp" width="960" height="1280" alt="Comedor" loading="lazy"></a>
+            <a href="img/galeria/17a.webp" data-espacio="Comedor y cocina"><img src="img/galeria/17a-800.webp" width="1600" height="720" alt="Comedor con mesas largas" loading="lazy"></a>
+            <a href="img/galeria/18a.webp" data-espacio="Comedor y cocina"><img src="img/galeria/18a-800.webp" width="1600" height="720" alt="Sala con mesa auxiliar" loading="lazy"></a>
+
+            <!-- Habitaciones -->
+            <a href="img/galeria/5a.webp" data-espacio="Habitaciones" data-destacada data-portada><img src="img/galeria/5a-800.webp" width="1600" height="720" alt="Habitación con dos camas y escritorio" loading="lazy"></a>
+            <a href="img/galeria/15a.webp" data-espacio="Habitaciones"><img src="img/galeria/15a-800.webp" width="1600" height="720" alt="Habitación con escritorio" loading="lazy"></a>
+            <a href="img/galeria/10a.webp" data-espacio="Habitaciones"><img src="img/galeria/10a-800.webp" width="1600" height="720" alt="Habitación con cama y cucheta" loading="lazy"></a>
+            <a href="img/galeria/16a.webp" data-espacio="Habitaciones"><img src="img/galeria/16a-800.webp" width="1600" height="720" alt="Habitación para grupos, con cuchetas" loading="lazy"></a>
+
+            <!-- Baños y pasillos -->
+            <a href="img/galeria/19a.webp" data-espacio="Baños y pasillos"><img src="img/galeria/19a-800.webp" width="1280" height="960" alt="Baño compartido, con varios lavatorios" loading="lazy"></a>
+            <a href="img/galeria/22a.webp" data-espacio="Baños y pasillos"><img src="img/galeria/22a-800.webp" width="1280" height="960" alt="Baño compartido, vista general" loading="lazy"></a>
+            <a href="img/galeria/11a.webp" data-espacio="Baños y pasillos"><img src="img/galeria/11a-800.webp" width="1600" height="720" alt="Baño con lavatorios dobles" loading="lazy"></a>
+            <a href="img/galeria/7a.webp" data-espacio="Baños y pasillos" data-portada><img src="img/galeria/7a-800.webp" width="1600" height="720" alt="Escalera entre los pisos" loading="lazy"></a>
+            <a href="img/galeria/6a.webp" data-espacio="Baños y pasillos"><img src="img/galeria/6a-800.webp" width="1600" height="720" alt="Pasillo de las habitaciones" loading="lazy"></a>
+            <a href="img/galeria/14a.webp" data-espacio="Baños y pasillos"><img src="img/galeria/14a-800.webp" width="1600" height="720" alt="Pasillo con piso de cerámica" loading="lazy"></a>
+            <a href="img/galeria/1b.webp" data-espacio="Baños y pasillos"><img src="img/galeria/1b-800.webp" width="1600" height="720" alt="Pasillo largo de la casa" loading="lazy"></a>
+        </galeria-espacios>
+        </div>
+    </section>
+
+    <div class="container contacto-lujan">
+<div id="contacto" class="grid-container">
+    <!-- Información de Contacto -->
+    <div class="tarjeta">
+      <div class="contenido-contacto">
+        <h2 class="titulo-seccion">INFORMACIÓN DE CONTACTO</h2>
+        <div class="lista-contacto">
+          <div class="item-contacto">
+            <i class="material-icons icono">location_on</i>
+            <div class="texto-contacto">
+              Dirección: calle 8 N° 1950, Villa Elisa,<br>
+              Provincia de Buenos Aires, Argentina
+            </div>
+          </div>
+          
+          <div class="item-contacto">
+            <i class="material-icons icono">phone</i>
+            <div class="texto-contacto">
+              <a href="tel:+542215947600">Teléfono: +54 221 594-7600</a>
+            </div>
+          </div>
+          
+          <div class="item-contacto">
+            <i class="material-icons icono">email</i>
+            <div class="texto-contacto">
+              <a href="mailto:sanluisvillaelisa@gmail.com">Email: sanluisvillaelisa@gmail.com</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Instagram (alineado con el botón de enviar) -->
+      <div class="contenedor-boton-instagram">
+        <h3 class="titulo-seccion">Seguinos en Instagram</h3>
+        <a href="https://www.instagram.com/crnsradlujan" target="_blank" rel="noopener noreferrer" 
+           class="boton-md3 boton-instagram">
+          <i class="fab fa-instagram"></i>
+          <span>@crnsradlujan</span>
+        </a>
+      </div>
+    </div>
+  
+    <!-- Formulario -->
+    <div class="tarjeta">
+      <form action="https://formspree.io/f/xwpvnrne" method="POST" class="formulario" id="form-consulta">
+        <h2 class="titulo-seccion">Consultá por tu retiro</h2>
+        <div class="fila">
+          <label class="campo"><span>Nombre</span>
+            <input type="text" name="nombre" autocomplete="name" class="campo-formulario"></label>
+          <label class="campo"><span>Email</span>
+            <input type="email" name="email" autocomplete="email" required class="campo-formulario"></label>
+        </div>
+        <div class="fila">
+          <label class="campo"><span>Fecha <small>(si ya la tenés)</small></span>
+            <input type="date" name="fecha" class="campo-formulario"></label>
+          <label class="campo"><span>Personas <small>(aprox.)</small></span>
+            <input type="number" name="personas" min="1" inputmode="numeric" class="campo-formulario"></label>
+        </div>
+        <label class="campo campo--crece"><span>Mensaje</span>
+          <textarea name="mensaje" required class="campo-formulario"></textarea></label>
+        <div class="acciones">
+          <button type="submit" class="boton-md3"><i class="material-icons">send</i><span>Enviar mensaje</span></button>
+          <button type="button" class="boton-md3 boton-wa" id="btn-wa"><i class="fab fa-whatsapp"></i><span>Por WhatsApp</span></button>
+        </div>
+      </form>
+    </div>
+    </div>
+
+  <div class="seccion-ubicacion" id="mapa">
+    <h2 class="titulo-principal">UBICACIÓN</h2>
+    <div class="contenedor-mapa">
+ <iframe
+        src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d52320.52026172315!2d-57.996486724853504!3d-34.95579368953324!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95a2e9d01ae19a85%3A0xca207dae1659d8dc!2sCasa%20de%20retiros%20Nuestra%20Se%C3%B1ora%20de%20Luj%C3%A1n%20(Ex%20Seminario%20Menor)!5e0!3m2!1ses!2sar!4v1738186309066!5m2!1ses!2sar"
+        class="mapa" title="Mapa de la Casa de Retiro Nuestra Señora de Luján"
+        allowfullscreen=""
+        loading="lazy">
+      </iframe>
+    </div>
+    <div class="contenedor-boton-como-llegar">
+      <a id="btn-como-llegar" class="boton-md3" target="_blank" rel="noopener noreferrer"
+         href="https://www.google.com/maps/dir/?api=1&destination=-34.962248489763596,-57.98114096592062&travelmode=driving">
+        <i class="material-icons">directions</i>
+        <span>Cómo llegar</span>
+      </a>
+    </div>
+  </div>
+    </div>
+
+<footer class="footer footer-lujan text-light">
+    <div class="containerFooter container-fluid">
+        <div class="row text-center">
+            <!-- Información -->
+            <div class="col-md-4 mb-4 mb-md-0">
+                <h5 class="footer-title">Parroquia San Luis Gonzaga</h5>
+                <p class="footer-text">Villa Elisa, Argentina</p>
+            </div>
+            <!-- Enlaces -->
+            <div class="col-md-4 mb-4 mb-md-0">
+                <h5 class="footer-title">Enlaces Rápidos</h5>
+                <ul class="footer-links">
+                    <li><a href="#inicio" class="footer-link">Inicio</a></li>
+                    <li><a href="#galeria" class="footer-link">La casa</a></li>
+                    <li><a href="#contacto" class="footer-link">Contacto</a></li>
+                </ul>
+            </div>
+            <!-- Redes Sociales -->
+            <div class="col-md-4">
+                <h5 class="footer-title">Seguinos</h5>
+                <div class="footer-social-icons d-flex flex-column align-items-center">
+                    <a href="https://www.facebook.com/profile.php?id=100089942000666" target="_blank" rel="noopener noreferrer" class="social-link mb-2">
+                        <i class="fab fa-facebook-f"></i>
+                        <span>Facebook Parroquial</span>
+                    </a>
+                    <a href="https://www.instagram.com/colegiosanfranciscodeasis.ve?igshid=ZTV2bzZyNWpkYWI2" target="_blank" rel="noopener noreferrer" class="social-link mb-2">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram Colegio</span>
+                    </a>
+                    <a href="https://www.instagram.com/gruposfa93usca?igshid=cHg2M3pudHJoNjh3" target="_blank" rel="noopener noreferrer" class="social-link">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram Scout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <p class="footer-copyright">&copy; <span id="anio">2026</span> Parroquia San Luis Gonzaga - Todos los Derechos Reservados.</p>
+        </div>
+        <div class="footer-icon">
+            <a href="#inicio">
+                <img src="/img/icono.png" alt="Distintivo" class="footer-logo">
+            </a>
+        </div>
+    </div>
+</footer>
+
+<a class="wa-flotante" href="#contacto" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp"><i class="fab fa-whatsapp"></i></a>
+
+<script src="hero.js"></script>
+<script>
+    // Número de WhatsApp: es el único lugar donde hay que cambiarlo
+    const WHATSAPP = '5492215947600';
+    const linkWa = texto => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+
+    // Botón "Volver"
+    function cerrarPagina() {
+        window.close();                              // si se abrió en otra pestaña
+        if (!window.closed) history.back();          // si no, vuelve atrás
+    }
+
+    // Botón flotante: se esconde cuando el formulario está a la vista
+    const flotante = document.querySelector('.wa-flotante');
+    flotante.href = linkWa('Hola, quisiera consultar por la Casa de Retiro Nuestra Señora de Luján.');
+    new IntersectionObserver(([e]) => flotante.classList.toggle('oculto', e.isIntersecting))
+        .observe(document.getElementById('form-consulta'));
+
+    // "Por WhatsApp": arma el mensaje con lo que se completó en el formulario
+    document.getElementById('btn-wa').addEventListener('click', () => {
+        const d = new FormData(document.getElementById('form-consulta'));
+        const v = k => (d.get(k) || '').trim();
+        const lineas = ['Hola, quisiera consultar por la Casa de Retiro Nuestra Señora de Luján.'];
+        if (v('nombre'))   lineas.push('Nombre: ' + v('nombre'));
+        if (v('fecha'))    lineas.push('Fecha: ' + v('fecha').split('-').reverse().join('/'));
+        if (v('personas')) lineas.push('Personas: ' + v('personas'));
+        if (v('mensaje'))  lineas.push(v('mensaje'));
+        window.open(linkWa(lineas.join('\n')), '_blank', 'noopener');
+    });
+
+    document.getElementById('anio').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
