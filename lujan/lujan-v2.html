@@ -51,7 +51,7 @@
                            class="btn-md3 text-decoration-none" target="_blank" rel="noopener noreferrer">
                             <i class="material-icons align-middle me-2">streetview</i> Street View
                         </a>
-                        <a href="javascript:void(0)" class="btn-md3 btn-md3--sec text-decoration-none" onclick="cerrarPagina();">
+                        <a href="../index.html" id="btn-volver" class="btn-md3 btn-md3--sec text-decoration-none">
                             <i class="material-icons align-middle me-2">arrow_back</i> Volver
                         </a>
                     </div>
@@ -291,11 +291,27 @@
     const WHATSAPP = '5492215947600';
     const linkWa = texto => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
 
+    // Los enlaces internos (Mapa, Ver la casa...) no suman pasos al historial,
+    // así "Volver" sale de la página en vez de recorrer las secciones visitadas
+    document.addEventListener('click', e => {
+        const a = e.target.closest('a[href^="#"]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        location.replace(a.getAttribute('href'));
+    });
+
     // Botón "Volver"
-    function cerrarPagina() {
-        window.close();                              // si se abrió en otra pestaña
-        if (!window.closed) history.back();          // si no, vuelve atrás
-    }
+    // - Vino desde el sitio: cierra la pestaña si es nueva, o vuelve a donde estaba.
+    // - Entró directo (Google, WhatsApp, un link): va al inicio del sitio (href del botón).
+    document.getElementById('btn-volver').addEventListener('click', e => {
+        const desdeElSitio = document.referrer.startsWith(location.origin + '/');
+        if (!desdeElSitio || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        const inicio = e.currentTarget.href;
+        window.close();
+        setTimeout(() => history.back(), 80);
+        setTimeout(() => { location.href = inicio; }, 900);   // si no había a dónde volver
+    });
 
     // Botón flotante: se esconde cuando el formulario está a la vista
     const flotante = document.querySelector('.wa-flotante');

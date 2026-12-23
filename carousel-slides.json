@@ -18,7 +18,7 @@
     "id": "lujan retiros",
     "position": 2,
     "hasVideo": false,
-    "link": "./lujan/lujan-v2.html",
+    "link": "./lujan/lujan.html",
     "time": { "desktop": 6, "mobile": 6 },
     "desktop": {
       "type": "image",
