@@ -68,19 +68,20 @@
     }
   },
      
+  
    {
-    "id": "pesebre",
+    "id": "fechas",
     "position": 1,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
     "desktop": {
       "type": "image",
-      "src": "./slides2/pesebre11_desk.webp"
+      "src": "./slides2/fechas_desk.webp"
     },
     "mobile": {
       "type": "image",
-      "src": "./slides2/pesebre11_mob.webp"
+      "src": "./slides2/fechas_mob.webp"
     }
   },
             {

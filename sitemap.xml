@@ -57,9 +57,37 @@
   <!-- Luján -->
   <url>
     <loc>https://sanluisgonzaga.ar/lujan/lujan.html</loc>
-    <lastmod>2026-05-27</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://sanluisgonzaga.ar/lujan/preview-lujan.jpg</image:loc>
+      <image:title>Casa de Retiros Nuestra Señora de Luján</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://sanluisgonzaga.ar/lujan/img/galeria/1a.webp</image:loc>
+      <image:title>Jardín del patio</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://sanluisgonzaga.ar/lujan/img/galeria/27a.webp</image:loc>
+      <image:title>Parque y frente de la casa</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://sanluisgonzaga.ar/lujan/img/galeria/a11.webp</image:loc>
+      <image:title>Capilla</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://sanluisgonzaga.ar/lujan/img/galeria/a3.webp</image:loc>
+      <image:title>Salón de charlas</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://sanluisgonzaga.ar/lujan/img/galeria/og.webp</image:loc>
+      <image:title>Comedor</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://sanluisgonzaga.ar/lujan/img/galeria/5a.webp</image:loc>
+      <image:title>Habitación</image:title>
+    </image:image>
   </url>
 
   <!-- Cartelera -->
