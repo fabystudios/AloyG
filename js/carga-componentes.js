@@ -28,7 +28,7 @@
     'video-card-frame-tv':     './components/video-card-frame-tv.js',
     'video-frame-tradiciones': './components/video-frame-tradiciones.js?v=2',
     'info-glass-frame':        './components/info-glass-frame.js?v=3',
-    'pesebre-viviente':        './components/pesebre-viviente.js',
+    'pesebre-viviente':        './components/pesebre-viviente.js?v=2',
     'panel-photo-gallery':     './components/panel-photo-gallery.js?v=2',
     'panel-photo-wall':        './components/panel-photo-wall.js',
     'efemerides-card':         './components/efemerides-card.js',

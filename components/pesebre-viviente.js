@@ -105,6 +105,19 @@
     font:400 19px/1 'Berkshire Swash',Georgia,serif;padding:9px 13px;border-radius:16px;white-space:nowrap;transition:transform .25s cubic-bezier(.3,1.8,.5,1);pointer-events:none}
   .bicho.salta span{transform:translateX(-50%) scale(1)}
 
+  /* con imagen de fondo: textos sobre vidrio oscuro y pueblo en tonos de adobe */
+  .con-fondo .fondo::after{content:"";position:absolute;inset:0;background:linear-gradient(#050a2466,transparent 24%,transparent 70%,#1a0b02d9 93%)}
+  .con-fondo .rayos{opacity:.5}
+  .con-fondo header p{display:inline-block;padding:5px 18px;border-radius:99px;background:#081036d9;box-shadow:0 0 0 1px #f4cd7299}
+  .con-fondo .relato{min-height:112px;padding-top:26px;width:fit-content;max-width:min(92%,760px)}
+  .con-fondo .entra{padding:10px 26px 13px;border-radius:18px;background:#0a1238d9;box-shadow:0 0 0 1px #f4cd7299,0 8px 22px #0008}
+  .con-fondo .belen{margin-top:54px}
+  .con-fondo .pradera>svg{display:none}
+  .con-fondo .muro{fill:#4a2a10;stroke:#a8743a}.con-fondo .luz{fill:#22120a}
+  .con-fondo .casa.v .muro{fill:#8a5a2b;stroke:#f0bd6a}
+  .con-fondo .casa.v .luz{fill:#ffd35f}.con-fondo .casa.on .luz{fill:#fff4bd}
+  .con-fondo .estrella{filter:drop-shadow(0 0 3px #3a1c00) drop-shadow(0 0 12px #ffe08a)}
+
   /* zoom */
   dialog.zoom{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:none;color:var(--crema);overflow:hidden}
   dialog.zoom::backdrop{background:#040818f0}
@@ -127,6 +140,7 @@
     .pradera{height:92px}.pradera>svg{height:104px}
     .bicho{--w:60px!important}
     .mandos{gap:9px;bottom:14px}
+    .con-fondo .relato{min-height:138px;padding:24px 0 0}.con-fondo .entra{padding:9px 14px 11px}.con-fondo .belen{margin-top:38px}
   }
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
   `;
@@ -163,6 +177,7 @@
         var l = document.createElement('link'); l.id = 'pv-fuente'; l.rel = 'stylesheet';
         l.href = 'https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap'; document.head.appendChild(l);
       }
+      this._img = !!(this.getAttribute('fondo') || this.getAttribute('fondo-mobile'));   // con imagen no se dibujan estrellas encima
       this.base = at('base-path', ''); this.chica = at('base-path-chica', this.base);
       var ad = at('adornos', './pesebre/adornos/');
       this.seg = parseFloat(at('segundos', '5')) || 0;
@@ -182,7 +197,7 @@
         '.foto{--acebo:url("' + abs(ad + 'acebo.webp') + '");--mono:url("' + abs(ad + 'mono.webp') + '")}' +
         (fd ? '.fondo{background-image:url("' + abs(fd) + '")}' : '') +
         (fm ? '@media(max-width:768px){.fondo{background-image:url("' + abs(fm) + '")}}' : '') + '</style>' +
-        '<section class="caja" aria-label="' + esc(at('titulo', 'Pesebre Viviente')) + '"><div class="fondo"></div><canvas class="cielo"></canvas>' +
+        '<section class="caja' + (fd || fm ? ' con-fondo' : '') + '" aria-label="' + esc(at('titulo', 'Pesebre Viviente')) + '"><div class="fondo"></div><canvas class="cielo"></canvas>' +
         cuelga('bola-roja', 'left:4%', 74, 62, -1, 'solo-d') + cuelga('campanas', 'left:10%', 22, 86, -2.2) + cuelga('bola-dorada', 'left:18%', 56, 50, -3.1, 'solo-d') +
         cuelga('bola-dorada', 'right:19%', 30, 52, -.4, 'solo-d') + cuelga('campanas', 'right:10%', 48, 80, -1.7, 'solo-d') + cuelga('bola-roja', 'right:4.500%', 18, 60, -2.8) +
         '<header>' + (at('titulo') ? '<h2>' + esc(at('titulo')) + '</h2>' : '') + (at('subtitulo') ? '<p>' + esc(at('subtitulo')) + '</p>' : '') + '</header>' +
@@ -343,7 +358,7 @@
     dibujar(t, dt) {
       var W = this._cw, H = this._ch, c = this.$('.cielo').getContext('2d'), m = this.$('.magia').getContext('2d'); if (!W) return;
       c.clearRect(0, 0, W, H); m.clearRect(0, 0, W, H);
-      this.S.forEach(function (s) { c.globalAlpha = .35 + .6 * Math.abs(Math.sin(t * s[4] + s[3])); c.fillStyle = '#fff'; c.beginPath(); c.arc(s[0] * W, s[1] * H, s[2], 0, 7); c.fill(); });
+      if (!this._img) this.S.forEach(function (s) { c.globalAlpha = .35 + .6 * Math.abs(Math.sin(t * s[4] + s[3])); c.fillStyle = '#fff'; c.beginPath(); c.arc(s[0] * W, s[1] * H, s[2], 0, 7); c.fill(); });
       var f = (t % 9) / 1.3;                                                     // estrella fugaz cada 9 s
       if (f < 1 && t) { var q = Math.floor(t / 9), x0 = ((q * .37) % .6 + .05) * W, x = x0 + f * W * .34, y = H * .05 + f * H * .16, g = c.createLinearGradient(x, y, x - 130, y - 48); g.addColorStop(0, '#fff'); g.addColorStop(1, '#fff0'); c.globalAlpha = Math.sin(f * 3.14); c.strokeStyle = g; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 130, y - 48); c.stroke(); }
       c.globalAlpha = 1;
