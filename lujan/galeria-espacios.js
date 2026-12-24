@@ -56,10 +56,12 @@
   .pie { display:flex; justify-content:center; margin-top:24px; }
   .mas { min-height:48px; padding:.55rem 1.8rem; border-radius:999px; border:1px solid rgba(255,255,255,.28); font-family:'Poppins','Roboto',Arial,sans-serif; font-weight:500; font-size:1rem; letter-spacing:.015em; color:#fff;
          background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 45%,rgba(2,28,12,.2)); text-shadow:0 1px 1px rgba(2,28,12,.55);
-         box-shadow:4px 5px 10px rgba(2,28,12,.45), -3px -3px 8px rgba(140,215,155,.2), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -2px 4px rgba(2,28,12,.25); transition:background .35s, color .3s, border-color .35s, transform .3s, box-shadow .35s; }
+         position:relative; isolation:isolate;
+         box-shadow:0 2px 0 #1d6a37, 0 4px 1px #03200d, 0 9px 12px rgba(0,0,0,.45), inset 0 2px 1px rgba(255,255,255,.55), inset 0 -6px 8px -2px rgba(2,28,12,.35), inset 0 8px 12px -4px rgba(255,255,255,.25); transition:background .35s, color .3s, border-color .35s, transform .3s, box-shadow .35s; }
   .mas:hover { color:#0f5226; border-color:rgba(212,175,55,.95); background:linear-gradient(145deg,#fff,#eef7ea 60%,#d3e8cf); text-shadow:none; transform:translateY(-2px);
-         box-shadow:0 12px 18px -6px rgba(2,28,12,.55), 0 0 14px 1px rgba(242,214,118,.5), inset 0 1px 0 #fff; }
-  .mas:active { transform:scale(.97); color:#fff; background:linear-gradient(145deg,#0c4a20,#1a7c38); box-shadow:inset 4px 4px 9px rgba(2,28,12,.6); }
+         box-shadow:0 2px 0 #d9b34a, 0 4px 1px #8a6212, 0 13px 16px rgba(0,0,0,.45), 0 0 14px 1px rgba(242,214,118,.5), inset 0 2px 1px #fff, inset 0 -6px 8px -2px rgba(2,28,12,.18); }
+  .mas::after { content:""; position:absolute; z-index:-1; top:3px; left:10px; right:10px; height:42%; border-radius:999px 999px 60% 60% / 999px 999px 40% 40%; background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.02)); }
+  .mas:active { transform:translateY(4px); color:#fff; background:linear-gradient(145deg,#0c4a20,#1a7c38); box-shadow:inset 4px 4px 9px rgba(2,28,12,.6); }
   [hidden] { display:none !important; }
 
   /* ---- Visor ---- */

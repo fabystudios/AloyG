@@ -256,3 +256,59 @@ footer.footer-lujan .social-link:active {
   transform: scale(.97);
   box-shadow: inset 4px 4px 9px rgba(2,28,12,.6), inset -3px -3px 7px rgba(150,215,160,.25);
 }
+
+/* ---------- Espesor de las píldoras ----------
+   --grosor: cuánto "sobresale" el vidrio (2px sutil · 4px actual · 6px marcado)
+   --canto:  color del borde inferior, más oscuro que la cara */
+.btn-3d, footer.footer-lujan .social-link { --grosor: 4px; --canto: #a87a1c; --base: #7a5510; }
+.btn-3d--verde  { --canto: #0b4a21; --base: #063014; }
+.btn-3d--claro  { --canto: #a9c7ab; --base: #7fa384; }
+.btn-3d--vidrio, footer.footer-lujan .social-link { --canto: #1d6a37; --base: #052a12; }
+
+.btn-3d, footer.footer-lujan .social-link {
+  overflow: visible;
+  position: relative;
+  isolation: isolate;
+  box-shadow:
+    0 calc(var(--grosor) * .5) 0 var(--canto),
+    0 var(--grosor) 1px var(--base),
+    0 calc(var(--grosor) + 5px) 10px rgba(var(--sombra, 2, 28, 12), .38),
+    0 calc(var(--grosor) + 12px) 20px -6px rgba(var(--sombra, 2, 28, 12), .3),
+    inset 0 2px 1px rgba(255,255,255,.62),
+    inset 0 0 0 1px rgba(255,255,255,.12),
+    inset 0 -6px 8px -2px rgba(var(--sombra, 2, 28, 12), .3),
+    inset 0 8px 12px -4px rgba(255,255,255,.28);
+}
+/* Reflejo curvo del vidrio en la mitad de arriba */
+.btn-3d::after, footer.footer-lujan .social-link::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 3px; left: 10px; right: 10px;
+  height: 42%;
+  border-radius: 999px 999px 60% 60% / 999px 999px 40% 40%;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.04));
+  pointer-events: none;
+}
+.btn-3d--vidrio::after, .btn-3d--verde::after, footer.footer-lujan .social-link::after { background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.02)); }
+.btn-3d::before { border-radius: inherit; }
+
+.btn-3d:hover, .btn-3d:focus-visible, footer.footer-lujan .social-link:hover {
+  --canto: #d9b34a; --base: #8a6212;
+  box-shadow:
+    0 calc(var(--grosor) * .5) 0 var(--canto),
+    0 var(--grosor) 1px var(--base),
+    0 calc(var(--grosor) + 9px) 16px rgba(var(--sombra, 2, 28, 12), .42),
+    0 0 14px 1px rgba(242,214,118,.55),
+    inset 0 2px 1px #fff,
+    inset 0 -6px 8px -2px rgba(var(--sombra, 2, 28, 12), .18);
+}
+/* Al presionar, baja lo que mide su grosor y se hunde */
+.btn-3d:active, footer.footer-lujan .social-link:active {
+  transform: translateY(var(--grosor));
+  box-shadow:
+    0 1px 2px rgba(var(--sombra, 2, 28, 12), .5),
+    inset 3px 4px 9px rgba(var(--sombra, 2, 28, 12), .6),
+    inset -3px -3px 7px rgba(150,215,160,.25);
+}
+.btn-3d:active::after, footer.footer-lujan .social-link:active::after { opacity: 0; }
