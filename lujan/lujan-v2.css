@@ -57,20 +57,6 @@ galeria-espacios:not(:defined) img { width: 100%; height: auto; border-radius: 1
 #contacto .campo--crece { flex: 1; }
 #contacto textarea.campo-formulario { min-height: 120px; }
 #contacto .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .3rem; }
-#contacto .formulario .boton-md3 { padding-inline: .8rem; font-size: .88rem; letter-spacing: .05em; }
-#contacto .formulario .boton-wa {
-  color: #f6e7ae;
-  border-color: #c9962a;
-  background: linear-gradient(180deg, #2a8f48 0%, #146b2f 50%, #0c4a20 100%);
-  text-shadow: 0 1px 0 rgba(0,0,0,.6);
-  box-shadow: 0 5px 0 #062a12, 0 10px 14px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35);
-}
-#contacto .formulario .boton-wa:hover {
-  color: #fff6c8;
-  background: linear-gradient(180deg, #34a455 0%, #1a7c38 50%, #0f5626 100%);
-  box-shadow: 0 7px 0 #062a12, 0 14px 18px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.4);
-}
-#contacto .boton-wa i { color: #f2d676; }
 
 /* ---------- WhatsApp flotante ---------- */
 .wa-flotante {
@@ -86,8 +72,8 @@ galeria-espacios:not(:defined) img { width: 100%; height: auto; border-radius: 1
   font-size: 1.9rem;
   text-decoration: none;
   background: radial-gradient(circle at 35% 28%, #34a455 0%, #146b2f 60%, #0c4a20 100%);
-  border: 2px solid #f2d676;
-  box-shadow: 0 4px 0 #062a12, 0 10px 18px rgba(0,0,0,.4);
+  border: 1px solid rgba(242,214,118,.8);
+  box-shadow: 4px 6px 14px rgba(4,34,16,.45), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -3px 6px rgba(4,34,16,.35);
   transition: transform .2s, opacity .2s, visibility .2s;
 }
 .wa-flotante:hover { color: #fff; transform: translateY(-3px); }
@@ -105,7 +91,6 @@ galeria-espacios:not(:defined) img { width: 100%; height: auto; border-radius: 1
 #form-consulta { scroll-margin-top: 3.5rem; }
 @media (max-width: 768px) {
   #inicio .containerHeader > .d-flex { width: 100%; flex-wrap: nowrap !important; gap: .5rem !important; }
-  #inicio .btn-md3 { flex: 1 1 auto; white-space: nowrap; }
 }
 @media (max-width: 575.98px) {
   .hero-lujan__info a { display: inline; }        /* teléfono al lado de su ícono */
@@ -116,7 +101,158 @@ galeria-espacios:not(:defined) img { width: 100%; height: auto; border-radius: 1
 #inicio .header-lujan__nombre { display: block; }
 #mapa .direccion-lujan { margin: -1.2rem 0 1.8rem; text-align: center; font-size: 1.08rem; color: #26332b; }
 
-/* ---------- H1 único en el header y dirección sobre el mapa ---------- */
-#inicio .header-lujan__h1 { margin: 0; font-size: 1rem; line-height: 1.02; }
-#inicio .header-lujan__nombre { display: block; }
-#mapa .direccion-lujan { margin: -1.2rem 0 1.8rem; text-align: center; font-size: 1.08rem; color: #26332b; }
+/* =========================================================
+   BOTONES 3D – mismo estilo que la navbar del sitio
+   (css/navbar-3d.css): píldora de vidrio con relieve suave,
+   destello y hover "perla". Colores propios de Luján.
+
+     btn-3d btn-3d--oro      acción principal
+     btn-3d btn-3d--verde    acción secundaria
+     btn-3d btn-3d--vidrio   transparente, sobre fondo verde
+     btn-3d btn-3d--claro    transparente, sobre fondo claro
+     + btn-3d--ancho  (ocupa todo el ancho)
+     + btn-3d--grande (un poco más de cuerpo)
+   ========================================================= */
+.btn-3d {
+  --sombra: 4, 40, 18;
+  --luz: 255, 255, 255;
+  --luz-a: .75;                      /* luz del relieve sobre fondo claro */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .55rem 1.2rem;
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: 999px;
+  font-family: 'Poppins', 'Roboto', Arial, sans-serif;
+  font-weight: 500;
+  font-size: .95rem;
+  line-height: 1;
+  letter-spacing: .015em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  backdrop-filter: blur(8px) saturate(130%);
+  box-shadow:
+    4px 5px 10px rgba(var(--sombra), .32),
+    -3px -3px 8px rgba(var(--luz), var(--luz-a)),
+    inset 0 1px 0 rgba(255,255,255,.5),
+    inset 0 -2px 4px rgba(var(--sombra), .2);
+  transition: background .35s ease, border-color .35s ease, transform .3s ease, box-shadow .35s ease, color .3s ease;
+}
+.btn-3d i { margin: 0; font-size: 1.2rem; line-height: 1; }
+
+.btn-3d--oro {
+  color: #0b3d1f;
+  border-color: rgba(255,246,210,.75);
+  background: linear-gradient(145deg, rgba(255,243,196,.94), rgba(236,200,98,.86) 48%, rgba(205,158,48,.88));
+  text-shadow: 0 1px 0 rgba(255,255,255,.4);
+}
+.btn-3d--verde {
+  color: #fff;
+  border-color: rgba(243,220,143,.6);
+  background: linear-gradient(145deg, rgba(52,150,80,.92), rgba(22,112,50,.9) 45%, rgba(10,74,32,.92));
+  text-shadow: 0 1px 1px rgba(var(--sombra), .55);
+}
+.btn-3d--vidrio {
+  color: #fff;
+  border-color: rgba(255,255,255,.26);
+  background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.05) 45%, rgba(var(--sombra), .2));
+  text-shadow: 0 1px 1px rgba(var(--sombra), .55);
+}
+.btn-3d--claro {
+  color: #0f5226;
+  border-color: rgba(20,112,47,.35);
+  background: linear-gradient(145deg, rgba(255,255,255,.8), rgba(255,255,255,.4) 50%, rgba(20,112,47,.12));
+}
+
+/* Destello que cruza la píldora */
+.btn-3d::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, transparent 0%, rgba(212,175,55,.28) 45%, rgba(255,255,255,.9) 50%, rgba(212,175,55,.28) 55%, transparent 100%) 150% 0 / 250% 100% no-repeat;
+  opacity: 0;
+}
+
+/* Hover "perla": blanco apenas verdoso, texto verde y borde dorado */
+.btn-3d:hover,
+.btn-3d:focus-visible {
+  color: #0f5226;
+  border-color: rgba(212,175,55,.95);
+  background: linear-gradient(145deg, #fff, #eef7ea 60%, #d3e8cf);
+  text-shadow: 0 1px 0 rgba(255,255,255,.9);
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 18px -6px rgba(var(--sombra), .5),
+    0 0 14px 1px rgba(242,214,118,.6),
+    0 0 0 1px rgba(212,175,55,.55),
+    inset 0 1px 0 #fff,
+    inset 0 -2px 5px rgba(var(--sombra), .16);
+}
+.btn-3d:hover::before { animation: btn-3d-destello .9s ease; }
+@keyframes btn-3d-destello {
+  0%   { opacity: 1; background-position: 150% 0; }
+  100% { opacity: 1; background-position: -60% 0; }
+}
+.btn-3d:focus-visible { outline: 3px solid #14702f; outline-offset: 3px; }
+
+/* Presionado: relieve hundido */
+.btn-3d:active {
+  color: #fff;
+  border-color: rgba(255,255,255,.2);
+  background: linear-gradient(145deg, #0c4a20, #1a7c38);
+  text-shadow: none;
+  transform: scale(.97);
+  box-shadow: inset 4px 4px 9px rgba(var(--sombra), .6), inset -3px -3px 7px rgba(150,215,160,.25);
+}
+
+.btn-3d--ancho  { width: 100%; min-height: 48px; }
+.btn-3d--grande { min-height: 50px; padding-inline: 1.9rem; font-size: 1.02rem; }
+
+/* Sobre el verde del header la luz del relieve es verde, no blanca */
+#inicio .btn-3d { --luz: 140, 215, 155; --luz-a: .26; --sombra: 2, 28, 12; }
+#inicio .btn-3d:focus-visible { outline-color: #fff6c8; }
+/* Sobre la foto del banner, casi sin halo */
+.hero-lujan .btn-3d { --luz-a: .35; }
+
+@media (max-width: 768px) {
+  #inicio .btn-3d { flex: 1 1 auto; padding: .5rem .6rem; font-size: .84rem; gap: .3rem; }
+  #inicio .btn-3d i { font-size: 1.05rem; }
+}
+@media (max-width: 575.98px) {
+  .hero-lujan .btn-3d { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-3d, .btn-3d::before { transition: none; animation: none !important; }
+}
+
+/* Redes del footer: la misma píldora de vidrio */
+footer.footer-lujan .social-link {
+  border-radius: 999px;
+  border-color: rgba(255,255,255,.26);
+  font-family: 'Poppins', 'Roboto', Arial, sans-serif;
+  background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.05) 45%, rgba(2,28,12,.2));
+  box-shadow: 4px 5px 10px rgba(2,28,12,.45), -3px -3px 8px rgba(140,215,155,.2), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -2px 4px rgba(2,28,12,.25);
+  transition: background .35s ease, color .3s ease, border-color .35s ease, transform .3s ease, box-shadow .35s ease;
+}
+footer.footer-lujan .social-link:hover {
+  color: #0f5226;
+  border-color: rgba(212,175,55,.95);
+  background: linear-gradient(145deg, #fff, #eef7ea 60%, #d3e8cf);
+  text-shadow: none;
+  box-shadow: 0 12px 18px -6px rgba(2,28,12,.55), 0 0 14px 1px rgba(242,214,118,.5), inset 0 1px 0 #fff;
+}
+footer.footer-lujan .social-link:hover i { color: #14702f; filter: none; }
+footer.footer-lujan .social-link:active {
+  color: #fff;
+  background: linear-gradient(145deg, #0c4a20, #1a7c38);
+  transform: scale(.97);
+  box-shadow: inset 4px 4px 9px rgba(2,28,12,.6), inset -3px -3px 7px rgba(150,215,160,.25);
+}

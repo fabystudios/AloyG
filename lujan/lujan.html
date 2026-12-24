@@ -34,7 +34,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Dancing+Script:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Dancing+Script:wght@700&family=Poppins:wght@500;600&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 
     <!-- Estilos propios -->
     <link rel="stylesheet" href="style.css">
@@ -42,9 +42,9 @@
     <link rel="stylesheet" href="header.css">
     <link rel="stylesheet" href="footer.css">
     <link rel="stylesheet" href="contacto.css">
-    <link rel="stylesheet" href="lujan-v2.css?v=2">
+    <link rel="stylesheet" href="lujan-v2.css?v=3">
 
-    <script src="galeria-espacios.js" defer></script>
+    <script src="galeria-espacios.js?v=2" defer></script>
 
     <!-- Datos del lugar para Google -->
     <script type="application/ld+json">
@@ -177,15 +177,15 @@
         
                     <!-- Botones de Navegación -->
                     <div class="d-flex flex-wrap justify-content-center gap-3 ">
-                        <a href="#mapa" class="btn-md3 text-decoration-none">
-                            <i class="material-icons align-middle me-2">map</i> Mapa
+                        <a href="#mapa" class="btn-3d btn-3d--oro">
+                            <i class="material-icons">map</i> Mapa
                         </a>
                         <a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=-34.852273,-58.0924437" 
-                           class="btn-md3 text-decoration-none" target="_blank" rel="noopener noreferrer">
-                            <i class="material-icons align-middle me-2">streetview</i> Street View
+                           class="btn-3d btn-3d--oro" target="_blank" rel="noopener noreferrer">
+                            <i class="material-icons">streetview</i> Street View
                         </a>
-                        <a href="../index.html" id="btn-volver" class="btn-md3 btn-md3--sec text-decoration-none">
-                            <i class="material-icons align-middle me-2">arrow_back</i> Volver
+                        <a href="../index.html" id="btn-volver" class="btn-3d btn-3d--vidrio">
+                            <i class="material-icons">arrow_back</i> Volver
                         </a>
                     </div>
                 </div>
@@ -215,9 +215,9 @@
                 <span class="d"><i class="material-icons align-middle" style="font-size:1.1rem">phone</i><a href="tel:+542215947600">+54 221 594-7600</a></span>
             </p>
             <div class="hero-lujan__actions">
-                <a href="#galeria" class="hero-btn hero-btn--oro"><i class="material-icons">photo_library</i> Ver la casa</a>
-                <a href="#form-consulta" class="hero-btn hero-btn--verde"><i class="material-icons">event</i> Consultar fecha</a>
-                <a href="#mapa" class="hero-btn hero-btn--borde"><i class="material-icons">directions</i> Cómo llegar</a>
+                <a href="#galeria" class="btn-3d btn-3d--oro"><i class="material-icons">photo_library</i> Ver la casa</a>
+                <a href="#form-consulta" class="btn-3d btn-3d--verde"><i class="material-icons">event</i> Consultar fecha</a>
+                <a href="#mapa" class="btn-3d btn-3d--claro"><i class="material-icons">directions</i> Cómo llegar</a>
             </div>
         </div>
     </section>
@@ -316,7 +316,7 @@
       <div class="contenedor-boton-instagram">
         <h3 class="titulo-seccion">Seguinos en Instagram</h3>
         <a href="https://www.instagram.com/crnsradlujan" target="_blank" rel="noopener noreferrer" 
-           class="boton-md3 boton-instagram">
+           class="btn-3d btn-3d--verde btn-3d--ancho">
           <i class="fab fa-instagram"></i>
           <span>@crnsradlujan</span>
         </a>
@@ -342,8 +342,8 @@
         <label class="campo campo--crece"><span>Mensaje</span>
           <textarea name="mensaje" required class="campo-formulario"></textarea></label>
         <div class="acciones">
-          <button type="submit" class="boton-md3"><i class="material-icons">send</i><span>Enviar mensaje</span></button>
-          <button type="button" class="boton-md3 boton-wa" id="btn-wa"><i class="fab fa-whatsapp"></i><span>Por WhatsApp</span></button>
+          <button type="submit" class="btn-3d btn-3d--oro btn-3d--ancho"><i class="material-icons">send</i><span>Enviar mensaje</span></button>
+          <button type="button" class="btn-3d btn-3d--verde btn-3d--ancho" id="btn-wa"><i class="fab fa-whatsapp"></i><span>Por WhatsApp</span></button>
         </div>
       </form>
     </div>
@@ -361,7 +361,7 @@
       </iframe>
     </div>
     <div class="contenedor-boton-como-llegar">
-      <a id="btn-como-llegar" class="boton-md3" target="_blank" rel="noopener noreferrer"
+      <a class="btn-3d btn-3d--oro btn-3d--grande" target="_blank" rel="noopener noreferrer"
          href="https://www.google.com/maps/dir/?api=1&amp;destination=-34.852273,-58.0924437&amp;travelmode=driving">
         <i class="material-icons">directions</i>
         <span>Cómo llegar</span>
