@@ -17,10 +17,13 @@
  * │ icon-mobile      │ on|off  (off = oculta el ícono ≤768px) │ on           │
  * │ theme            │ classic|3d|navidad               │ classic            │
  * │ lights           │ on|off  (luces blancas, solo con tema navidad) │ según <html>   │
- * │ lights-style     │ americano|festones|led            │ americano          │
+ * │ lights-style     │ americano|festones|led|pino       │ americano          │
  * │ snow             │ on|off  (nieve sobre el cartel, tema navidad) │ on         │
  * │ snow-style       │ manto|esquina|esquina-izq|esquinas │ manto (con goterones) │
- * │ roof             │ nieve|paja|none  (qué va sobre el cartel) │ nieve        │
+ * │ roof             │ nieve|paja|pino|none  (qué va sobre el cartel) │ nieve   │
+ * │                  │ pino = guirnalda de pino con muérdago; con lights="on" lleva luces blancas titilantes │
+ * │ pine-img         │ imagen(es) del muérdago de la guirnalda: "centro.png, resto.png"  │
+ * │                  │ (por defecto ./navidad/mistle.png, ./navidad/mistletoe.png · "none" = sin muérdago) │
  * │ roof-width       │ ancho del techo de paja: "33%" (1/3, por defecto), "50%"… │      │
  * │ canes            │ on|off  (bastones dibujados en canvas, tema navidad) │ auto │
  * │ lite             │ on|off  (on = versión liviana)   │ según <html>       │
@@ -707,6 +710,11 @@
   }
 
   function xmasDrawGarland(c, g, dpr) {
+    if (g.pine) {                                          // ramita de pino con luces titilantes
+      c.drawImage(g.pine, 0, 0, g.pine.width / dpr, g.pine.height / dpr);
+      xmasDrawTwinkle(c, g.bulbs, dpr);
+      return;
+    }
     if (g.wireless) {                                      // LED sin cable: punto apagado tenue + resplandor
       c.fillStyle = 'rgba(255,244,214,.3)';
       c.beginPath();
@@ -779,8 +787,14 @@
       // ella, a la altura de sus goterones (~70% de su profundidad): la nieve la cubre un poco, como en
       // el alero de una casa, y las bombillas asoman donde el goterón es corto. Sin nieve, a 9px del
       // borde, igual que la fila de la base.
-      const m = 9, top = st.snowOn ? Math.max(6, Math.round(st.snowDown * 0.7)) : m;
+      const m = 9, pino = st.lightsStyle === 'pino', top = st.roof === 'pino' ? 7 : st.snowOn ? Math.max(6, Math.round(st.snowDown * 0.7)) : m;
       st.garland = xmasMakeFrame(m, top, W - 2 * m, H - top - m, 12, W < 520 ? 30 : 34, st.lightsStyle === 'led');
+      // la guirnalda de pino ya trae sus luces: el marco no repite la fila de arriba
+      if (st.roof === 'pino') st.garland.bulbs = st.garland.bulbs.filter(b => b.y > top + 6);
+      if (pino) {
+        st.garland.pine = xmasPineFrameSprite(W, H, st.garland.wire, st.dpr);
+        st.garland.bulbs.forEach(b => { b.ph = rand(0, TAU); b.sp = rand(1.8, 4); });
+      }
     }
   }
 
@@ -1066,6 +1080,127 @@
     return { c: cv, regions: [{ x0: tx0, span: Math.max(1, tx1 - tx0), topAt: () => h }], y0 };
   }
 
+  /* ───── guirnalda de pino con muérdago (roof="pino") y marco de ramita (lights-style="pino") ─────
+     Las agujas se dibujan UNA vez en un sprite; por cuadro solo se pintan las luces. */
+  const PINE_PASSES = [
+    { cols: ['#0a2f18', '#0e3b1f'], len: 1.0, w: 1.7 },      // fondo oscuro
+    { cols: ['#155029', '#1c6433'], len: 0.95, w: 1.4 },     // medias
+    { cols: ['#2b7d41', '#3c9350', '#5cab62'], len: 0.8, w: 1.1 }   // puntas claras
+  ];
+  // pts = puntos {x, y} separados ~1px a lo largo del recorrido; half = largo de las agujas
+  function xmasPineRope(x, pts, half) {
+    const n = pts.length;
+    const dir = i => {
+      const a = pts[Math.max(0, i - 2)], b = pts[Math.min(n - 1, i + 2)];
+      return Math.atan2(b.y - a.y, b.x - a.x);
+    };
+    x.save();
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    x.save();                                              // alma de la rama, con sombra sobre el cartel
+    x.shadowColor = 'rgba(40,0,0,.55)'; x.shadowBlur = half * 0.7; x.shadowOffsetY = half * 0.3;
+    x.strokeStyle = '#0d361c'; x.lineWidth = half * 0.9;
+    x.beginPath(); pts.forEach((p, i) => { if (i) x.lineTo(p.x, p.y); else x.moveTo(p.x, p.y); }); x.stroke();
+    x.restore();
+    PINE_PASSES.forEach((ps, k) => {
+      const lw = ps.w * clamp(half / 11, 0.65, 1.1);
+      for (let i = 0; i < n; i += rand(0.7, 1.5)) {
+        const j = i | 0, p = pts[j], side = Math.random() < 0.5 ? -1 : 1;
+        const a = dir(j) + side * rand(0.35, 1.25);        // agujas abiertas hacia adelante
+        const l = half * ps.len * rand(0.65, 1.1), o = rand(-0.22, 0.22) * half;
+        const sx = p.x, sy = p.y + o;
+        x.strokeStyle = pick(ps.cols); x.lineWidth = lw;
+        x.beginPath(); x.moveTo(sx, sy);
+        x.quadraticCurveTo(sx + Math.cos(a) * l * 0.55, sy + Math.sin(a) * l * 0.55,
+                           sx + Math.cos(a - side * 0.25) * l, sy + Math.sin(a - side * 0.25) * l);
+        x.stroke();
+      }
+    });
+    x.restore();
+  }
+
+  const xmasImgs = new Map();                              // una sola descarga por imagen
+  function xmasImg(src, cb) {
+    let im = xmasImgs.get(src);
+    if (!im) { im = new Image(); im.src = src; xmasImgs.set(src, im); }
+    if (im.complete && im.naturalWidth) cb(im);
+    else im.addEventListener('load', () => cb(im), { once: true });
+  }
+
+  // imgs[0] = adorno del centro, imgs[1…] = los demás. onReady avisa cuando se sumó un adorno.
+  function xmasPineSprite(W, up, down, dpr, imgs, onReady) {
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil(W * dpr); cv.height = Math.ceil((up + down) * dpr);
+    const x = cv.getContext('2d'); x.scale(dpr, dpr);
+    const small = up < 30, y0 = up, half = small ? 8.5 : 12;
+    const x0 = small ? 9 : 14, x1 = W - x0;
+    const nS = Math.max(2, 2 * Math.round(W / (small ? 260 : 380)));   // par: siempre hay un adorno en el centro
+    const span = (x1 - x0) / nS, hi = small ? 5 : 8, sag = small ? 7 : 12;
+    const yAt = px => { const u = ((px - x0) / span) % 1; return y0 - hi + 4 * sag * u * (1 - u); };
+    const pts = [];
+    for (let px = x0; px <= x1; px += 1) pts.push({ x: px, y: yAt(px) });
+    xmasPineRope(x, pts, half);
+
+    const knots = [];
+    for (let i = 0; i <= nS; i++) knots.push({ x: x0 + i * span, y: y0 - hi, c: i === nS / 2, e: i === 0 ? -1 : i === nS ? 1 : 0 });
+
+    // luces repartidas por la guirnalda, en zigzag para que se mezclen con las agujas
+    const bulbs = [], m = Math.max(4, Math.round(span / (small ? 17 : 21)));
+    for (let i = 0; i < nS; i++) for (let j = 1; j < m; j++) {
+      const px = x0 + (i + j / m) * span;
+      bulbs.push({ x: px, y: yAt(px) + (j % 2 ? -1 : 1) * half * rand(0.2, 0.5), ph: rand(0, TAU), sp: rand(1.8, 4) });
+    }
+
+    if (imgs.length) knots.forEach((k, i) => {
+      xmasImg(k.c ? imgs[0] : imgs[1 + i % Math.max(1, imgs.length - 1)] || imgs[0], im => {
+        const h = k.c ? (small ? 27 : 38) : (small ? 21 : 30), w = h * im.naturalWidth / im.naturalHeight;
+        const cx = clamp(k.x, w / 2 + 1, W - w / 2 - 1);
+        x.save();
+        x.imageSmoothingQuality = 'high';
+        x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 4 * dpr; x.shadowOffsetY = 1.5 * dpr;
+        x.translate(cx, k.y + 1); x.rotate(k.c ? 0 : k.e ? k.e * 0.2 : (i % 2 ? 0.12 : -0.12));
+        x.drawImage(im, -w / 2, -h / 2, w, h);
+        x.restore();
+        onReady();
+      });
+    });
+    return { c: cv, regions: [{ x0, span: x1 - x0, topAt: () => hi + half * 0.6 }], y0, bulbs };
+  }
+
+  // ramita fina que sigue el marco de luces
+  function xmasPineFrameSprite(W, H, w, dpr) {
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(H * dpr);
+    const x = cv.getContext('2d'); x.scale(dpr, dpr);
+    const pts = [], r = w.r, Q = Math.PI / 2, R = w.x + w.w, B = w.y + w.h;
+    const line = (ax, ay, bx, by) => {
+      const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay)));
+      for (let i = 0; i < n; i++) pts.push({ x: ax + (bx - ax) * i / n, y: ay + (by - ay) * i / n });
+    };
+    const arc = (cx, cy, a) => { const n = Math.round(r * Q); for (let i = 0; i < n; i++) pts.push({ x: cx + Math.cos(a + Q * i / n) * r, y: cy + Math.sin(a + Q * i / n) * r }); };
+    line(w.x + r, w.y, R - r, w.y); arc(R - r, w.y + r, -Q);
+    line(R, w.y + r, R, B - r);     arc(R - r, B - r, 0);
+    line(R - r, B, w.x + r, B);     arc(w.x + r, B - r, Q);
+    line(w.x, B - r, w.x, w.y + r); arc(w.x + r, w.y + r, 2 * Q);
+    xmasPineRope(x, pts, 5.5);
+    return cv;
+  }
+
+  // luces blancas que titilan cada una a su ritmo
+  function xmasDrawTwinkle(c, bulbs, dpr) {
+    const gl = xmasGlow(dpr);
+    c.fillStyle = 'rgba(255,248,226,.75)';
+    c.beginPath();
+    for (let i = 0; i < bulbs.length; i++) { const b = bulbs[i]; c.moveTo(b.x + 1.7, b.y); c.arc(b.x, b.y, 1.7, 0, TAU); }
+    c.fill();
+    for (let i = 0; i < bulbs.length; i++) {
+      const b = bulbs[i], a = Math.pow(0.5 + 0.5 * Math.sin(xmasT * b.sp + b.ph), 1.6);
+      if (a < 0.06) continue;
+      c.globalAlpha = a;
+      c.drawImage(gl, b.x - 11, b.y - 11, 22, 22);
+    }
+    c.globalAlpha = 1;
+  }
+
   /* ───── medidas / sprites (al montar y cada vez que cambia el tamaño) ───── */
   function xmasResize(st) {
     const sec = st.section, host = st.host;
@@ -1076,7 +1211,8 @@
     const key = W + 'x' + H + 'x' + h2w + 'x' + dpr + (st.snowOn ? 's' + st.roof + st.snowStyle + (st.roof === 'paja' ? st.roofFrac.toFixed(2) : '') : 'n');
 
     const small = W < 520 || H < 80;
-    const up = small ? 18 : 26, down = small ? 8 : 12;
+    const pino = st.roof === 'pino';
+    const up = pino ? (small ? 24 : 34) : small ? 18 : 26, down = pino ? (small ? 18 : 26) : small ? 8 : 12;
 
     // nieve: canvas a nivel del host, apoyado sobre el borde superior del cartel
     // (la posición se actualiza siempre; es barato)
@@ -1136,7 +1272,8 @@
       st.cap.width = Math.round(W * dpr);
       st.cap.height = Math.round(st.capH * dpr);
       st.capCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      st.snow = st.roof === 'paja' ? xmasRoofSprite(W, up, down, dpr, st.roofFrac) : xmasSnowSprite(W, up, down, dpr, st.snowStyle);
+      st.snow = pino ? xmasPineSprite(W, up, down, dpr, st.pineImgs, () => { if (st.still || xmasReduce()) xmasDraw(st, 0); })
+        : st.roof === 'paja' ? xmasRoofSprite(W, up, down, dpr, st.roofFrac) : xmasSnowSprite(W, up, down, dpr, st.snowStyle);
       const ng = clamp(Math.round(W / 150), 3, 9);
       for (let i = 0; i < ng; i++) {
         const rg = st.snow.regions[(Math.random() * st.snow.regions.length) | 0];
@@ -1193,9 +1330,10 @@
       for (let i = 0; i < st.glints.length; i++) {
         const g = st.glints[i];
         const a = Math.pow(Math.max(0, Math.sin(xmasT * g.s + g.p)), 6);
-        if (a > 0.05) xmasSpark(k, g.x, g.y, g.r, a * 0.9, st.roof === 'paja' ? '255,246,215' : '255,200,80');
+        if (a > 0.05) xmasSpark(k, g.x, g.y, g.r, a * 0.9, st.roof !== 'nieve' ? '255,246,215' : '255,200,80');
       }
-      if (st.garland) {                                   // la nieve se ilumina donde cubre las bombillas
+      if (st.snow.bulbs && st.lights) xmasDrawTwinkle(k, st.snow.bulbs, st.dpr);
+      if (st.garland && st.roof !== 'pino') {             // la nieve se ilumina donde cubre las bombillas
         const gl = st.garland, wm = xmasWarm(st.dpr), lim = st.snowDown + 4, dy = gl.shape === 'hang' ? 5.5 : 0;
         k.globalCompositeOperation = 'source-atop';
         for (let i = 0; i < gl.bulbs.length; i++) {
@@ -1216,7 +1354,7 @@
     static get observedAttributes() {
       return ['text', 'icon', 'icon-type', 'icon-mobile', 'effect',
               'img', 'img-alt', 'img-max-height', 'img-max-width', 'img-max-height-mobile',
-              'img-mobile', 'img-effect', 'img-trigger', 'img-idle', 'img-class', 'img-play-class', 'lights', 'lights-style', 'snow', 'snow-style', 'roof', 'roof-width', 'canes',
+              'img-mobile', 'img-effect', 'img-trigger', 'img-idle', 'img-class', 'img-play-class', 'lights', 'lights-style', 'snow', 'snow-style', 'roof', 'roof-width', 'pine-img', 'canes',
               'png-src', 'png-count', 'png-size', 'png-width', 'png-height', 'png-effect', 'png-speed',
               'svg-shape', 'svg-color', 'svg-count', 'svg-size',
               'glow-color', 'rays-color', 'rays-count',
@@ -1286,7 +1424,7 @@
       const st = {
         host: this, section, h2: section.querySelector('.md3-headline'),
         inner, canvas, ctx: canvas.getContext('2d'),
-        cap: null, capCtx: null, roof: this._roofKind(), roofFrac: this._roofWidth(), snowOn: this._roofKind() !== 'none', snowStyle: this._snowStyle(), snowDown: 0, snow: null,
+        cap: null, capCtx: null, roof: this._roofKind(), roofFrac: this._roofWidth(), pineImgs: this._pineImgs(), snowOn: this._roofKind() !== 'none', snowStyle: this._snowStyle(), snowDown: 0, snow: null,
         canesOn: this._canesWanted(),
         visible: true, still: !!this._lite, W: 0, H: 0, stars: [], glints: [],
         lights: this._lightsWanted(), lightsStyle: this._lightsStyle(), garland: null
@@ -1389,13 +1527,14 @@
                Sinónimos: festones = swag/curvas/guirnalda · americano = american/recto/line.
        Todo esto solo se dibuja con el tema Navidad activo. */
     /* QUÉ VA SOBRE EL CARTEL ("techo")
-       roof="nieve" | "paja" | "none" en el título manda (sinónimos: paja = techo/pesebre/thatch · none = off/no).
+       roof="nieve" | "paja" | "pino" | "none" en el título manda (sinónimos: paja = techo/pesebre/thatch · none = off/no).
        Si no está: snow-style="paja" también vale; luego <html class="techo-paja-titulos"> pone paja en todos;
        luego snow="off" o <html class="sin-nieve-titulos"> la apagan; y por defecto hay nieve. */
     _roofKind() {
       const n = v => (v || '').trim().toLowerCase();
       const r = n(this.getAttribute('roof'));
       if (['paja', 'techo', 'pesebre', 'thatch', 'straw'].includes(r)) return 'paja';
+      if (['pino', 'guirnalda', 'muerdago', 'muérdago', 'pine', 'garland'].includes(r)) return 'pino';
       if (['nieve', 'snow'].includes(r)) return 'nieve';
       if (['none', 'off', 'no', 'ninguno', 'false', '0'].includes(r)) return 'none';
       if (['paja', 'techo', 'pesebre', 'thatch'].includes(n(this.getAttribute('snow-style')))) return 'paja';
@@ -1413,6 +1552,11 @@
       if (!isFinite(v)) return 1 / 3;
       if (raw.includes('%') || v > 1) v = v / 100;
       return clamp(v, 0.15, 1);
+    }
+    // imágenes del muérdago de la guirnalda: la primera va al centro, las demás se reparten
+    _pineImgs() {
+      const v = (this.getAttribute('pine-img') || './navidad/mistle.png, ./navidad/mistletoe.png').trim();
+      return ['none', 'off', 'no'].includes(v.toLowerCase()) ? [] : v.split(',').map(t => t.trim()).filter(Boolean);
     }
     _snowWanted() {
       const a = (this.getAttribute('snow') || '').trim().toLowerCase();
@@ -1458,6 +1602,7 @@
       if (['festones', 'feston', 'festón', 'swag', 'curvas', 'guirnalda', 'garland'].includes(v)) return 'festones';
       if (['americano', 'americanas', 'american', 'recto', 'line', 'linea', 'línea'].includes(v)) return 'americano';
       if (['led', 'sin-cable', 'sincable', 'sin cable', 'puntos', 'dots', 'americano-led', 'led-sin-cable'].includes(v)) return 'led';
+      if (['pino', 'rama', 'ramita', 'pine'].includes(v)) return 'pino';
       return null;
     }
     _lightsWanted() {
