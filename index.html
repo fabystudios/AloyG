@@ -1232,6 +1232,10 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   tema="dorado"
   efecto="luz"
   slides='[
+    {"mob": "25-1.mp4", "poster": "", "title": ""},
+    {"mob": "25-2.mp4", "poster": "", "title": ""},
+    {"mob": "25-3.mp4", "poster": "", "title": ""},
+
     {"mob": "24-12.mp4", "poster": "", "title": ""},
     {"mob": "24-a.mp4", "poster": "", "title": "La Navidad del Vaticano a travéz del arte"},
     {"mob": "24-b.mp4", "poster": "", "title": ""},
@@ -1530,6 +1534,10 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   background-dim="0.2"
   background-radius="20px">
  
+  <video-card-gold video="./asantos/25dic_mob.mp4" poster="./asantos/25dic_mob.webp"
+    badge="25 de Diciembre" titulo="Qué dice la Biblia?"
+    ></video-card-gold> 
+
   <video-card-gold video="./asantos/23dic_mob.mp4" poster="./asantos/23dic_mob.webp"
     badge="23 de Diciembre" titulo="San Juan Cancio"
     video-desktop="https://youtu.be/WhWoS310PNg" poster-desktop="./asantos/23dic_desk.webp"
@@ -1578,12 +1586,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 
 
-<video-glass-frame desktop="https://youtu.be/zMpDK0dmEtc"
- theme="christmas"
-  snow="off"    
-  decor="off" 
-  captions="off"
-></video-glass-frame>
+
 
  <!-- <video-glass-frame
        desktop="https://youtu.be/zMpDK0dmEtc" 
@@ -1614,17 +1617,15 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
       logo-duracion="4">
 </video-gold-special> -->
 
-
-
 <!-- TRAD  biblioteca 1   frame="./trad/biblia4.png" -->
 
  <div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
 
 <video-frame-navidad
-  frame="./trad/marco_navideno2-opt.webp"
+  frame="./trad/biblia4.png"
   video-offset-y="2.5"
       video-offset-x=".3"
-  video="./trad/aure.mp4"
+  video="./trad/bird.mp4"
   poster=""
   autoplay
   loop
@@ -1637,26 +1638,42 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 ></video-frame-navidad>
 
 <video-frame-navidad
-  frame="./trad/marco_navideno2-opt.webp"
+  frame="./trad/biblia4.png"
   video-offset-y="2.5"
       video-offset-x=".3"
-  video="./trad/trad12dic.mp4"
+  video="./trad/snoopy.mp4"
   poster=""
   autoplay
   loop
   zoom
-  hide-mobile
+
   zoom-bg="./fondo.jpg"
   zoom-float="./candy.png ./vela.png"
   zoom-float-count="12"
 
 ></video-frame-navidad>
 
-     <video-frame-navidad
-  frame="./trad/marco_navideno2-opt.webp"
+<video-frame-navidad
+  frame="./trad/biblia4.png"
   video-offset-y="2.5"
       video-offset-x=".3"
-  video="./trad/trad8dic.mp4"
+  video="./trad/disney.mp4"
+  poster=""
+  autoplay
+  loop
+  zoom
+
+  zoom-bg="./fondo.jpg"
+  zoom-float="./candy.png ./vela.png"
+  zoom-float-count="12"
+
+></video-frame-navidad>
+
+<!-- <video-frame-navidad
+  frame="./trad/biblia4.png"
+  video-offset-y="2.5"
+      video-offset-x=".3"
+  video="./trad/jesus.mp4"
   poster=""
   autoplay
   loop
@@ -1665,11 +1682,16 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   zoom-bg="./fondo.jpg"
   zoom-float="./candy.png ./vela.png"
   zoom-float-count="12"
+
+></video-frame-navidad> -->
+
 
 ></video-frame-navidad>
 
 
 </div>
+
+
 
 
 
@@ -1746,20 +1768,40 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 <!-- display:none -->
 <div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
 
-
-  
  <video-frame-navidad
   zoom
   zoom-float="./navidad/candy-opt.webp ./navidad/vela-opt.webp"
   zoom-bg-mobile="./navidad/fondo_mob-opt.webp" zoom-bg-desktop="./navidad/fondo_desk-opt.webp"
   frame="./navidad/cartoon.webp"
-  video="./trad/navi-4-12.mp4"
+  video="./trad/24-25.mp4"
   poster=""
   autoplay
   loop
 ></video-frame-navidad>
 
  <video-frame-navidad
+  zoom
+  zoom-float="./navidad/candy-opt.webp ./navidad/vela-opt.webp"
+  zoom-bg-mobile="./navidad/fondo_mob-opt.webp" zoom-bg-desktop="./navidad/fondo_desk-opt.webp"
+  frame="./navidad/cartoon.webp"
+  video="./trad/navtree.mp4"
+  poster=""
+  autoplay
+  loop
+></video-frame-navidad>
+  
+ <video-frame-navidad
+  zoom
+  zoom-float="./navidad/candy-opt.webp ./navidad/vela-opt.webp"
+  zoom-bg-mobile="./navidad/fondo_mob-opt.webp" zoom-bg-desktop="./navidad/fondo_desk-opt.webp"
+  frame="./navidad/cartoon.webp"
+  video="./trad/24-25b.mp4"
+  poster=""
+  autoplay
+  loop
+></video-frame-navidad>
+
+ <!-- <video-frame-navidad
   zoom
   zoom-float="./navidad/candy-opt.webp ./navidad/vela-opt.webp"
   zoom-bg-mobile="./navidad/fondo_mob-opt.webp" zoom-bg-desktop="./navidad/fondo_desk-opt.webp"
@@ -1783,7 +1825,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   titulo=""
   loop
  hide-mobile
-></video-frame-navidad>
+></video-frame-navidad> -->
 </div>   
 
 
@@ -1821,6 +1863,63 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
 
 
+<!-- TRAD  biblioteca 1    frame="./trad/marco_navideno2-opt.webp -->
+
+ <div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
+
+<video-frame-navidad
+  frame="./trad/marco_navideno2-opt.webp"
+  video-offset-y="2.5"
+      video-offset-x=".3"
+  video="./trad/toon-25dic.mp4"
+  poster=""
+  autoplay
+  loop
+  zoom
+
+  zoom-bg="./fondo.jpg"
+  zoom-float="./candy.png ./vela.png"
+  zoom-float-count="12"
+
+></video-frame-navidad>
+
+<video-frame-navidad
+  frame="./trad/marco_navideno2-opt.webp"
+  video-offset-y="2.5"
+      video-offset-x=".3"
+  video="./trad/aure.mp4"
+  poster=""
+  autoplay
+  loop
+  zoom
+
+  zoom-bg="./fondo.jpg"
+  zoom-float="./candy.png ./vela.png"
+  zoom-float-count="12"
+
+></video-frame-navidad>
+
+<video-frame-navidad
+  frame="./trad/marco_navideno2-opt.webp"
+  video-offset-y="2.5"
+      video-offset-x=".3"
+  video="./trad/trad12dic.mp4"
+  poster=""
+  autoplay
+  loop
+  zoom
+  hide-mobile
+  zoom-bg="./fondo.jpg"
+  zoom-float="./candy.png ./vela.png"
+  zoom-float-count="12"
+
+></video-frame-navidad>
+
+
+></video-frame-navidad>
+
+
+</div>
 
   
 
@@ -1894,7 +1993,12 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 <!-- </div>   -->
 
 
-
+<video-glass-frame desktop="https://youtu.be/zMpDK0dmEtc"
+ theme="christmas"
+  snow="off"    
+  decor="off" 
+  captions="off"
+></video-glass-frame>
 
 
 

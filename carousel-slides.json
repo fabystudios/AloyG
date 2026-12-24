@@ -38,18 +38,18 @@
     }
   },
    {
-    "id": "noche buena",
+    "id": "navidad",
     "position": 1,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
     "desktop": {
       "type": "image",
-      "src": "./slides2/nochebuena_desk.webp"
+      "src": "./slides2/navidad_desk.webp"
     },
     "mobile": {
       "type": "image",
-      "src": "./slides2/nochebuena_mob.webp"
+      "src": "./slides2/navidad_mob.webp"
     }
   },      
  {
