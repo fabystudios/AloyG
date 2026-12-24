@@ -177,7 +177,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=2" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=2"></script>
+  <script src="js/carga-componentes.js?v=3"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -1453,6 +1453,34 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                png-count="2" png-height="46px"
                >
 </section-title>
+
+
+<!-- ═══ PESEBRE VIVIENTE (23 de diciembre) ═══
+     Fotos: pesebre/ (grandes, para el zoom) y pesebre/m/ (livianas, para el carrusel).
+     Para sacar o cambiar fotos, editar "fotos" en cada escena. Ayuda: comentario inicial de components/pesebre-viviente.js -->
+<pesebre-viviente
+  titulo="Pesebre Viviente"
+  subtitulo="23 de diciembre en nuestra parroquia"
+  base-path="./pesebre/"
+  base-path-chica="./pesebre/m/"
+  adornos="./pesebre/adornos/"
+  segundos="5"
+  escenas='[
+    {"titulo":"Belén en Villa Elisa","texto":"Por una tarde, el frente de nuestra parroquia fue Belén.","fotos":["01-portada.webp"]},
+    {"titulo":"La Anunciación","texto":"El ángel le trae a María la noticia más grande, y ella dice que sí.","cita":"Lucas 1, 26-38","fx":"plumas","fotos":["02-anunciacion.webp"]},
+    {"titulo":"María visita a Isabel","texto":"Dos mamás que esperan, y un abrazo lleno de alegría.","cita":"Lucas 1, 39-45","fotos":["03-visitacion.webp","04-abrazo.webp"]},
+    {"titulo":"El sueño de José","texto":"Un ángel le habla mientras duerme: no tengas miedo.","cita":"Mateo 1, 18-25","fotos":["05-sueno-jose.webp"]},
+    {"titulo":"El edicto del César","texto":"Todos deben ir a anotarse, cada uno a su ciudad.","cita":"Lucas 2, 1-3","fotos":["06-edicto.webp"]},
+    {"titulo":"No había lugar para ellos","texto":"Llegan cansados a Belén y golpean puerta por puerta.","cita":"Lucas 2, 4-7","fotos":["07-camino.webp","08-posada.webp","09-puerta.webp"]},
+    {"titulo":"¡Nació Jesús!","texto":"En la sencillez de un pesebre, Dios se hace niño.","cita":"Lucas 2, 7","fx":"fiesta","casa":"pesebre","fotos":["10-nacimiento.webp","11-jose-maria-nino.webp"]},
+    {"titulo":"Los ángeles hacen fiesta","texto":"El cielo baila alrededor del Niño.","cita":"Lucas 2, 13-14","fx":"plumas","fotos":["12-angeles.webp"]},
+    {"titulo":"Llegan los pastores","texto":"Siguen la luz, encuentran al Niño y se arrodillan.","cita":"Lucas 2, 15-20","fx":"estrellas","fotos":["13-estrella.webp","14-pastores.webp","15-pastores-adoran.webp","16-pastorcitos.webp","17-ninos.webp"]},
+    {"titulo":"Los Reyes de Oriente","texto":"Vienen de lejos con sus regalos para adorarlo.","cita":"Mateo 2, 1-12","fx":"estrellas","fotos":["18-reyes-llegan.webp","19-reyes-adoran.webp"]},
+    {"titulo":"La Sagrada Familia","texto":"Jesús, María y José, en el centro de todo.","fotos":["20-sagrada-familia.webp","21-jose-nino.webp","22-familia.webp"]},
+    {"titulo":"Una comunidad en fiesta","texto":"Gracias a todos los que actuaron, ayudaron, aplaudieron y compartieron la mesa.","fx":"fiesta","casa":"iglesia","fotos":["23-todos.webp","24-comunidad.webp","25-mesa.webp"]}
+  ]'
+></pesebre-viviente>
+<!-- ═══ Fin Pesebre Viviente ═══ -->
 
 <!-- <video-deck-gold  spread="1.2" card-width="min(260px, 54vw)">
 
