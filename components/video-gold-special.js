@@ -875,12 +875,13 @@ class VideoGoldSpecial extends HTMLElement {
     } else if (video) {
       // mp4 — con poster: solo la imagen, el video no se descarga hasta el play
       //       sin poster: primer frame del mp4 vía metadatos (preload="metadata")
-      // mixto: el poster va en una capa propia, porque el video tiene otra proporción
+      // El poster va en una capa propia (no en el atributo poster del <video>):
+      // así puede volver a verse al cerrar el modal
       this._videoWrap.classList.toggle('mixto', mixto);
       this._videoWrap.innerHTML = `
         ${mixto ? '<div class="mix-fondo"></div>' : ''}
-        <video id="vid" data-src="${video}" ${poster && !mixto ? `poster="${poster}"` : ''} loop playsinline></video>
-        ${mixto ? `<img class="mix-poster" src="${poster}" alt="" />` : ''}
+        <video id="vid" data-src="${video}" loop playsinline></video>
+        ${poster ? `<img class="mix-poster" src="${poster}" alt="" />` : ''}
         <div class="overlay"></div>
         <button class="play-btn" id="playBtn" aria-label="Reproducir / Pausar">
           <span class="play-icon" id="playIcon"></span>
@@ -892,6 +893,8 @@ class VideoGoldSpecial extends HTMLElement {
 
       if (mixto) {
         this._videoWrap.querySelector('.mix-fondo').style.backgroundImage = `url("${poster}")`;
+      }
+      if (poster) {
         // El poster se va recién cuando el video ya tiene imagen; vuelve al cerrar el modal
         const vid = this._shadow.getElementById('vid');
         vid.addEventListener('playing', () => this._videoWrap.classList.add('viendo'));

@@ -41,7 +41,7 @@
     'semana-santa-programa':   './components/semana-santa-programa.js',
     'parroquia-nosotros':      './components/parroquia-nosotros.js?v=2',
     'video-gold-special-flot': './components/video-gold-special-flot.js',
-    'video-gold-special':      './components/video-gold-special.js?v=2',
+    'video-gold-special':      './components/video-gold-special.js?v=3',
     'comunicado-card':         './components/comunicado-card.js',
     'youtube-glass-card':      './components/youtube-glass-card.js',
     'ramos-expo':              './components/ramos-expo.js',
