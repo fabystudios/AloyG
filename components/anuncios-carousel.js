@@ -36,6 +36,14 @@
      SUBTÍTULO: "subtitulo" y, opcional, "subtitulo-mobile" (hasta 768px).
      Si "subtitulo-mobile" no está, en móvil se usa "subtitulo". Si está
      vacío (subtitulo-mobile=""), en móvil no se muestra subtítulo.
+     VISOR AMPLIADO (imágenes):
+       · Tocar / hacer clic en la imagen oculta TODOS los controles (queda
+         solo la X); otro toque los devuelve.
+       · Zoom directo: pellizco o doble toque en el celular; rueda o doble
+         clic en la compu (también teclas + - 0). Con zoom, se arrastra.
+       · Arriba a la derecha, dos interruptores independientes: flechas del
+         carrusel (arranca encendido) y barras de zoom/mover (arranca
+         apagado). Las barras de mover solo aparecen si hay zoom.
      TEMAS (atributo "tema"): gala (por defecto) · violeta · dorado · azul ·
      rosa · esmeralda · sereno.
        · "gala": azul de la parroquia con filete dorado, afiches enmarcados
@@ -514,43 +522,90 @@
         .ac-lb-hslider-thumb { width: 26px; height: 26px; }
       }
 
-      /* ── SWITCHES DEL LIGHTBOX (solo mobile y celular horizontal) ──
-         Dos interruptores independientes, apilados arriba al centro:
-           · "Carrusel"    → botones anterior / siguiente
-           · "Zoom / mover" → sliders de zoom y desplazamiento
-         En desktop no existen. Las reglas "off" viven dentro del mismo
-         media query para que, si se rota o agranda la ventana, desktop
-         nunca quede sin controles. */
-      .ac-lb-switches { display: none; }
-      @media (max-width: 768px), (orientation: landscape) and (max-height: 600px) {
-        .ac-lb-switches {
-          position: fixed; top: 1.2rem; left: 50%; transform: translateX(-50%); z-index: 12;
-          display: flex; flex-direction: column; align-items: stretch; gap: 6px;
-        }
-        .ac-lb-ctrl-switch {
-          display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0;
-          padding: 0.3rem 0.4rem 0.3rem 0.8rem; border-radius: 999px;
-          background: rgba(0,0,0,0.52); border: 1px solid rgba(255,255,255,0.28);
-          backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-          color: rgba(255,255,255,0.88); font-family: inherit; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.3px; line-height: 1;
-          white-space: nowrap; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
-        }
-        .ac-lb-ctrl-switch:focus-visible { box-shadow: 0 0 0 3px var(--ac-card-glow, rgba(140,80,255,0.45)); }
-        .ac-lb-ctrl-switch-track {
-          position: relative; flex-shrink: 0; width: 40px; height: 22px; border-radius: 999px;
-          background: rgba(255,255,255,0.28); transition: background 0.25s ease;
-        }
-        .ac-lb-ctrl-switch-knob {
-          position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
-          background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.45); transition: transform 0.25s ease;
-        }
-        .ac-lb-ctrl-switch[aria-checked="true"] .ac-lb-ctrl-switch-track { background: var(--ac-accent-1, #8c50ff); }
-        .ac-lb-ctrl-switch[aria-checked="true"] .ac-lb-ctrl-switch-knob { transform: translateX(18px); }
-
-        .ac-lightbox.ac-lb-nav-off .ac-lb-nav-btn,
-        .ac-lightbox.ac-lb-zoom-off .ac-lb-controls,
-        .ac-lightbox.ac-lb-zoom-off .ac-lb-hcontrols { opacity: 0; visibility: hidden; pointer-events: none; }
+      /* ── INTERRUPTORES DEL VISOR ──
+         Dos botones chicos e independientes, al lado de la X:
+           · flechas → botones anterior / siguiente
+           · lupa    → barras de zoom y desplazamiento
+         Encendido = color del tema; apagado = tachado y tenue. */
+      .ac-lb-switches { position: fixed; top: 1.2rem; right: calc(1.2rem + 50px + 12px); z-index: 13; height: 50px; display: flex; align-items: center; gap: 8px; }
+      .ac-lb-ctrl-switch {
+        position: relative; width: 44px; height: 44px; padding: 0; margin: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        background: rgba(8,14,34,0.72); border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.8);
+        cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background 0.2s ease, color 0.2s ease;
       }
+      .ac-lb-ctrl-switch svg { width: 22px; height: 22px; display: block; }
+      .ac-lb-ctrl-switch::after { content: ''; position: absolute; left: 9px; right: 9px; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: currentColor; box-shadow: 0 0 0 1.5px rgba(8,14,34,0.9); transform: rotate(-45deg); }
+      .ac-lb-ctrl-switch[aria-checked="true"] { background: var(--ac-accent-1,#8c50ff); border-color: rgba(255,255,255,0.65); color: #14213d; }
+      .ac-lb-ctrl-switch[aria-checked="true"]::after { display: none; }
+      .ac-lb-ctrl-switch:hover { border-color: #fff; }
+      .ac-lb-ctrl-switch:focus-visible { box-shadow: 0 0 0 3px #fff; }
+
+      /* fondo oscuro: antes eran blancas translúcidas y sobre un afiche claro no se veían */
+      .ac-lb-vslider, .ac-lb-hslider { background: rgba(8,14,34,0.72); }
+      .ac-lb-controls, .ac-lb-hcontrols, .ac-lb-nav-btn, .ac-lb-switches, .ac-lb-caption, .ac-lb-info, .ac-lb-audio { transition: opacity 0.22s ease, visibility 0.22s, background 0.22s, transform 0.22s, box-shadow 0.22s; }
+      /* interruptor apagado · sin zoom no hay nada que mover · imagen limpia */
+      .ac-lb-nav-btn.ac-lb-end,
+      .ac-lightbox.ac-lb-nav-off .ac-lb-nav-btn,
+      .ac-lightbox.ac-lb-zoom-off .ac-lb-controls,
+      .ac-lightbox.ac-lb-zoom-off .ac-lb-hcontrols,
+      .ac-lightbox:not(.ac-lb-zoomed) .ac-lb-hcontrols,
+      .ac-lightbox.ac-lb-clean :is(.ac-lb-nav-btn, .ac-lb-controls, .ac-lb-hcontrols, .ac-lb-switches, .ac-lb-caption, .ac-lb-info, .ac-lb-audio) { opacity: 0 !important; visibility: hidden; pointer-events: none !important; }
+      .ac-lightbox:not(.ac-lb-zoomed) .ac-lb-pan-vslider { display: none; }
+      .ac-lb-caption:empty { display: none; }
+
+      /* la imagen recibe los gestos (el navegador no debe interpretarlos) */
+      .ac-lightbox:not(.ac-lb-is-video) .ac-lb-img-wrap { touch-action: none; user-select: none; -webkit-user-select: none; }
+      .ac-lb-img { cursor: zoom-in; -webkit-user-drag: none; }
+      .ac-lb-zoomed .ac-lb-img { cursor: grab; }
+      .ac-lb-dragging .ac-lb-img { cursor: grabbing; transition: opacity 0.22s ease; }
+
+      /* ── TACHUELAS DEL VISOR ──
+         Misma pieza que los botones del carrusel: el botón es el aro de metal
+         y ::before la cabeza abovedada con su brillo. Toman los colores del
+         tema; la X usa los suyos (rojo). */
+      .ac-lb-close { --ac-btn-1: #e5383b; --ac-btn-2: #a4161a; --ac-btn-3: #ff9a94; --ac-btn-shadow: #5c0a0d; --ac-btn-icon: #fff; --ac-btn-icon-edge: rgba(0,0,0,0.55); }
+      .ac-lightbox :is(.ac-lb-nav-btn, .ac-lb-ctrl-switch, .ac-lb-close, .ac-lb-vslider-btn) {
+        border: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ac-btn-icon,#fff);
+        background: linear-gradient(145deg, var(--ac-btn-3,#a78bfa) 0%, var(--ac-btn-2,#6d28d9) 38%, var(--ac-btn-shadow,#3b0764) 72%, var(--ac-btn-1,#8b5cf6) 100%);
+        box-shadow: inset 0 1px 1px rgba(255,255,255,0.55), inset 0 -1px 1px rgba(0,0,0,0.45), 1px 2px 2px rgba(0,0,0,0.55), 3px 6px 11px rgba(0,0,0,0.5);
+      }
+      .ac-lightbox .ac-lb-vslider-btn { position: relative; box-shadow: inset 0 1px 1px rgba(255,255,255,0.5), 1px 2px 3px rgba(0,0,0,0.6); }
+      .ac-lightbox :is(.ac-lb-nav-btn, .ac-lb-ctrl-switch, .ac-lb-close, .ac-lb-vslider-btn)::before {
+        content: ''; position: absolute; inset: 9%; border-radius: 50%; z-index: -1;
+        background:
+          radial-gradient(ellipse 34% 21% at 40% 23%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.36) 48%, rgba(255,255,255,0) 100%),
+          radial-gradient(circle at 36% 28%, var(--ac-btn-3,#a78bfa) 0%, var(--ac-btn-1,#8b5cf6) 34%, var(--ac-btn-2,#6d28d9) 74%, var(--ac-btn-shadow,#3b0764) 104%);
+        box-shadow: 1px 3px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,0,0,0.28), inset 2px 2px 3px rgba(255,255,255,0.32), inset -2px -3px 6px rgba(0,0,0,0.32);
+        transition: transform 0.16s cubic-bezier(0.34,1.4,0.64,1), box-shadow 0.16s ease, filter 0.2s ease;
+      }
+      /* contexto propio: la cabeza (z-index -1) queda sobre el aro y debajo del ícono */
+      .ac-lightbox :is(.ac-lb-nav-btn, .ac-lb-ctrl-switch, .ac-lb-close, .ac-lb-vslider-btn) { isolation: isolate; }
+      .ac-lightbox :is(.ac-lb-nav-btn, .ac-lb-ctrl-switch, .ac-lb-close) svg { filter: drop-shadow(0 1px 0 var(--ac-btn-icon-edge, rgba(0,0,0,0.55))); }
+      .ac-lightbox .ac-lb-nav-btn svg { width: 50%; height: 50%; }
+      .ac-lightbox .ac-lb-close:is(:hover, :focus-visible) { transform: none; }
+      .ac-lightbox :is(.ac-lb-nav-btn, .ac-lb-ctrl-switch, .ac-lb-close, .ac-lb-vslider-btn):hover::before { filter: brightness(1.12); transform: scale(1.04); }
+      .ac-lightbox :is(.ac-lb-nav-btn, .ac-lb-ctrl-switch, .ac-lb-close, .ac-lb-vslider-btn):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+      .ac-lightbox :is(.ac-lb-nav-btn, .ac-lb-ctrl-switch, .ac-lb-close, .ac-lb-vslider-btn):active::before {
+        transform: scale(0.92); filter: brightness(0.94);
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.4), inset 2px 3px 7px rgba(0,0,0,0.45), inset -1px -1px 2px rgba(255,255,255,0.2);
+      }
+      /* interruptor apagado: tachuela de acero oscuro, clavada a fondo */
+      .ac-lightbox .ac-lb-ctrl-switch[aria-checked="false"] { --ac-btn-1: #55607a; --ac-btn-2: #2b3449; --ac-btn-3: #8c98b3; --ac-btn-shadow: #10172a; color: #fff; --ac-btn-icon-edge: rgba(0,0,0,0.6); }
+      .ac-lightbox .ac-lb-ctrl-switch[aria-checked="false"]::before { transform: scale(0.93); box-shadow: 0 0 0 1px rgba(0,0,0,0.4), inset 2px 3px 6px rgba(0,0,0,0.45); }
+      .ac-lb-ctrl-switch::after { box-shadow: 0 0 0 1.5px #2b3449; }
+      /* perillas de las barras: perla con volumen */
+      .ac-lightbox :is(.ac-lb-vslider-thumb, .ac-lb-hslider-thumb) {
+        border: none; background: radial-gradient(circle at 36% 28%, #fff 0%, #f1f4fa 42%, #b9c3d6 100%);
+        box-shadow: 1px 3px 6px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,0,0,0.25), inset 1px 1px 2px #fff, inset -2px -3px 4px rgba(40,55,90,0.28);
+      }
+
+      /* ayuda breve al abrir el visor por primera vez */
+      .ac-lb-hint {
+        position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%); z-index: 14; pointer-events: none; opacity: 0;
+        width: max-content; max-width: 88vw; box-sizing: border-box; padding: 0.6rem 1.1rem; border-radius: 14px; text-align: center;
+        background: rgba(8,14,34,0.9); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 0.86rem; line-height: 1.35; font-weight: 600; transition: opacity 0.3s ease;
+      }
+      .ac-lb-hint.show { opacity: 1; }
 
       /* ── AUDIO (botón indicador en tarjeta y en visor) ── */
       .ac-audio-btn {
@@ -1104,21 +1159,20 @@
           <div class="ac-dots">${dotsHTML}</div>
         </div>
 
-        <div class="ac-lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada del afiche">
+        <div class="ac-lightbox ac-lb-zoom-off" role="dialog" aria-modal="true" aria-label="Vista ampliada del afiche">
           <div class="ac-lb-backdrop"></div>
           <button class="ac-lb-close" aria-label="Cerrar">${closeIcon}</button>
           <a class="ac-lb-info ac-lb-info-hidden" href="#" target="_blank" rel="noopener noreferrer" aria-label="Más información">${infoIcon}</a>
           <button type="button" class="ac-audio-btn ac-lb-audio ac-lb-audio-hidden" aria-pressed="false" aria-label="Reproducir audio" title="Audio">${audioIcons}</button>
           <div class="ac-lb-switches">
-            <button type="button" class="ac-lb-ctrl-switch" data-ctrl="nav" role="switch" aria-checked="true" aria-label="Mostrar u ocultar botones anterior y siguiente">
-              <span class="ac-lb-ctrl-switch-label">Carrusel</span>
-              <span class="ac-lb-ctrl-switch-track" aria-hidden="true"><span class="ac-lb-ctrl-switch-knob"></span></span>
+            <button type="button" class="ac-lb-ctrl-switch" data-ctrl="nav" role="switch" aria-checked="true" aria-label="Flechas anterior y siguiente" title="Mostrar u ocultar las flechas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8.5 6 2.5 12 8.5 18"/><polyline points="15.5 6 21.5 12 15.5 18"/></svg>
             </button>
-            <button type="button" class="ac-lb-ctrl-switch" data-ctrl="zoom" role="switch" aria-checked="true" aria-label="Mostrar u ocultar controles de zoom y desplazamiento">
-              <span class="ac-lb-ctrl-switch-label">Zoom / mover</span>
-              <span class="ac-lb-ctrl-switch-track" aria-hidden="true"><span class="ac-lb-ctrl-switch-knob"></span></span>
+            <button type="button" class="ac-lb-ctrl-switch" data-ctrl="zoom" role="switch" aria-checked="false" aria-label="Barras de zoom y desplazamiento" title="Mostrar u ocultar las barras de zoom">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><line x1="21" y1="21" x2="15.8" y2="15.8"/><line x1="10.5" y1="7.8" x2="10.5" y2="13.2"/><line x1="7.8" y1="10.5" x2="13.2" y2="10.5"/></svg>
             </button>
           </div>
+          <div class="ac-lb-hint" role="status"></div>
           <div class="ac-lb-inner">
             <div class="ac-lb-nav-row">
               <button class="ac-lb-nav-btn ac-lb-prev" aria-label="Afiche anterior">${chevronL}</button>
@@ -1140,7 +1194,7 @@
               <button type="button" class="ac-lb-vslider-btn" data-delta="0.25" aria-label="Acercar">+</button>
               <div class="ac-lb-vslider-track">
                 <div class="ac-lb-vslider-fill"></div>
-                <div class="ac-lb-vslider-thumb" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-label="Zoom"><img src="${this._zoomIcon}" alt="" /></div>
+                <div class="ac-lb-vslider-thumb" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-label="Zoom"><img src="${this._zoomIcon}" alt="" /></div>
               </div>
               <button type="button" class="ac-lb-vslider-btn" data-delta="-0.25" aria-label="Alejar">−</button>
             </div>
@@ -1186,7 +1240,15 @@
       this.querySelectorAll('.ac-dot').forEach((dot, i) => dot.addEventListener('click', () => this.goTo(i)));
 
       this.querySelector('.ac-lb-backdrop').addEventListener('click', () => this.closeLightbox());
-      this.querySelector('.ac-lb-close').addEventListener('click', () => this.closeLightbox());
+      const closeBtn = this.querySelector('.ac-lb-close');
+      closeBtn.addEventListener('click', () => this.closeLightbox());
+      /* en táctil cierra al soltar el dedo, sin esperar el "click", que el navegador
+         puede descartar si viene pegado a otro gesto; preventDefault evita el click doble */
+      closeBtn.addEventListener('touchend', (e) => {
+        const t = e.changedTouches[0], r = closeBtn.getBoundingClientRect();
+        if (t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom) return;
+        e.preventDefault(); e.stopPropagation(); this.closeLightbox();
+      });
       this.querySelector('.ac-lb-prev').addEventListener('click', (e) => { e.stopPropagation(); this.lbPrev(); });
       this.querySelector('.ac-lb-next').addEventListener('click', (e) => { e.stopPropagation(); this.lbNext(); });
       this.querySelector('.ac-lightbox').addEventListener('click', () => this.closeLightbox());
@@ -1214,8 +1276,8 @@
       const panXRoot = this.querySelector('.ac-lb-hslider');
       if (zoomRoot) {
         this._zoomVSlider = this._setupVSlider(zoomRoot, {
-          min: 1, max: 3, value: 1,
-          onChange: (v) => { this._lbZoom = v; this._applyLbTransform(); }
+          min: 1, max: 4, value: 1,
+          onChange: (v) => { this._zoomLbAt(v, 0, 0); }
         });
       }
       if (panRoot) {
@@ -1238,6 +1300,11 @@
         const onVideo = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('ac-lb-video');
         if (!onVideo && e.key === 'ArrowLeft') this.lbPrev();
         if (!onVideo && e.key === 'ArrowRight') this.lbNext();
+        if (!this._lb().classList.contains('ac-lb-is-video')) {
+          if (e.key === '+' || e.key === '=') this._zoomLbAt(this._lbZoom + 0.5, 0, 0);
+          if (e.key === '-') this._zoomLbAt(this._lbZoom - 0.5, 0, 0);
+          if (e.key === '0') this._zoomLbAt(1, 0, 0);
+        }
       };
       document.addEventListener('keydown', this._keyHandler);
 
@@ -1255,7 +1322,8 @@
       /* arrastrar sobre el video (barra de progreso, volumen) no cambia de slide */
       lbInner.addEventListener('touchstart', (e) => {
         lbSwipeX = e.touches[0].clientX;
-        lbSwipeSkip = !!(e.target.closest && e.target.closest('.ac-lb-video'));
+        lbSwipeSkip = !!(e.target.closest && e.target.closest('.ac-lb-video'))
+          || e.touches.length > 1 || this._lbZoom > 1; /* pellizcar o mover la imagen ampliada tampoco */
       }, { passive: true });
       lbInner.addEventListener('touchend', (e) => {
         if (lbSwipeSkip) return;
@@ -1263,7 +1331,10 @@
         if (Math.abs(d) > 45) d > 0 ? this.lbNext() : this.lbPrev();
       });
 
+      this._bindLbGestures();
+
       window.addEventListener('resize', () => {
+        if (this._lbOpen) this._applyLbTransform();
         const mi = this._maxIndex();
         if (this._current > mi) this._current = mi;
         this._updateTrack(false);
@@ -1473,7 +1544,9 @@
       this._stopAudio();
       this._stopAmbientEffect();
       const lb = this._lbEl || document.querySelector('.ac-lightbox');
-      if (lb) lb.classList.remove('open');
+      if (this._cancelLbTap) this._cancelLbTap();
+      this._hideLbHint();
+      if (lb) lb.classList.remove('open', 'ac-lb-clean');
       const lbv = lb && lb.querySelector('.ac-lb-video');
       if (lbv) { lbv.pause(); lbv.removeAttribute('src'); lbv.load(); }
       if (lb && this._lbPlaceholder && this._lbPlaceholder.parentElement) {
@@ -1497,8 +1570,7 @@
     /* Switches del lightbox (mobile). which = 'nav' | 'zoom'; on = mostrar.
          nav  → botones anterior / siguiente
          zoom → sliders de zoom y desplazamiento (vertical y horizontal)
-       Al apagar "zoom" se vuelve a 1x y sin desplazamiento, porque con la
-       imagen agrandada y sin sliders no habría cómo recorrerla.
+       Apagar "zoom" no cambia la ampliación: se sigue moviendo con el dedo.
        El gesto de deslizar el dedo para cambiar de afiche sigue activo. */
     _setLbControls(which, on) {
       const lb = this._lb();
@@ -1506,14 +1578,6 @@
       lb.classList.toggle('ac-lb-' + which + '-off', !on);
       const sw = lb.querySelector('.ac-lb-ctrl-switch[data-ctrl="' + which + '"]');
       if (sw) sw.setAttribute('aria-checked', on ? 'true' : 'false');
-      if (which === 'zoom' && !on) {
-        this._lbZoom = 1; this._lbPan = 0; this._lbPanX = 0;
-        if (this._zoomVSlider) this._zoomVSlider.setVal(1);
-        if (this._panVSlider) this._panVSlider.setVal(0);
-        if (this._panHSlider) this._panHSlider.setVal(0);
-        const img = this._lb('.ac-lb-img');
-        if (img) img.style.transform = '';
-      }
     }
 
     _lb(sel) {
@@ -1625,30 +1689,138 @@
       return { setVal: (v) => setVal(v, false) };
     }
 
-    /* Combina zoom + desplazamiento vertical en una sola transformación.
-       El paneo se calcula en base a cuánto "sobra" de imagen respecto
-       del recuadro visible, así solo tiene efecto real cuando la
-       imagen ya está agrandada (a zoom 1x no hay nada que recorrer). */
+    /* Cuánto se puede mover la imagen (px, para cada lado) con ese zoom. Se
+       calcula con el tamaño real del afiche dentro del recuadro, sin contar
+       las franjas vacías que deja "object-fit: contain". */
+    _lbLimits(scale) {
+      const img = this._lb('.ac-lb-img'), wrap = this._lb('.ac-lb-img-wrap');
+      const bw = img.offsetWidth, bh = img.offsetHeight;
+      const nw = img.naturalWidth || bw, nh = img.naturalHeight || bh;
+      const k = Math.min(bw / nw, bh / nh) || 1;
+      const over = (a, b) => (a - b > 1 ? (a - b) / 2 : 0);   /* menos de 1px es redondeo */
+      return { x: over(nw * k * scale, wrap.clientWidth), y: over(nh * k * scale, wrap.clientHeight) };
+    }
+
+    /* Aplica zoom + desplazamiento. _lbPan y _lbPanX van de -1 a 1 (de un
+       borde al otro), que es lo que muestran las barras. */
     _applyLbTransform() {
       const img = this._lb('.ac-lb-img');
-      const wrap = this._lb('.ac-lb-img-wrap');
       if (!img) return;
       const scale = this._lbZoom || 1;
-      img.style.transform = scale === 1 ? '' : `scale(${scale})`;
-      if (!wrap) return;
-      requestAnimationFrame(() => {
-        const imgRect = img.getBoundingClientRect();
-        const wrapRect = wrap.getBoundingClientRect();
-        const overflowY = Math.max(0, imgRect.height - wrapRect.height);
-        const overflowX = Math.max(0, imgRect.width - wrapRect.width);
-        const maxScreenPanY = overflowY / 2;
-        const maxScreenPanX = overflowX / 2;
-        const screenPanY = (this._lbPan || 0) * maxScreenPanY;
-        const screenPanX = -(this._lbPanX || 0) * maxScreenPanX;
-        const localTy = scale ? screenPanY / scale : 0;
-        const localTx = scale ? screenPanX / scale : 0;
-        img.style.transform = (scale === 1 && !localTy && !localTx) ? '' : `scale(${scale}) translate(${localTx}px, ${localTy}px)`;
+      const lim = this._lbLimits(scale);
+      this._lb().classList.toggle('ac-lb-zoomed', scale > 1);
+      if (scale > 1) this._hideLbHint();
+      img.style.transform = scale === 1 ? '' :
+        `translate(${-(this._lbPanX || 0) * lim.x}px, ${(this._lbPan || 0) * lim.y}px) scale(${scale})`;
+    }
+
+    /* Deja la imagen corrida (tx, ty) px, sin pasarse de los bordes */
+    _panLbTo(tx, ty) {
+      const lim = this._lbLimits(this._lbZoom);
+      const clamp = (v) => Math.min(1, Math.max(-1, v));
+      this._lbPanX = lim.x ? clamp(-tx / lim.x) : 0;
+      this._lbPan = lim.y ? clamp(ty / lim.y) : 0;
+      if (this._panHSlider) this._panHSlider.setVal(this._lbPanX);
+      if (this._panVSlider) this._panVSlider.setVal(this._lbPan);
+      this._applyLbTransform();
+    }
+
+    /* Cambia el zoom dejando quieto el punto (fx, fy), medido desde el
+       centro del recuadro: se amplía justo lo que se está señalando. */
+    _zoomLbAt(z, fx, fy) {
+      const from = this._lbZoom || 1;
+      const to = Math.min(4, Math.max(1, z));
+      const lim = this._lbLimits(from);
+      const tx = -(this._lbPanX || 0) * lim.x, ty = (this._lbPan || 0) * lim.y;
+      this._lbZoom = to < 1.02 ? 1 : to;
+      if (this._zoomVSlider) this._zoomVSlider.setVal(this._lbZoom);
+      const r = this._lbZoom / from;
+      this._panLbTo(fx - (fx - tx) * r, fy - (fy - ty) * r);
+    }
+
+    /* Gestos sobre la imagen: toque = ocultar/mostrar controles, doble toque
+       y pellizco = zoom, arrastre = mover, rueda = zoom. */
+    _bindLbGestures() {
+      const wrap = this.querySelector('.ac-lb-img-wrap');
+      const lb = this.querySelector('.ac-lightbox');
+      const pts = new Map();
+      let moved = false, last = null, tapTimer = null, tapAt = null;
+      const isVideo = () => lb.classList.contains('ac-lb-is-video');
+      const rel = (x, y) => { const r = wrap.getBoundingClientRect(); return [x - r.left - r.width / 2, y - r.top - r.height / 2]; };
+      const snap = () => {
+        const a = [...pts.values()];
+        if (!a.length) return null;
+        const n = a.length, x = a.reduce((t, p) => t + p.x, 0) / n, y = a.reduce((t, p) => t + p.y, 0) / n;
+        return { n, x, y, d: n > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 };
+      };
+      this._cancelLbTap = () => { clearTimeout(tapTimer); tapTimer = null; tapAt = null; pts.clear(); lb.classList.remove('ac-lb-dragging'); };
+
+      wrap.addEventListener('dragstart', (e) => e.preventDefault());
+      wrap.addEventListener('pointerdown', (e) => {
+        if (isVideo() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        if (!pts.size) moved = false;
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+        if (pts.size > 1) moved = true;
+        try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+        last = snap();
       });
+      wrap.addEventListener('pointermove', (e) => {
+        const p = pts.get(e.pointerId);
+        if (!p) return;
+        p.x = e.clientX; p.y = e.clientY;
+        if (Math.hypot(p.x - p.x0, p.y - p.y0) > 8) moved = true;
+        if (!moved) return;
+        const now = snap();
+        if (now.n > 1 && last.d) {
+          lb.classList.add('ac-lb-dragging');
+          this._zoomLbAt(this._lbZoom * now.d / last.d, ...rel(now.x, now.y));
+        }
+        if (this._lbZoom > 1) {
+          lb.classList.add('ac-lb-dragging');
+          const lim = this._lbLimits(this._lbZoom);
+          this._panLbTo(-this._lbPanX * lim.x + now.x - last.x, this._lbPan * lim.y + now.y - last.y);
+        }
+        last = now;
+      });
+      const up = (e) => {
+        if (!pts.delete(e.pointerId)) return;
+        last = snap();
+        if (pts.size) return;
+        lb.classList.remove('ac-lb-dragging');
+        if (moved || e.type === 'pointercancel') return;
+        if (tapTimer && Math.hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) < 40) {
+          clearTimeout(tapTimer); tapTimer = null;                    /* doble toque */
+          this._zoomLbAt(this._lbZoom > 1 ? 1 : 2.5, ...rel(e.clientX, e.clientY));
+          return;
+        }
+        clearTimeout(tapTimer);
+        tapAt = { x: e.clientX, y: e.clientY };
+        tapTimer = setTimeout(() => { tapTimer = null; lb.classList.toggle('ac-lb-clean'); this._hideLbHint(); }, 280);
+      };
+      wrap.addEventListener('pointerup', up);
+      wrap.addEventListener('pointercancel', up);
+      wrap.addEventListener('wheel', (e) => {
+        if (isVideo()) return;
+        e.preventDefault();
+        this._zoomLbAt(this._lbZoom * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0022), ...rel(e.clientX, e.clientY));
+      }, { passive: false });
+    }
+
+    /* La ayuda se muestra una sola vez por visita, con la primera imagen */
+    _showLbHint() {
+      const el = this._lb('.ac-lb-hint');
+      if (!el || this._lbHintDone) return;
+      this._lbHintDone = true;
+      const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      el.textContent = touch ? 'Tocá la imagen para ocultar los botones. Pellizcá para ampliar.'
+        : 'Clic en la imagen para ocultar los botones. Doble clic o rueda para ampliar.';
+      el.classList.add('show');
+      this._lbHintTimer = setTimeout(() => this._hideLbHint(), 3600);
+    }
+    _hideLbHint() {
+      clearTimeout(this._lbHintTimer);
+      const el = this._lb('.ac-lb-hint');
+      if (el) el.classList.remove('show');
     }
 
     _renderLightboxSlide() {
@@ -1663,11 +1835,14 @@
       if (this._panVSlider) this._panVSlider.setVal(0);
       if (this._panHSlider) this._panHSlider.setVal(0);
       img.style.transform = '';
+      this._lb().classList.remove('ac-lb-zoomed');
+      if (this._cancelLbTap) this._cancelLbTap();
 
       /* imagen o video: el visor tiene un <img> y un <video>; se muestra uno */
       const lbVideo = this._lb('.ac-lb-video');
       const isVid = !!lbVideo && this._isVideoSrc(src);
       this._lb().classList.toggle('ac-lb-is-video', isVid);
+      if (isVid) { this._lb().classList.remove('ac-lb-clean'); this._hideLbHint(); } else this._showLbHint();
       if (lbVideo) {
         lbVideo.pause();
         if (!isVid) { lbVideo.removeAttribute('src'); lbVideo.removeAttribute('poster'); lbVideo.load(); }
@@ -1721,10 +1896,9 @@
       const n = this._slides.length;
       const prev = this._lb('.ac-lb-prev');
       const next = this._lb('.ac-lb-next');
-      prev.style.opacity = this._lbIndex === 0 ? '0.25' : '1';
-      prev.style.pointerEvents = this._lbIndex === 0 ? 'none' : 'auto';
-      next.style.opacity = this._lbIndex >= n - 1 ? '0.25' : '1';
-      next.style.pointerEvents = this._lbIndex >= n - 1 ? 'none' : 'auto';
+      /* en los extremos la flecha que no lleva a nada se oculta (conserva su lugar) */
+      prev.classList.toggle('ac-lb-end', this._lbIndex === 0);
+      next.classList.toggle('ac-lb-end', this._lbIndex >= n - 1);
     }
 
     /* ══════════════════════════════════════════
