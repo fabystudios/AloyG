@@ -85,7 +85,12 @@
  * │     ej: effect="stars floating-png glow-pulse"                           │
  * │  Valores:                                                               │
  * │    none, stars, bubbles, confetti, snow, rays,                          │
- * │    glow-pulse, aurora, floating-png, floating-svg                       │
+ * │    glow-pulse, aurora, floating-png, floating-svg,                      │
+ * │    comets  = estrellas fugaces                                          │
+ * │    gala    = título destacado: luz que recorre el borde, haces de luz,  │
+ * │              brillo dorado en las letras, ondas en el ícono, estrellas  │
+ * │              fugaces y papelitos al aparecer y al tocarlo. Queda mejor  │
+ * │              con theme="3d". No corre en los títulos livianos (lite).   │
  * ├─────────────────────────────────────────────────────────────────────────┤
  * │  ATRIBUTOS POR EFECTO                                                    │
  * ├─────────────────────────────────────────────────────────────────────────┤
@@ -218,6 +223,73 @@
         position: relative;
         z-index: 2;
       }
+
+      /* ═══════════════════════════════════════════════════════════════
+         EFECTO "gala"  (effect="gala")  — título destacado
+         luz que recorre el borde · haces de luz · brillo dorado sobre las letras ·
+         ondas en el medallón del ícono · estrellas fugaces y papelitos (canvas)
+         ═══════════════════════════════════════════════════════════════ */
+      @property --st-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+      @keyframes st-gala-giro { to { --st-ang: 360deg; } }
+      @keyframes st-gala-haz  { 0% { transform: translateX(-60cqw) skewX(-22deg); } 55%, 100% { transform: translateX(130cqw) skewX(-22deg); } }
+      @keyframes st-gala-txt  { 0%, 30% { background-position: 130% 0; } 75%, 100% { background-position: -30% 0; } }
+      @keyframes st-gala-onda { 0% { transform: scale(1); opacity: .85; } 70%, 100% { transform: scale(2.1); opacity: 0; } }
+      @keyframes st-gala-icono {
+        0%, 72%, 100% { transform: rotate(0) scale(1); }
+        76% { transform: rotate(-14deg) scale(1.14); } 80% { transform: rotate(12deg) scale(1.14); }
+        84% { transform: rotate(-9deg) scale(1.1); }   88% { transform: rotate(6deg) scale(1.06); }
+      }
+      section-title .st-gala-borde {
+        position: absolute; inset: 0; border-radius: inherit; padding: 3px;
+        background: conic-gradient(from var(--st-ang),
+          transparent 0 8%, rgba(255,214,102,.25) 14%, #ffe08a 21%, #fff 24%, transparent 26%,
+          transparent 58%, rgba(125,211,252,.25) 64%, #8be3ff 71%, #fff 74%, transparent 76%);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        animation: st-gala-giro 7s linear infinite;
+      }
+      section-title .st-gala-haz {
+        position: absolute; top: -10%; left: 0; width: 26cqw; height: 120%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.20) 45%, rgba(255,232,160,.26) 55%, transparent);
+        animation: st-gala-haz 8s ease-in-out infinite;
+      }
+      section-title .st-gala-haz + .st-gala-haz { width: 11cqw; animation-delay: .7s; opacity: .8; }
+      section-title .st-gala-txt { position: relative; display: inline-block; vertical-align: middle; }
+      section-title .st-gala-txt::after {
+        content: attr(data-t);
+        position: absolute; inset: 0;
+        text-shadow: none;
+        color: transparent; -webkit-text-fill-color: transparent;
+        background: linear-gradient(105deg, transparent 38%, #ffd35c 45%, #fff6d0 50%, #ffb938 55%, transparent 62%) 130% 0 / 260% 100% no-repeat;
+        -webkit-background-clip: text; background-clip: text;
+        animation: st-gala-txt 5s ease-in-out infinite;
+        pointer-events: none;
+      }
+      section-title .st-gala .st-icon-chip { position: relative; }
+      section-title .st-gala .st-icon-chip::before,
+      section-title .st-gala .st-icon-chip::after {
+        content: ""; position: absolute; inset: 0; border-radius: 50%;
+        border: 2px solid rgba(255,224,138,.9);
+        animation: st-gala-onda 2.8s ease-out infinite;
+        pointer-events: none;
+      }
+      section-title .st-gala .st-icon-chip::after { animation-delay: 1.4s; border-color: rgba(139,227,255,.9); }
+      section-title .st-gala .st-icon-chip > i { display: inline-block; animation: st-gala-icono 5s ease-in-out infinite; }
+      section-title.st-off .st-gala *,
+      section-title.st-off .st-gala *::before,
+      section-title.st-off .st-gala *::after { animation-play-state: paused !important; }
+      @media (max-width: 384px) {          /* celulares angostos: que ícono, texto e imagen entren en una línea */
+        section-title > section.section-header.st-gala { padding: .5rem .6rem !important; }
+        section-title > section.section-header.st-gala .md3-headline { font-size: 1rem !important; letter-spacing: .2px !important; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        section-title .st-gala-borde, section-title .st-gala-haz, section-title .st-gala-txt::after,
+        section-title .st-gala .st-icon-chip::before, section-title .st-gala .st-icon-chip::after,
+        section-title .st-gala .st-icon-chip > i { animation: none !important; }
+        section-title .st-gala-haz { display: none; }
+      }
+
 
       /* Restaurar centrado del .section-header — el "reacomodamiento gral" lo
          dejó en display:block produciendo padding asimétrico.
@@ -519,13 +591,13 @@
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
   /* ───────── lista canónica de efectos ───────── */
-  const CANVAS_EFFECTS = ['stars', 'bubbles', 'popping-bubbles', 'confetti', 'snow', 'rays', 'fairy-dust'];
+  const CANVAS_EFFECTS = ['stars', 'bubbles', 'popping-bubbles', 'confetti', 'snow', 'rays', 'fairy-dust', 'comets'];
 
   /* paleta pastel suave específica para fairy-dust (rosita, lavanda, dorado pálido, celeste) */
   const FAIRY_COLORS = ['#ffd1ec','#c9b9ff','#a0e9ff','#fff6c2','#d4a3ff','#9ffff6','#ffb1e1','#ffe5a0'];
   const DOM_EFFECTS    = ['floating-png', 'floating-svg', 'glow-pulse', 'aurora'];
   const TEXT_EFFECTS   = ['text-glow'];
-  const ALL_EFFECTS    = [...CANVAS_EFFECTS, ...DOM_EFFECTS, ...TEXT_EFFECTS];
+  const ALL_EFFECTS    = ['gala', ...CANVAS_EFFECTS, ...DOM_EFFECTS, ...TEXT_EFFECTS];
 
 
   /* ═══════════════════════════════════════════════════════════════
@@ -1700,13 +1772,14 @@
       if (this._pngSrc() && !effects.includes('floating-png')) effects.push('floating-png');
       // liviano: solo quedan los PNG/SVG (quietos) y el resplandor del texto
       if (lite) effects = effects.filter(e => ['floating-png', 'floating-svg', 'text-glow'].includes(e));
+      if (effects.includes('gala') && !effects.includes('comets')) effects.push('comets');   // gala trae sus estrellas fugaces
       const hasEffect = (e) => effects.includes(e);
       const anyEffect = effects.length > 0;
 
       this.innerHTML = '';
 
       const section = document.createElement('section');
-      section.className = 'section-header' + (shadow === 'lg' ? ' shadow-lg' : '');
+      section.className = 'section-header' + (shadow === 'lg' ? ' shadow-lg' : '') + (hasEffect('gala') ? ' st-gala' : '');
       if (idAttr) section.id = idAttr;
       section.style.cssText = `position: relative; ${extraStyle}`;
 
@@ -1786,7 +1859,13 @@
           }
         }
       }
-      h2.appendChild(document.createTextNode(text));
+      if (hasEffect('gala')) {
+        const sp = document.createElement('span');
+        sp.className = 'st-gala-txt';
+        sp.dataset.t = text;
+        sp.textContent = text;
+        h2.appendChild(sp);
+      } else h2.appendChild(document.createTextNode(text));
       this._buildImage(h2);
       section.appendChild(h2);
 
@@ -1795,6 +1874,13 @@
       this._applyTheme();
 
       // ── efectos DOM ── (no necesitan medidas)
+      if (hasEffect('gala')) {
+        for (const c of ['st-gala-haz', 'st-gala-haz', 'st-gala-borde']) {
+          const d = document.createElement('div');
+          d.className = c;
+          fxLayer.appendChild(d);
+        }
+      }
       if (hasEffect('aurora'))       this._startAurora(fxLayer);
       if (hasEffect('glow-pulse'))   this._startGlowPulse(fxLayer);
       if (hasEffect('floating-png')) this._startFloatingPng(fxLayer);
@@ -2126,9 +2212,68 @@
         raysState.angle += 0.0025;
       };
 
+      /* ── estrellas fugaces (comets) y papelitos (gala) ── */
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const hasComets = canvasFx.includes('comets') && !calm;
+      const comets = [], papers = [];
+      let nextComet = 40;                                    // en cuadros
+      const drawComets = () => {
+        if (hasComets && --nextComet <= 0) {
+          nextComet = rand(70, 170);
+          const dir = Math.random() < 0.5 ? 1 : -1, v = rand(5, 8) * (W < 600 ? 0.6 : 1);
+          comets.push({ x: dir > 0 ? -20 : W + 20, y: rand(4, H * 0.45), vx: v * dir, vy: rand(0.15, 0.45),
+                        len: rand(70, 130) * (W < 600 ? 0.6 : 1), c: pick(['255,224,138', '139,227,255', '255,255,255']) });
+        }
+        for (let i = comets.length - 1; i >= 0; i--) {
+          const c = comets[i], d = Math.sign(c.vx);
+          const tx = c.x - d * c.len, ty = c.y - c.vy * c.len / Math.abs(c.vx);
+          const g = ctx.createLinearGradient(c.x, c.y, tx, ty);
+          g.addColorStop(0, `rgba(${c.c},.95)`); g.addColorStop(1, `rgba(${c.c},0)`);
+          ctx.strokeStyle = g; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(tx, ty); ctx.stroke();
+          ctx.save();
+          ctx.shadowColor = `rgb(${c.c})`; ctx.shadowBlur = 14; ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(c.x, c.y, 2.6, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          if (Math.random() < 0.35 && fairyDust.length < 80) fairyDust.push({ x: c.x, y: c.y, vx: rand(-.3, .3), vy: rand(-.2, .3), alpha: .9, r: rand(.6, 1.5), color: `rgb(${c.c})`, fade: rand(.015, .03) });
+          c.x += c.vx; c.y += c.vy;
+          if (c.x < -c.len - 30 || c.x > W + c.len + 30) comets.splice(i, 1);
+        }
+        for (let i = papers.length - 1; i >= 0; i--) {
+          const p = papers[i];
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, p.life / 25);
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.flip));   // giran como papel
+          ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r * .6, p.r * 2, p.r * 1.2);
+          ctx.restore();
+          p.vx *= .97; p.vy = p.vy * .97 + .07; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.flip += .16;
+          if (--p.life <= 0 || p.y > H + 12) papers.splice(i, 1);
+        }
+      };
+      const burst = (x) => {
+        if (calm || papers.length > 90) return;
+        const n = W < 600 ? 26 : 46;
+        for (let i = 0; i < n; i++) papers.push({
+          x, y: H * .75, vx: rand(-1, 1) * (W < 600 ? 5 : 10), vy: -rand(1.2, 4), r: rand(2.5, 4.5),
+          rot: rand(0, 6.3), vr: rand(-.15, .15), flip: rand(0, 6.3), life: rand(80, 150),
+          c: pick(['#ffd35c', '#ffffff', '#8be3ff', '#ff8fb1', '#b9f6ca', '#ffb938']) });
+      };
+      if (container.classList.contains('st-gala')) {
+        container.addEventListener('click', e => burst(e.clientX - container.getBoundingClientRect().left));
+        if ('IntersectionObserver' in window) {              // la primera vez que se ve entero
+          const io = new IntersectionObserver(es => {
+            if (!es.some(e => e.isIntersecting)) return;
+            io.disconnect(); burst(W / 2);
+          }, { threshold: 0.9 });
+          io.observe(container);
+          this._ros.push(io);
+        }
+      }
+
       const drawFrame = () => {
         ctx.clearRect(0, 0, W, H);
         drawRays();
+        drawComets();
         for (const p of particles) {
           const fn = DRAWERS[p.type];
           if (fn) fn(p);

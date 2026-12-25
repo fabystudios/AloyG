@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- <html lang="es-AR" class="footer-paneles">  -->
-<html lang="es-AR" data-st-animados="2" class="footer-paneles tema-navidad titulo-imagen luces-header luces-header-girnaldas">
+<!-- NAVIDAD 2026 (para volver a activarlo): <html lang="es-AR" data-st-animados="2" class="footer-paneles tema-navidad titulo-imagen luces-header luces-header-girnaldas"> -->
+<html lang="es-AR" data-st-animados="2" class="footer-paneles">
 
   <!-- <html lang="es-AR" class="footer-paneles titulo-imagen tema-navidad luces-header luces-titulos">  -->
   <!-- Interruptores (separar con espacio): tema-papa = bandera del Vaticano · footer-paneles = footer con paneles de vidrio -->
@@ -175,7 +175,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
   <!-- Adornos navideños en canvas: solo actúan si <html> tiene la clase tema-navidad -->
   <script src="js/tema-navidad.js?v=2" defer></script>
-  <script src="./components/section-title.js?v=3" defer></script>
+  <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
   <script src="js/carga-componentes.js?v=6"></script>
 <!-- ═══════════════════════════════════════════════
@@ -293,8 +293,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <!-- Botón Flotante con Imagen -->
   <a href="#inicio" class="btn-floating">
     <!-- <img src="./img/logo.png" alt="Contacto"> -->
-    <img src="./logos/flot-lenci-opt.webp" alt="Contacto">
-    <!-- <img src="./logos/flot-up.png" alt="Contacto"> -->
+    <img src="./logos/logo14s.webp" alt="Contacto">
+    <!-- NAVIDAD <img src="./logos/flot-lenci-opt.webp" alt="Contacto"> -->
         <!-- <img src="./img/cristo_flot2.png" alt="Contacto"> -->
              <!-- <img src="./navidad/pesebre-flot.png" alt="Contacto"> -->
   </a>
@@ -1215,7 +1215,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
      <!-- {"mob": "trad24-11.mp4", "poster": "", "title": ""},
      {"mob":"1a.jpg","desk":"","title":"","": false}, -->
 
-<anuncios-carousel
+<!-- <anuncios-carousel
 
   titulo="¡Feliz Navidad!"
   icono="./actividades/adv/jesus.webp"
@@ -1348,7 +1348,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
     {"mob": "12dici.mp4", "poster": "", "title": "Anímense a particiar!"},
     {"mob":"12dic-a.webp","desk":"","title":"","": false}
   ]'>
-</anuncios-carousel>
+</anuncios-carousel> -->
 
    <!-- {"mob":"d11c.jpg","desk":"d11c.jpg","poster":"","title":"","landscape": false},
     {"mob":"d1111.jpg","desk":"d1111.jpg","poster":"","title":"","landscape": false},
@@ -1436,19 +1436,21 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                     <!-- lights="on" -->
                     <!-- theme="3d" -->
                      <!-- lights-style="led" -->
-  <!-- <section-title    
+  <section-title    
                    text="Últimas Novedades"
                    icon="campaign"  
                    theme="3d"
-                   effect="stars floating-png" 
-                   png-count="3" png-width="80px"
-                  
-
-></section-title> -->
+                   effect="gala stars fairy-dust"
+                   img="./img/extra2-opt.webp"
+                   img-alt="Canillita con el diario parroquial"
+                   img-idle="float"
+                   img-effect="bounce"
+                   img-max-height="82px" img-max-height-mobile="58px"
+></section-title>
   <!-- icon="campaign" -->
     <!-- lights="on" lights-style="led" -->
            <!-- snow-style="manto" -->
-  <section-title text="Novedades"
+  <!-- NAVIDAD <section-title text="Novedades"
              
               lights="on" lights-style="pino"
          
@@ -1462,7 +1464,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                png-src="./navidad/fence2-opt.webp, ./navidad/sheet2.png"
                png-count="2" png-height="46px"
                >
-</section-title>
+</section-title> -->
 
 <video-gold-special
       poster-desktop="./asantos/25dic_desk.webp"
@@ -1532,7 +1534,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 </video-deck-gold>  -->
 
 <!-- SANTOS   DE  LA SEMANA -->
-
+  <!-- background-desktop="./asantos/mazo-desk4.webp"
+  background-mobile="./asantos/mazo-mob.webp" -->
 <video-deck-gold
 
  sticker="./asantos/sticker2.webp"
@@ -1549,8 +1552,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   front="first"
   card-width="min(260px, 54vw)" card-width-desktop="300px"
   spread="1.1"
-  background-desktop="./asantos/mazo-desk4.webp"
-  background-mobile="./asantos/mazo-mob.webp"
+  background-desktop="./asantos/img/mesa-santos_desk.webp"
+  background-mobile="./asantos/img/mesa-santos_mob.webp"
   background-dim="0.2"
   background-radius="20px">
  
@@ -1995,9 +1998,9 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
 <!-- </div>   -->
 
-
+ <!-- theme="christmas" -->
 <video-glass-frame desktop="https://youtu.be/zMpDK0dmEtc"
- theme="christmas"
+
   snow="off"    
   decor="off" 
   captions="off"
@@ -2109,12 +2112,12 @@ La luz representa a Cristo, luz del mundo, y aleja el miedo."
 
   
 
-  <!-- <section-title id="RETIROS" text="Nuestras Casas de Retiro" 
+  <section-title id="RETIROS" text="Nuestras Casas de Retiro" 
                 theme="3d"
-                 effect="fairy-dust" png-src="./img/casita.png"
-                 png-count="5" png-height="36px" icon-mobile="off"></section-title> -->
+                 effect="fairy-dust" png-src="./img/casita-opt.webp"
+                 png-count="5" png-height="36px" icon-mobile="off"></section-title>
 
-<section-title text="Retiros"
+<!-- NAVIDAD <section-title text="Retiros"
 id="RETIROS"
                lights="on" lights-style="americano"
                snow-style="manto"
@@ -2129,7 +2132,7 @@ id="RETIROS"
                png-width="60px"
                icon-mobile="off"
                >
-</section-title>
+</section-title> -->
 
 
   <section id="retiro" class="section-padding retiro-hero">
@@ -2637,14 +2640,15 @@ id="RETIROS"
 
 <!-- Super GFE -->
 
-  <!-- <section-title id="Anuncios" icon="campaign" text="Avisos"
+  <section-title id="Anuncios" icon="campaign" text="Avisos"
   theme="3d"
                  effect="stars floating-png text-glow"
                  text-glow-color="#00e5ff"
-                 png-count="4" png-size="40px"></section-title> -->
+                 png-src="./img/megafono-opt.webp"
+                 png-count="4" png-size="40px"></section-title>
                  <!-- png-src="./img/megafono.png" -->
 
-<section-title text="Anuncios"
+<!-- NAVIDAD <section-title text="Anuncios"
 id="Anuncios"
                icon="campaign"
                lights="on" lights-style="led"
@@ -2655,7 +2659,7 @@ id="Anuncios"
                img-alt="Gorro navideño"
                img-idle="float"
                img-effect="wiggle">
-</section-title>
+</section-title> -->
 <!-- Sabana  santa -->
  <!-- ------------------------------------------------------
  ------------------------------------------------------ -->
@@ -5095,7 +5099,7 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
 
 
   <!-- <section-title id="RETIROS" icon="🏡" text="Nuestras Casas de Retiro"
-                 effect="floating-png" png-src="./img/casita.png"
+                 effect="floating-png" png-src="./img/casita-opt.webp"
                  png-count="5" png-height="36px"></section-title> -->
 
   <!-- ═══ / Arreglos y Mejorass ═══ -->
@@ -5112,11 +5116,11 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
   <!-- ═══ / Arreglos y Mejoras ═══ -->
 
 
-  <!-- <section-title id="semanales" text="Actividades Regulares"
+  <section-title id="semanales" text="Actividades Regulares"
   theme="3d"
-                 effect="confetti" png-src="./img/casita.png"
-                 png-count="5" png-height="36px" icon-mobile="off"></section-title> -->
-<section-title    
+                 effect="confetti" png-src="./img/crucifijo-opt.webp"
+                 png-count="5" png-height="36px" icon-mobile="off"></section-title>
+<!-- NAVIDAD <section-title    
                    text="Actividades"
                    id="semanales"
                    icon="campaign"  
@@ -5130,7 +5134,7 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
                    img-idle="float"
                    img-effect="wiggle"
   
-></section-title>
+></section-title> -->
   <!-- ═══ Publicación de Feria (Web Component) ═══ -->
        <!-- modal-image="./feria/poster_modal.png"  default  -->
   <!-- <feria-poster id="feria"
@@ -6393,11 +6397,11 @@ for (let i = 0; i < 18; i++) {
   <!-- Sección Nosotros -->
 
 
-  <!-- <section-title id="nosotros" icon="⛪" text="Nuestra Familia en la Fe" shadow="lg"
+  <section-title id="nosotros" icon="⛪" text="Nuestra Familia en la Fe" shadow="lg"
   theme="3d"
                  effect="floating-png" png-src="./img/palomita.png"
-                 png-count="6" png-size="34px" icon-mobile="off"></section-title> -->
-  <section-title    
+                 png-count="6" png-size="34px" icon-mobile="off"></section-title>
+  <!-- NAVIDAD <section-title    
                    text="Nuestra Comunidad"
   id="nosotros"
                    lights="on"
@@ -6406,7 +6410,7 @@ for (let i = 0; i < 18; i++) {
                    png-effect="drift"
                    png-src="./navidad/muerdago2.png"
                  
-></section-title>
+></section-title> -->
 
   <parroquia-nosotros
     gif-src="/img/padres-opt.mp4"
@@ -6419,9 +6423,8 @@ for (let i = 0; i < 18; i++) {
     <p slot="quote">Más que un edificio, San Luis Gonzaga es una historia viva de fe y comunidad.</p>
     <p slot="outro">Esta historia compartida refleja cómo la fe y la comunidad se entrelazan, creando un camino de esperanza, servicio y devoción.</p>
   </parroquia-nosotros>
-  <!-- theme="3d" -->
   <section-title id="HISTORIA" icon="📜" text="Más Historia"
-
+  theme="3d"
                  effect="floating-png" png-src="./img/libro-opt.webp"
                  png-count="5" png-size="36px" icon-mobile="off"></section-title>
 
@@ -6995,11 +6998,11 @@ for (let i = 0; i < 18; i++) {
     </div>
 </section> -->
 
-  <!-- <section-title id="MISAS" icon="fa-dove" icon-type="fa" text="Misas"
+  <section-title id="MISAS" icon="fa-dove" icon-type="fa" text="Misas"
   theme="3d"
-                 effect="floating-png" png-src="./img/caliz.png"
-                 png-count="5" png-size="34px"></section-title> -->
-<section-title text="Misas"
+                 effect="floating-png" png-src="./img/caliz-opt.webp"
+                 png-count="5" png-size="34px"></section-title>
+<!-- NAVIDAD <section-title text="Misas"
 id="MISAS"
                icon="church"
                snow="off"
@@ -7015,7 +7018,7 @@ id="MISAS"
                img-idle="float"
                img-effect="wiggle"
                >
-</section-title>
+</section-title> -->
   <section id="misas" class="misas-neo section-padding">
     <div class="container">
 
