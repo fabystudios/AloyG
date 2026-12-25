@@ -33,6 +33,9 @@
      SEPARACIÓN ICONO–TÍTULO: "icono-gap" (desktop, def. 1rem) e
      "icono-gap-mobile" (móvil, def. 0.3rem). Acepta negativos (ej. "-8")
      para que se solapen; el texto siempre queda por encima del icono.
+     SUBTÍTULO: "subtitulo" y, opcional, "subtitulo-mobile" (hasta 768px).
+     Si "subtitulo-mobile" no está, en móvil se usa "subtitulo". Si está
+     vacío (subtitulo-mobile=""), en móvil no se muestra subtítulo.
      TEMAS (atributo "tema"): gala (por defecto) · violeta · dorado · azul ·
      rosa · esmeralda · sereno.
        · "gala": azul de la parroquia con filete dorado, afiches enmarcados
@@ -214,6 +217,8 @@
       .ac-title-text p {
         margin: 0.35rem 0 0; color: rgba(220,220,240,0.55); font-size: 0.78rem; letter-spacing: 1.8px; text-transform: uppercase; font-weight: 500;
       }
+      @media (min-width: 769px) { .ac-title-text .ac-sub-mob { display: none !important; } }
+      @media (max-width: 768px) { .ac-title-text .ac-sub-desk { display: none !important; } }
       .ac-header-divider {
         width: 64px; height: 3px; border-radius: 2px; margin: 0.9rem auto 0;
         background: linear-gradient(90deg, var(--ac-accent-1,#c084fc), var(--ac-accent-2,#818cf8), transparent);
@@ -754,7 +759,7 @@
   class AnunciosCarousel extends HTMLElement {
 
     static get observedAttributes() {
-      return ['tema', 'theme', 'efecto', 'effect', 'titulo', 'title', 'subtitulo', 'subtitle', 'icono', 'icon', 'floating-image', 'imagen-flotante', 'zoom-icon', 'icono-zoom', 'icono-size', 'icon-size', 'icono-size-mobile', 'icon-size-mobile', 'icono-gap', 'icono-gap-mobile'];
+      return ['tema', 'theme', 'efecto', 'effect', 'titulo', 'title', 'subtitulo', 'subtitle', 'subtitulo-mobile', 'subtitle-mobile', 'icono', 'icon', 'floating-image', 'imagen-flotante', 'zoom-icon', 'icono-zoom', 'icono-size', 'icon-size', 'icono-size-mobile', 'icon-size-mobile', 'icono-gap', 'icono-gap-mobile'];
     }
 
     connectedCallback() {
@@ -794,13 +799,15 @@
       if (/^(icono|icon)-(size|gap)(-mobile)?$/.test(name)) { this._applyIconSize(); }
       if (name === 'floating-image' || name === 'imagen-flotante') { this._readThemeAndEffect(); }
       if (name === 'zoom-icon' || name === 'icono-zoom') { this._readThemeAndEffect(); this._applyZoomIcon(); }
-      if (['titulo', 'title', 'subtitulo', 'subtitle', 'icono', 'icon'].includes(name)) {
+      if (['titulo', 'title', 'subtitulo', 'subtitle', 'subtitulo-mobile', 'subtitle-mobile', 'icono', 'icon'].includes(name)) {
         this._readThemeAndEffect();
         const h2 = this.querySelector('.ac-title-text h2');
-        const p = this.querySelector('.ac-title-text p');
         const pin = this.querySelector('.ac-title-pin');
         if (h2) h2.textContent = this._title;
-        if (p) p.textContent = this._subtitle;
+        if (h2) {
+          h2.parentElement.querySelectorAll('p').forEach(p => p.remove());
+          h2.insertAdjacentHTML('afterend', this._subtitleHTML());
+        }
         if (pin) pin.innerHTML = this._iconHTML();
       }
     }
@@ -808,6 +815,8 @@
     _readThemeAndEffect() {
       this._title = this.getAttribute('titulo') || this.getAttribute('title') || 'Anuncios';
       this._subtitle = this.getAttribute('subtitulo') || this.getAttribute('subtitle') || '';
+      /* null = no se pasó: en móvil rige el subtítulo general */
+      this._subtitleMobile = this.getAttribute('subtitulo-mobile') ?? this.getAttribute('subtitle-mobile');
       this._icon = this.getAttribute('icono') || this.getAttribute('icon') || '📌';
       this._themeName = this.getAttribute('tema') || this.getAttribute('theme') || THEME_DEFAULT;
       this._effectName = this.getAttribute('efecto') || this.getAttribute('effect') || 'estrellas';
@@ -831,6 +840,14 @@
       const gm = norm(this.getAttribute('icono-gap-mobile'));
       if (g) this.style.setProperty('--ac-icon-gap', g); else this.style.removeProperty('--ac-icon-gap');
       if (gm) this.style.setProperty('--ac-icon-gap-m', gm); else this.style.removeProperty('--ac-icon-gap-m');
+    }
+
+    /* Un solo <p> si no hay subtítulo de móvil; si lo hay, uno por formato
+       y el CSS muestra el que corresponde (sirve también al rotar). */
+    _subtitleHTML() {
+      const p = (txt, cls) => (txt && txt.trim()) ? `<p${cls}>${txt}</p>` : '';
+      if (this._subtitleMobile === null) return p(this._subtitle, '');
+      return p(this._subtitle, ' class="ac-sub-desk"') + p(this._subtitleMobile, ' class="ac-sub-mob"');
     }
 
     /* El icono del título puede ser un emoji/texto o una imagen
@@ -1072,7 +1089,7 @@
               <span class="ac-title-pin" aria-hidden="true">${this._iconHTML()}</span>
               <div class="ac-title-text">
                 <h2>${this._title}</h2>
-                ${this._subtitle ? `<p>${this._subtitle}</p>` : ''}
+                ${this._subtitleHTML()}
               </div>
             </div>
             <div class="ac-header-divider"></div>
