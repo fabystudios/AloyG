@@ -18,7 +18,7 @@
 
   var LISTA = {
     'info-parroquia-marquee':  './components/info-parroquia-marquee.js',
-    'anuncios-carousel':       './components/anuncios-carousel.js?v=2',
+    'anuncios-carousel':       './components/anuncios-carousel.js?v=3',
     'video-card-gold':         './components/video-card-gold.js?v=4',
     'video-deck-gold':         './components/video-deck-gold.js?v=2',
     'showcase-card':           './components/showcase-card.js',
