@@ -5,6 +5,13 @@
  *   titulo         — texto del título principal. Si no se pasa, no se muestra.
  *   video-desktop  — URL de YouTube (youtu.be/... o youtube.com/watch?v=...)
  *   video-mobile   — URL del archivo mp4 vertical
+ *                    Alcanza con pasar UNO de los dos videos: el dispositivo que no tiene el suyo
+ *                    reproduce el del otro.
+ *                    · Desktop sin video-desktop, con poster-desktop → card apaisada con ese poster;
+ *                      al dar play se ve el video mobile entero, centrado sobre el poster desenfocado.
+ *                    · Desktop sin video-desktop ni poster-desktop → card vertical con el video
+ *                      mobile y su poster.
+ *                    · Mobile sin video-mobile: lo mismo a la inversa.
  *   ancho-desktop  — ancho en desktop. Default: "80vw"
  *   badge          — texto de la píldora inferior.       Si no se pasa, no se muestra.
  *   etiqueta       — texto del badge superior centrado.  Si no se pasa, no se muestra.
@@ -346,6 +353,27 @@ _tplSpecial.innerHTML = `
   .yt-poster { cursor: pointer; }
 
   .outer-wrap:hover .video-wrap.portrait video { transform: scale(1.03); }
+
+  /* ── Video prestado del otro dispositivo, presentado con el poster propio ── */
+  .video-wrap.mixto video { position: relative; object-fit: contain; }
+  .outer-wrap:hover .video-wrap.mixto video { transform: none; }
+  .mix-fondo {
+    position: absolute;
+    inset: -6%;
+    background-size: cover;
+    background-position: center;
+    filter: blur(22px) brightness(0.55);
+  }
+  .mix-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .video-wrap.viendo .mix-poster { opacity: 0; }
 
   .overlay {
     position: absolute;
@@ -784,113 +812,105 @@ class VideoGoldSpecial extends HTMLElement {
     this._applyShade(mobile);
     this._syncTexts();                 // titulo / badge / etiqueta pueden diferir entre mobile y desktop
 
-    // Detectar si video-desktop es YouTube o mp4
-    const ytId       = extractYouTubeId(videoDesktop);
-    const ytThumb    = ytId ? `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg` : '';
-    const isYouTube  = !!ytId;
-    const isMp4Desktop = !isYouTube && !!videoDesktop;
+    // Video y poster propios del dispositivo; si no tiene video, usa el del otro
+    const videoPropio  = mobile ? videoMobile : videoDesktop;
+    const video        = videoPropio || (mobile ? videoDesktop : videoMobile);
+    const prestado     = !videoPropio && !!video;
+    const posterPropio = (mobile ? posterMobileAttr : posterDesktopAttr) || '';
+    const posterOtro   = (mobile ? posterDesktopAttr : posterMobileAttr) || '';
+    const poster       = posterPropio || (prestado ? posterOtro : '');
 
-    if (mobile) {
-      // ── MOBILE ──
-      this._outer.style.setProperty('--card-width', 'min(260px, 95vw)');
-      this._outer.style.setProperty('--badge-top', '14px');
-      this._outer.style.setProperty('--badge-bottom', 'auto');
-      this._videoWrap.className = 'video-wrap portrait';
+    // Prestado con poster propio → la card conserva la forma del dispositivo ("mixto").
+    // Prestado sin poster propio → la card toma la forma del video que se muestra.
+    const mixto    = prestado && !!posterPropio;
+    const vertical = prestado && !mixto ? !mobile : mobile;
 
-      if (videoMobile) {
-        // poster-mobile explícito → solo la imagen, el video no se descarga hasta el play
-        // sin poster            → primer frame del mp4 vía metadatos (preload="metadata")
-        this._videoWrap.innerHTML = `
-          <video id="vid" data-src="${videoMobile}" ${posterMobileAttr ? `poster="${posterMobileAttr}"` : ''} loop playsinline></video>
-          <div class="overlay"></div>
-          <button class="play-btn" id="playBtn" aria-label="Reproducir / Pausar">
-            <span class="play-icon" id="playIcon"></span>
-          </button>
-        `;
-        this._timeEl.textContent = '0:00';
-        this._bindVideo(true);
-        this._setupLazyVideo(!!posterMobileAttr);
-      } else {
-        this._videoWrap.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(245,208,107,0.5);font-family:'Raleway',sans-serif;font-size:13px;letter-spacing:2px;">
-            Sin video mobile configurado
-          </div>`;
-        this._timeEl.textContent = '';
+    // Detectar si el video es YouTube o mp4
+    const ytId = extractYouTubeId(video);
+
+    let ancho = mobile ? 'min(260px, 95vw)' : anchoDesktop;
+    if (mobile && !vertical) ancho = '92vw';                                    // apaisada en mobile
+    if (!mobile && vertical) ancho = `min(${anchoDesktop}, 340px, 45vh)`;       // vertical en desktop: que entre en pantalla
+    this._outer.style.setProperty('--card-width', ancho);
+    this._outer.style.setProperty('--badge-top',    mobile || vertical ? '14px' : 'auto');
+    this._outer.style.setProperty('--badge-bottom', mobile || vertical ? 'auto' : '72px');
+    this._videoWrap.className = `video-wrap ${vertical ? 'portrait' : 'landscape'}`;
+
+    if (ytId) {
+      // YouTube — "facade": se muestra solo el poster (o el thumbnail oficial)
+      // y el iframe se crea recién cuando el usuario hace play.
+      this._videoWrap.innerHTML = `
+        <img class="yt-poster" id="ytPoster" src="${poster || `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`}" alt="" />
+        <div class="overlay"></div>
+        <button class="play-btn" id="playBtn" aria-label="Reproducir">
+          <span class="play-icon"></span>
+        </button>
+      `;
+      this._timeEl.textContent = '';
+
+      const img = this._shadow.getElementById('ytPoster');
+      const btn = this._shadow.getElementById('playBtn');
+
+      // maxresdefault no existe en todos los videos → caer a hqdefault
+      if (!poster) {
+        const hq = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+        const fallback = () => { if (img.src !== hq) img.src = hq; };
+        img.addEventListener('error', fallback, { once: true });
+        img.addEventListener('load', () => { if (img.naturalWidth <= 120) fallback(); }, { once: true });
       }
+
+      const cargarIframe = () => {
+        if (this._modalEnabled() && !this._modalOpen) this._openModal();
+        const embedSrc = `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1&color=white&autoplay=1&playsinline=1`;
+        this._videoWrap.innerHTML = `
+          <iframe src="${embedSrc}" allowfullscreen
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+          </iframe>
+          <div class="overlay"></div>
+        `;
+      };
+      btn.addEventListener('click', cargarIframe);
+      img.addEventListener('click', cargarIframe);
+
+    } else if (video) {
+      // mp4 — con poster: solo la imagen, el video no se descarga hasta el play
+      //       sin poster: primer frame del mp4 vía metadatos (preload="metadata")
+      // mixto: el poster va en una capa propia, porque el video tiene otra proporción
+      this._videoWrap.classList.toggle('mixto', mixto);
+      this._videoWrap.innerHTML = `
+        ${mixto ? '<div class="mix-fondo"></div>' : ''}
+        <video id="vid" data-src="${video}" ${poster && !mixto ? `poster="${poster}"` : ''} loop playsinline></video>
+        ${mixto ? `<img class="mix-poster" src="${poster}" alt="" />` : ''}
+        <div class="overlay"></div>
+        <button class="play-btn" id="playBtn" aria-label="Reproducir / Pausar">
+          <span class="play-icon" id="playIcon"></span>
+        </button>
+      `;
+      this._timeEl.textContent = '0:00';
+      this._bindVideo(mobile || vertical);
+      this._setupLazyVideo(!!poster);
+
+      if (mixto) {
+        this._videoWrap.querySelector('.mix-fondo').style.backgroundImage = `url("${poster}")`;
+        // El poster se va recién cuando el video ya tiene imagen; vuelve al cerrar el modal
+        const vid = this._shadow.getElementById('vid');
+        vid.addEventListener('playing', () => this._videoWrap.classList.add('viendo'));
+      }
+
+    } else if (!mobile && posterPropio) {
+      // Sin ningún video: mostrar imagen estática
+      this._videoWrap.innerHTML = `
+        <img src="${posterPropio}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="" />
+        <div class="overlay"></div>
+      `;
+      this._timeEl.textContent = '';
 
     } else {
-      // ── DESKTOP ──
-      this._outer.style.setProperty('--card-width', anchoDesktop);
-      this._outer.style.setProperty('--badge-top', 'auto');
-      this._outer.style.setProperty('--badge-bottom', '72px');
-      this._videoWrap.className = 'video-wrap landscape';
-
-      if (isYouTube) {
-        // YouTube — "facade": se muestra solo el poster (poster-desktop o thumbnail
-        // oficial) y el iframe se crea recién cuando el usuario hace play.
-        const poster = posterDesktopAttr || ytThumb;
-        this._videoWrap.innerHTML = `
-          <img class="yt-poster" id="ytPoster" src="${poster}" alt="" />
-          <div class="overlay"></div>
-          <button class="play-btn" id="playBtn" aria-label="Reproducir">
-            <span class="play-icon"></span>
-          </button>
-        `;
-        this._timeEl.textContent = '';
-
-        const img = this._shadow.getElementById('ytPoster');
-        const btn = this._shadow.getElementById('playBtn');
-
-        // maxresdefault no existe en todos los videos → caer a hqdefault
-        if (!posterDesktopAttr) {
-          const hq = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-          const fallback = () => { if (img.src !== hq) img.src = hq; };
-          img.addEventListener('error', fallback, { once: true });
-          img.addEventListener('load', () => { if (img.naturalWidth <= 120) fallback(); }, { once: true });
-        }
-
-        const cargarIframe = () => {
-          if (this._modalEnabled() && !this._modalOpen) this._openModal();
-          const embedSrc = `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1&color=white&autoplay=1&playsinline=1`;
-          this._videoWrap.innerHTML = `
-            <iframe src="${embedSrc}" allowfullscreen
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
-            </iframe>
-            <div class="overlay"></div>
-          `;
-        };
-        btn.addEventListener('click', cargarIframe);
-        img.addEventListener('click', cargarIframe);
-
-      } else if (isMp4Desktop) {
-        // poster-desktop explícito → solo la imagen, el video no se descarga hasta el play
-        // sin poster             → primer frame del mp4 vía metadatos (preload="metadata")
-        this._videoWrap.innerHTML = `
-          <video id="vid" data-src="${videoDesktop}" ${posterDesktopAttr ? `poster="${posterDesktopAttr}"` : ''} loop playsinline></video>
-          <div class="overlay"></div>
-          <button class="play-btn" id="playBtn" aria-label="Reproducir / Pausar">
-            <span class="play-icon" id="playIcon"></span>
-          </button>
-        `;
-        this._timeEl.textContent = '0:00';
-        this._bindVideo(false);
-        this._setupLazyVideo(!!posterDesktopAttr);
-
-      } else if (posterDesktopAttr) {
-        // Sin video: mostrar imagen estática
-        this._videoWrap.innerHTML = `
-          <img src="${posterDesktopAttr}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="" />
-          <div class="overlay"></div>
-        `;
-        this._timeEl.textContent = '';
-
-      } else {
-        this._videoWrap.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(245,208,107,0.5);font-family:'Raleway',sans-serif;font-size:13px;letter-spacing:2px;">
-            Sin video configurado
-          </div>`;
-        this._timeEl.textContent = '';
-      }
+      this._videoWrap.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(245,208,107,0.5);font-family:'Raleway',sans-serif;font-size:13px;letter-spacing:2px;">
+          Sin video configurado
+        </div>`;
+      this._timeEl.textContent = '';
     }
 
     // El texto del tiempo cambia según el tipo de video → re-evaluar el bloque inferior
@@ -928,7 +948,7 @@ class VideoGoldSpecial extends HTMLElement {
     vid.src = src.includes('#') ? src : `${src}#t=0.001`;
   }
 
-  _bindVideo(isMobileCtx) {
+  _bindVideo(ocultaLogo) {
     const vid  = this._shadow.getElementById('vid');
     const btn  = this._shadow.getElementById('playBtn');
     const icon = this._shadow.getElementById('playIcon');
@@ -958,7 +978,7 @@ class VideoGoldSpecial extends HTMLElement {
       icon.className = 'play-icon';
       icon.innerHTML = '';
       btn.style.animation = '';
-      if (isMobileCtx) mostrarLogo();
+      if (ocultaLogo) mostrarLogo();
     };
     this._stopVideo = pausar;     // lo usa el modal al cerrarse
 
@@ -978,7 +998,7 @@ class VideoGoldSpecial extends HTMLElement {
         icon.className = 'pause-icon';
         icon.innerHTML = '<div class="pause-bar"></div><div class="pause-bar"></div>';
         btn.style.animation = 'none';
-        if (isMobileCtx) arrancarTimer();
+        if (ocultaLogo) arrancarTimer();
       }
     });
 
@@ -995,7 +1015,7 @@ class VideoGoldSpecial extends HTMLElement {
       icon.className = 'play-icon';
       icon.innerHTML = '';
       btn.style.animation = '';
-      if (isMobileCtx) mostrarLogo();
+      if (ocultaLogo) mostrarLogo();
 
       // En modal: al terminar vuelve a su lugar (el video queda en el primer frame)
       if (this._modalOpen && this._closeOnEnd()) {
@@ -1104,6 +1124,7 @@ class VideoGoldSpecial extends HTMLElement {
 
     // mp4: pausa y restaura el botón de play
     if (this._stopVideo) this._stopVideo();
+    this._videoWrap.classList.remove('viendo');        // vuelve a verse el poster propio
     const vid = this._shadow.getElementById('vid');
     if (vid) vid.loop = true;
 
