@@ -36,6 +36,8 @@
  *                     Si el abanico no entra en el ancho de su contenedor, se cierra solo.
  *   front           — (fan) qué carta queda al frente: first | last | un número (1 = la primera) |
  *                     center (default: la del medio). Las demás se acomodan alrededor, en su orden.
+ *                     (carousel) carta con la que arranca centrada: las anteriores quedan a la izquierda.
+ *                     Sin el atributo arranca en la primera.
  *                     (En `stack` la que queda arriba ya es la primera del HTML; en `wallet`, también.)
  *   peek            — (wallet) px visibles de cada carta de atrás. Default: 72.
  *   columns         — (grid) cantidad de columnas (máximo por fila), 1 a 4. Default: 2.
@@ -96,6 +98,9 @@
  *   (y opcional `poster-desktop`), al elegirla en desktop (>= 769px) el modal se hace apaisado
  *   y reproduce ese video; en mobile, o sin la prop, se sigue viendo la carta vertical.
  *
+ *   Si la carta trae `poster-desktop` pero NO `video-desktop`, en desktop se abre el video vertical y esa
+ *   imagen ocupa toda la pantalla detrás, con un velo oscuro. Se baja recién al abrir la carta.
+ *
  * API:
  *   deck.open(index) · deck.close() · deck.isOpen
  *   eventos: deck-open, deck-close  (detail.index)
@@ -116,7 +121,7 @@ const VARS = ['x', 'y', 'r', 's', 'o', 'z', 'gc'].map(v => '--vdg-' + v);
 /* Fondo glass + botón ✕, montados en <body>: no dependen de ningún contenedor de la página
    (transform / overflow / z-index) y quedan siempre por encima. */
 const Z_BACKDROP = 2147482990, Z_CARD = 2147482995, Z_CLOSE = 2147483000;
-function buildLayer(onClose, pos) {
+function buildLayer(onClose, pos, image) {
   const left = pos === 'top-left';
   const side = left ? 'left' : 'right';
   const bd = document.createElement('div');
@@ -124,6 +129,21 @@ function buildLayer(onClose, pos) {
     `position:fixed;inset:0;z-index:${Z_BACKDROP};opacity:0;touch-action:none;transition:opacity .45s ease;` +
     'background:radial-gradient(ellipse at 50% 48%,rgba(197,162,39,.26),transparent 60%),rgba(8,4,20,.68);' +
     '-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);';
+  if (image) {
+    // Imagen de fondo + velo: aparece con un fundido cuando ya cargó; si falla, queda el fondo glass
+    const pic = document.createElement('div');
+    pic.style.cssText = 'position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none;';
+    const im = new Image();
+    im.onload = () => {
+      pic.style.background =
+        'radial-gradient(ellipse at 50% 50%,rgba(8,4,20,.72),rgba(8,4,20,.5) 75%),' +
+        `url("${im.src.replace(/"/g, '%22')}") center / cover no-repeat`;
+      pic.style.opacity = '1';
+    };
+    im.onerror = () => console.warn('[video-deck-gold] No se pudo cargar poster-desktop (revisa la ruta):', image);
+    im.src = image;
+    bd.appendChild(pic);
+  }
   const x = document.createElement('button');
   x.type = 'button';
   x.setAttribute('aria-label', 'Cerrar');
@@ -393,6 +413,8 @@ class VideoDeckGold extends HTMLElement {
     this._stRaw = null;
     this._onClick  = this._onClick.bind(this);
     this._onEnded  = this._onEnded.bind(this);
+    this._moved    = false;                        // carrusel: el visitante ya lo movió
+    this._onTouchStage = () => { this._moved = true; };
     this._onFecha  = () => this._layout();
     this._onResize = this._onResize.bind(this);
     this._onScroll = this._onScroll.bind(this);
@@ -428,6 +450,8 @@ class VideoDeckGold extends HTMLElement {
       this._stImg = this._shadow.querySelector('.st-img');
       this._shadow.querySelector('slot').addEventListener('slotchange', () => this._layout());
       this._stage.addEventListener('scroll', this._onScroll, { passive: true });
+      ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click'].forEach(t =>
+        this._stage.addEventListener(t, this._onTouchStage, { passive: true, capture: true }));
     }
     // Captura: con el mazo cerrado, tocar una carta la abre en vez de dar play directo
     this.addEventListener('click', this._onClick, true);
@@ -461,6 +485,7 @@ class VideoDeckGold extends HTMLElement {
     if (!this._shadow) return;
     if (name.startsWith('mode')) this._close(false);
     if (name.startsWith('card-width')) this._applyWidth();
+    if (name.startsWith('front')) this._moved = false;
     if (name !== 'expanded-width') this._layout();
     if (this._cur) this._place(this._cur, true);
   }
@@ -607,6 +632,7 @@ class VideoDeckGold extends HTMLElement {
     if (this._lastMode !== mode) {
       cards.forEach(c => VARS.forEach(v => c.style.removeProperty(v)));
       this._lastMode = mode;
+      this._moved = false;
     }
     this._order = this._order.filter(c => cards.includes(c));
     cards.forEach(c => { if (!this._order.includes(c)) this._order.push(c); });
@@ -700,7 +726,7 @@ class VideoDeckGold extends HTMLElement {
     this._stage.style.setProperty('--vdg-extra', extra + 'px');
     this._fechaCards = mode === 'wallet' ? [] : mode === 'fan' || mode === 'stack' ? [front] : cards;
     this._syncFechas();
-    if (mode === 'carousel') this._updateCarousel();
+    if (mode === 'carousel') { this._startCarousel(cards); this._updateCarousel(); }
   }
 
   /** Fechas: enciende la placa de las cartas que corresponden al modo y reserva su lugar.
@@ -740,6 +766,18 @@ class VideoDeckGold extends HTMLElement {
       if (half(mid) * 2 <= avail) lo = mid; else hi = mid;
     }
     return lo;
+  }
+
+  /** Carrusel: arranca centrado en la carta de `front`. Deja de intervenir apenas el visitante lo mueve. */
+  _startCarousel(cards) {
+    const fr = (this._attr('front') || '').trim().toLowerCase();
+    if (!fr || this._moved || this._cur || this._ret) return;
+    const n = cards.length;
+    const i = fr === 'first' ? 0 : fr === 'last' ? n - 1 : fr === 'center' ? (n - 1) >> 1 : (parseInt(fr, 10) || 0) - 1;
+    if (!cards[i]) return;
+    const sr = this._stage.getBoundingClientRect(), r = cards[i].getBoundingClientRect();
+    if (!sr.width || !r.width) return;
+    this._stage.scrollLeft += (r.left + r.width / 2) - (sr.left + sr.width / 2);
   }
 
   /** Carrusel: la carta más cercana al centro es la más grande y opaca. */
@@ -862,7 +900,9 @@ class VideoDeckGold extends HTMLElement {
     this._place(card, false);
     this.setAttribute('data-open', '');
     this._syncFechas();                            // la placa de la carta abierta se desvanece
-    this._layer = buildLayer(() => this.close(), this.getAttribute('close-position'));
+    // Desktop: `poster-desktop` sin `video-desktop` va de fondo, con velo, detrás del video vertical
+    const pd = this._isDesktop && !this._land ? (card.getAttribute('poster-desktop') || '').trim() : '';
+    this._layer = buildLayer(() => this.close(), this.getAttribute('close-position'), pd);
     this._layer.show();
 
     document.addEventListener('keydown', this._onKey);

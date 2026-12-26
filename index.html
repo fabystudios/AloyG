@@ -177,7 +177,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=11"></script>
+  <script src="js/carga-componentes.js?v=13"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -1355,10 +1355,10 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   sticker-rotate="-4"
   sticker-effect-mobile="float"
   sticker-effect-desktop="swing sparkle"
-
+  front="2" front-desktop="2"
   width="95vw"
   mode="fan" mode-desktop="carousel"
-  front="first"
+  front="first" front-desktop="2"
   fechas="on"
   card-width="min(260px, 54vw)" card-width-desktop="300px"
   spread="1.1"
@@ -1367,6 +1367,11 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   background-dim="0.2"
   background-radius="20px">
  
+  <video-card-gold fecha="27 de Diciembre" video="./asantos/26dic_mob2.mp4" poster="./asantos/26dic_mob2.webp"
+     poster-desktop="./asantos/26dic_desk2.webp"
+      titulo="La Sagrada Familia"
+    ></video-card-gold> 
+
   <video-card-gold fecha="26 de Diciembre" video="./asantos/26dic_mob.mp4" poster="./asantos/26dic_mob.webp"
     badge="San Esteban" titulo="El Primer Mártir de la Iglesia"
     video-desktop="https://youtu.be/l9WT1aQ3a8E" poster-desktop="./asantos/26dic_desk.webp"
