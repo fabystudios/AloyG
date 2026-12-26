@@ -6,6 +6,8 @@
  * ATRIBUTOS:
  *   titulo  — texto del título (si falta, no se muestra)
  *   badge   — texto del badge (si falta, no se muestra)
+ *   fecha   — texto de la fecha (ej. "26 de Diciembre"). Solo se ve dentro de un <video-deck-gold> que
+ *             la habilite con fechas="on": se dibuja debajo de la carta, en una placa dorada.
  *   video   — URL del video (mp4 recomendado)
  *   poster  — imagen de portada. Si se define, el video NO se descarga
  *             hasta que el usuario presiona play.
@@ -264,6 +266,68 @@ _tpl.innerHTML = `
     filter: drop-shadow(0 0 3px rgba(245, 208, 107, 0.7));
   }
 
+  /* ─── Placa dorada con la fecha (la enciende el mazo con data-fecha="on" | "off") ─── */
+  .placa {
+    display: none;
+    position: absolute;
+    top: calc(100% + var(--vcg-fecha-gap, 14px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 96%;
+    height: 34px;
+    align-items: center;
+    padding: 0 24px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #fff3bd 0%, #f0cd68 22%, #d9ab3a 52%, #b98a22 80%, #dcb24a 100%);
+    box-shadow:
+      0 0 0 1px #7d5a10,
+      0 5px 12px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 -2px 2px rgba(96, 64, 6, 0.55),
+      inset 0 0 0 3px rgba(255, 238, 170, 0.35),
+      inset 0 0 0 4px rgba(112, 78, 12, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s;
+  }
+  :host([data-fecha]) .placa:not([hidden]) { display: flex; }
+  :host([data-fecha="on"]) .placa { opacity: 1; visibility: visible; }
+  /* remaches de los costados */
+  .placa::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 12px 50%, #fff6cf 0 1px, #8a6414 2.2px, transparent 3px),
+      radial-gradient(circle at calc(100% - 12px) 50%, #fff6cf 0 1px, #8a6414 2.2px, transparent 3px);
+  }
+  /* brillo suave que la cruza cada tanto */
+  .placa::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 40%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+    transform: translateX(-120%);
+    animation: placaBrillo 6s ease-in-out infinite;
+  }
+  @keyframes placaBrillo { 0%, 65% { transform: translateX(-120%); } 100% { transform: translateX(280%); } }
+  .placa-txt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+    color: #3d2704;
+    text-shadow: 0 1px 0 rgba(255, 246, 205, 0.75);
+  }
+  @media (prefers-reduced-motion: reduce) { .placa::after { animation: none; } }
+
   /* ─── Info (título, badge, meta) ─────────────────────────────────── */
   .info {
     position: absolute;
@@ -414,6 +478,9 @@ _tpl.innerHTML = `
     </div>
   </div>
 </div>
+
+<!-- Fecha: fuera de .card, que recorta lo que sobresale -->
+<div class="placa" id="placaEl" hidden><span class="placa-txt" id="fechaEl"></span></div>
 `;
 
 // Registro de tarjetas para garantizar "un solo video a la vez"
@@ -436,7 +503,7 @@ function ytId(url) {
 const Z_BACKDROP = 2147482990, Z_CARD = 2147482995, Z_CLOSE = 2147483000;
 
 class VideoCardGold extends HTMLElement {
-  static get observedAttributes() { return ['titulo', 'video', 'badge', 'poster']; }
+  static get observedAttributes() { return ['titulo', 'video', 'badge', 'poster', 'fecha']; }
 
   connectedCallback() {
     if (!this._shadow) {
@@ -451,6 +518,8 @@ class VideoCardGold extends HTMLElement {
       this._badgeEl   = $('badgeEl');
       this._badgeWrap = $('badgeWrap');
       this._lineEl    = $('lineEl');
+      this._placaEl   = $('placaEl');
+      this._fechaEl   = $('fechaEl');
       this._timeEl    = $('timeEl');
       this._dots      = this._shadow.querySelectorAll('.meta-dot');
       this._playing   = false;
@@ -484,6 +553,7 @@ class VideoCardGold extends HTMLElement {
   attributeChangedCallback(name, _old, val) {
     if (!this._shadow) return;
     if (name === 'titulo' || name === 'badge') this._applyTexts();
+    if (name === 'fecha') { this._applyTexts(); this._emit('vcg-fecha'); }   // el mazo reacomoda el espacio
     if (name === 'video') this._setupVideo();
     if (name === 'poster') {
       this._posterSrc = val || '';
@@ -501,6 +571,9 @@ class VideoCardGold extends HTMLElement {
     this._titleEl.hidden = !titulo;
     this._badgeEl.textContent = badge;
     this._badgeWrap.hidden = !badge;
+    const fecha = (this.getAttribute('fecha') || '').trim();
+    this._fechaEl.textContent = fecha;
+    this._placaEl.hidden = !fecha;
     // La línea dorada solo tiene sentido si hay algo arriba
     this._lineEl.hidden = !titulo && !badge;
   }

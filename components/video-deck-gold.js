@@ -48,6 +48,16 @@
  *   close-position  — dónde va la ✕ (círculo dorado): top-right (default) | top-left.
  *   expanded-width-desktop — ancho máximo (px) del modal apaisado en desktop. Default: 1100.
  *
+ * FECHAS (opcional):
+ *   fechas          — "on" muestra la `fecha` de cada <video-card-gold> debajo de la carta, en una placa
+ *                     dorada; "off" o sin el atributo, no se muestra nada y todo queda igual.
+ *                     Una carta sin `fecha` no lleva placa. Según el modo:
+ *                       carousel / grid  una placa por carta
+ *                       fan              solo la carta del frente
+ *                       stack            solo la de arriba (cambia al deslizar)
+ *                       wallet           no se muestran (abajo de cada carta asoma la siguiente)
+ *                     Mientras una carta está abierta, su placa se oculta.
+ *
  * FONDO (opcional):
  *   background          — imagen de fondo del mazo (ruta, url(...) o un degradado CSS), detrás de las cartas,
  *                         sea cual sea el modo. Sin esto no hay fondo. Se precarga y aparece con un fundido.
@@ -71,7 +81,7 @@
  *   El sticker no recibe toques: las cartas de abajo siguen funcionando.
  *
  * DISTINTO EN MOBILE Y EN DESKTOP:
- *   mode, width, card-width, spread, front, peek, columns, balance, last-row, y todos los de fondo y de sticker aceptan una variante por pantalla con el
+ *   mode, width, card-width, spread, front, peek, columns, balance, last-row, fechas, y todos los de fondo y de sticker aceptan una variante por pantalla con el
  *   sufijo -mobile (< 769px) o -desktop (>= 769px). Si no se indica nada, vale el atributo general
  *   y queda igual en los dos. Ejemplos:
  *     <video-deck-gold mode="fan">                                   igual en mobile y desktop
@@ -157,6 +167,13 @@ _tpl.innerHTML = `
   .frame { padding: 28px 0 36px; }
   :host([data-mode="carousel"]) .frame { padding: 0; }
   :host([data-mode="grid"]) .frame { padding: 12px 0 24px; }
+
+  /* Fechas (atributo fechas="on"): lugar para la placa dorada debajo de las cartas */
+  :host([data-fechas]) .frame { padding-bottom: 78px; }
+  :host([data-fechas][data-mode="carousel"]) .frame { padding-bottom: 0; }
+  :host([data-fechas][data-mode="carousel"]) .stage { padding-bottom: 78px; }
+  :host([data-fechas][data-mode="grid"]) .frame { padding-bottom: 66px; }
+  :host([data-fechas][data-mode="grid"]) .stage { row-gap: 66px; }
 
   /* Fondo opcional (atributo background): ocupa todo el mazo y queda detrás de las cartas */
   .bg {
@@ -354,7 +371,7 @@ _tpl.innerHTML = `
 
 class VideoDeckGold extends HTMLElement {
   static get observedAttributes() {
-    const base = ['width', 'card-width', 'spread', 'front', 'mode', 'peek', 'columns', 'balance', 'last-row',
+    const base = ['width', 'card-width', 'spread', 'front', 'mode', 'peek', 'columns', 'balance', 'last-row', 'fechas',
                   'background', 'background-fit', 'background-position', 'background-dim', 'background-radius',
                   'sticker', 'sticker-alt', 'sticker-position', 'sticker-offset-x', 'sticker-offset-y',
                   'sticker-width', 'sticker-rotate', 'sticker-effect', 'sticker-layer'];
@@ -376,6 +393,7 @@ class VideoDeckGold extends HTMLElement {
     this._stRaw = null;
     this._onClick  = this._onClick.bind(this);
     this._onEnded  = this._onEnded.bind(this);
+    this._onFecha  = () => this._layout();
     this._onResize = this._onResize.bind(this);
     this._onScroll = this._onScroll.bind(this);
     this._onDown   = this._onDown.bind(this);
@@ -414,6 +432,7 @@ class VideoDeckGold extends HTMLElement {
     // Captura: con el mazo cerrado, tocar una carta la abre en vez de dar play directo
     this.addEventListener('click', this._onClick, true);
     this.addEventListener('vcg-ended', this._onEnded);
+    this.addEventListener('vcg-fecha', this._onFecha);
     this.addEventListener('pointerdown', this._onDown);
     this.addEventListener('pointermove', this._onMove);
     this.addEventListener('pointerup', this._onUp);
@@ -427,6 +446,7 @@ class VideoDeckGold extends HTMLElement {
   disconnectedCallback() {
     this.removeEventListener('click', this._onClick, true);
     this.removeEventListener('vcg-ended', this._onEnded);
+    this.removeEventListener('vcg-fecha', this._onFecha);
     this.removeEventListener('pointerdown', this._onDown);
     this.removeEventListener('pointermove', this._onMove);
     this.removeEventListener('pointerup', this._onUp);
@@ -593,6 +613,7 @@ class VideoDeckGold extends HTMLElement {
 
     const set = (c, o) => { for (const k in o) c.style.setProperty('--vdg-' + k, o[k]); };
     let extra = 0;                                     // alto extra que reserva el mazo
+    let front = null;                                  // carta del frente (abanico / pila): la única con fecha
 
     if (mode === 'fan') {
       const kMax = (n - 1) / 2;
@@ -620,6 +641,7 @@ class VideoDeckGold extends HTMLElement {
         }
       }
 
+      front = order.reduce((a, c, i) => (zOf(i) > zOf(order.indexOf(a)) ? c : a), order[0]);
       order.forEach((c, i) => {
         const k = i - kMax;
         const t = kMax ? Math.abs(k) / kMax : 0;
@@ -636,6 +658,7 @@ class VideoDeckGold extends HTMLElement {
     else if (mode === 'stack') {
       const H = this._stage.getBoundingClientRect().width * 16 / 9;
       extra = Math.round(Math.min(n - 1, 4) * 0.028 * H);
+      front = this._order[0];
       this._order.forEach((c, p) => {
         const d = Math.min(p, 4);                      // más allá de 4 de profundidad no se nota
         const sg = p % 2 ? 1 : -1;
@@ -675,7 +698,23 @@ class VideoDeckGold extends HTMLElement {
     }
 
     this._stage.style.setProperty('--vdg-extra', extra + 'px');
+    this._fechaCards = mode === 'wallet' ? [] : mode === 'fan' || mode === 'stack' ? [front] : cards;
+    this._syncFechas();
     if (mode === 'carousel') this._updateCarousel();
+  }
+
+  /** Fechas: enciende la placa de las cartas que corresponden al modo y reserva su lugar.
+      La carta abierta (o volviendo) la tiene apagada: reaparece al llegar a su lugar. */
+  _syncFechas() {
+    const v = this._attr('fechas');
+    const on = v !== null && !['off', 'false', 'no', '0'].includes(v.trim().toLowerCase());
+    const list = on ? (this._fechaCards || []).filter(c => c && (c.getAttribute('fecha') || '').trim()) : [];
+    const away = this._cur || (this._ret && this._ret.card);
+    this.toggleAttribute('data-fechas', list.length > 0);
+    this._cards().forEach(c => {
+      if (on) c.setAttribute('data-fecha', list.includes(c) && c !== away ? 'on' : 'off');
+      else c.removeAttribute('data-fecha');
+    });
   }
 
   /** Abanico: ajusta `spread` para que todo el abanico entre en el ancho disponible
@@ -822,6 +861,7 @@ class VideoDeckGold extends HTMLElement {
     this.setAttribute('data-anim', '');
     this._place(card, false);
     this.setAttribute('data-open', '');
+    this._syncFechas();                            // la placa de la carta abierta se desvanece
     this._layer = buildLayer(() => this.close(), this.getAttribute('close-position'));
     this._layer.show();
 
@@ -968,6 +1008,7 @@ class VideoDeckGold extends HTMLElement {
     if (this._ph) { this._ph.remove(); this._ph = null; }
     if (this._layer) { this._layer.remove(); this._layer = null; }
     this.removeAttribute('data-anim');
+    this._syncFechas();
     this._updateCarousel();
   }
 }
