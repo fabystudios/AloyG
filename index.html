@@ -177,7 +177,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=13"></script>
+  <script src="js/carga-componentes.js?v=14"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -1346,21 +1346,22 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <!-- background-desktop="./asantos/mazo-desk4.webp"
   background-mobile="./asantos/mazo-mob.webp" -->
 <video-deck-gold
-
+ 
  sticker="./asantos/sticker2.webp"
   sticker-alt="Santos de la semana, en tiempo de Adviento"
   sticker-position="top-left"
   sticker-offset-x="-8px" sticker-offset-y="-22px"
-  sticker-width-mobile="150px" sticker-width-desktop="240px"
+  sticker-width-mobile="106px" sticker-offset-y-mobile="-36px" sticker-width-desktop="240px"
   sticker-rotate="-4"
   sticker-effect-mobile="float"
   sticker-effect-desktop="swing sparkle"
-  front="2" front-desktop="2"
+  front="2"
   width="95vw"
-  mode="fan" mode-desktop="carousel"
-  front="first" front-desktop="2"
+  mode="carousel" mode-desktop="carousel"
   fechas="on"
-  card-width="min(260px, 54vw)" card-width-desktop="300px"
+  controls-mobile="on"
+  controls-desktop="on"
+  card-width="min(260px, 54vw)" card-width-mobile="min(270px, 64vw)" card-width-desktop="300px"
   spread="1.1"
   background-desktop="./asantos/img/mesa-santos_desk.webp"
   background-mobile="./asantos/img/mesa-santos_mob.webp"

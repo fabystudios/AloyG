@@ -50,6 +50,12 @@
  *   close-position  — dónde va la ✕ (círculo dorado): top-right (default) | top-left.
  *   expanded-width-desktop — ancho máximo (px) del modal apaisado en desktop. Default: 1100.
  *
+ * CONTROLES (opcional, solo en mode="carousel"):
+ *   controls        — "on" agrega debajo de las cartas dos medallas doradas (anterior / siguiente) y, entre
+ *                     ellas, un rosario con una cuenta por carta: la cruz marca la que está al centro y
+ *                     tocando una cuenta se va directo a esa carta. "off" o sin el atributo: no hay controles.
+ *                     Se sigue pudiendo deslizar con el dedo.
+ *
  * FECHAS (opcional):
  *   fechas          — "on" muestra la `fecha` de cada <video-card-gold> debajo de la carta, en una placa
  *                     dorada; "off" o sin el atributo, no se muestra nada y todo queda igual.
@@ -83,7 +89,7 @@
  *   El sticker no recibe toques: las cartas de abajo siguen funcionando.
  *
  * DISTINTO EN MOBILE Y EN DESKTOP:
- *   mode, width, card-width, spread, front, peek, columns, balance, last-row, fechas, y todos los de fondo y de sticker aceptan una variante por pantalla con el
+ *   mode, width, card-width, spread, front, peek, columns, balance, last-row, fechas, controls, y todos los de fondo y de sticker aceptan una variante por pantalla con el
  *   sufijo -mobile (< 769px) o -desktop (>= 769px). Si no se indica nada, vale el atributo general
  *   y queda igual en los dos. Ejemplos:
  *     <video-deck-gold mode="fan">                                   igual en mobile y desktop
@@ -171,6 +177,19 @@ function buildLayer(onClose, pos, image) {
   };
 }
 
+/* Medalla de los controles: cruz arriba, canto de cuentitas y flecha dorada */
+const medal = (cls, label, arrow) => `
+    <button type="button" class="medal ${cls}" aria-label="${label}">
+      <span class="rays"></span><span class="disc"></span>
+      <svg viewBox="0 0 60 60" fill="none" aria-hidden="true">
+        <circle cx="30" cy="30" r="25" stroke="#6b4b0c" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 4.9"/>
+        <path d="M30 -12 V3 M25 -7 H35" stroke="#6b4b0c" stroke-width="5.4" stroke-linecap="round"/>
+        <path d="M30 -12 V3 M25 -7 H35" stroke="#ffe89a" stroke-width="3" stroke-linecap="round"/>
+        <path d="${arrow}" stroke="#2a0509" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${arrow}" stroke="#ffe89a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>`;
+
 const _tpl = document.createElement('template');
 _tpl.innerHTML = `
 <style>
@@ -194,6 +213,134 @@ _tpl.innerHTML = `
   :host([data-fechas][data-mode="carousel"]) .stage { padding-bottom: 78px; }
   :host([data-fechas][data-mode="grid"]) .frame { padding-bottom: 66px; }
   :host([data-fechas][data-mode="grid"]) .stage { row-gap: 66px; }
+
+  /* ─── Controles del carrusel (atributo controls="on"): medallas + rosario ─────────── */
+  .nav { display: none; }
+  :host([data-controls]) .nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 460px);
+    margin: 0 auto;
+    padding: 12px 10px 20px;
+  }
+  :host([data-controls][data-mode="carousel"]) .stage { padding-bottom: 28px; }
+  :host([data-controls][data-fechas][data-mode="carousel"]) .stage { padding-bottom: 62px; }
+  .nav button {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav button:focus-visible { outline: 3px solid #fff3bd; outline-offset: 3px; }
+
+  /* Medalla: canto de oro, esmalte granate y crucecita arriba, como las medallas de los santos */
+  .nav .medal {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    transition: transform 0.18s ease, opacity 0.3s ease, filter 0.3s ease;
+  }
+  .medal svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+  .medal .disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 36% 28%, rgba(255, 190, 170, 0.5), transparent 34%) center / 40px 40px no-repeat,
+      radial-gradient(circle, #8f1f2c 0, #5c0f1b 19px, #3a0710 20px, transparent 20.8px),
+      conic-gradient(from 210deg, #fff3bd, #d9ab3a 16%, #8a6414 32%, #f0cd68 48%, #fff6cf 60%, #b98a22 76%, #f0cd68 90%, #fff3bd);
+    box-shadow:
+      0 0 0 1px #6b4b0c,
+      0 6px 14px rgba(0, 0, 0, 0.55),
+      inset 0 1px 1px rgba(255, 255, 255, 0.8),
+      inset 0 -2px 3px rgba(80, 50, 0, 0.6);
+  }
+  /* aureola: rayos de luz detrás de la medalla */
+  .medal .rays {
+    position: absolute;
+    inset: -13px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgba(255, 228, 140, 0.9) 0 4deg, transparent 4deg 15deg);
+    -webkit-mask: radial-gradient(circle, #000 32px, transparent 43px);
+            mask: radial-gradient(circle, #000 32px, transparent 43px);
+    animation: vdg-rays 3.6s ease-in-out infinite;
+  }
+  @keyframes vdg-rays { 0%, 100% { opacity: 0.45; transform: rotate(0deg); } 50% { opacity: 1; transform: rotate(7.5deg); } }
+  .nav .medal:active { transform: scale(0.9); }
+  @media (hover: hover) { .nav .medal:not(:disabled):hover { transform: scale(1.07); } }
+  .nav .medal:disabled { cursor: default; filter: saturate(0.35) brightness(0.72); }
+  .nav .medal:disabled .rays { display: none; }
+
+  /* Rosario: una cuenta por carta */
+  .beads {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    margin: 0 -10px;
+    padding: 0 18px;
+    background: linear-gradient(180deg, rgba(50, 14, 14, 0.86), rgba(22, 6, 10, 0.9));
+    box-shadow:
+      0 0 0 1.5px rgba(217, 171, 58, 0.9),
+      0 5px 14px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 238, 170, 0.3);
+  }
+  .nav .bead {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 34px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+  }
+  .bead::before {                                     /* cadenita entre cuentas */
+    content: '';
+    position: absolute;
+    top: 50%; left: -50%;
+    width: 100%;
+    height: 0;
+    border-top: 2px dotted rgba(240, 205, 104, 0.75);
+    margin-top: -1px;
+    pointer-events: none;
+  }
+  .bead:first-child::before { display: none; }
+  .bead i {
+    position: relative;
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #ffd9a8 0, #a9582a 32%, #54230c 78%);
+    box-shadow: 0 0 0 1px rgba(240, 205, 104, 0.55), 0 2px 3px rgba(0, 0, 0, 0.6);
+    transition: transform 0.25s ease;
+  }
+  .bead svg {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 22px; height: 28px;
+    margin: -14px 0 0 -11px;
+    opacity: 0;
+    transform: scale(0.3);
+    transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1.4, 0.36, 1);
+    filter: drop-shadow(0 0 5px rgba(255, 226, 130, 0.95));
+  }
+  .bead[aria-current] i { transform: scale(0); }
+  .bead[aria-current] svg { opacity: 1; transform: none; }
 
   /* Fondo opcional (atributo background): ocupa todo el mazo y queda detrás de las cartas */
   .bg {
@@ -373,7 +520,8 @@ _tpl.innerHTML = `
 
   @media (prefers-reduced-motion: reduce) {
     ::slotted(video-card-gold) { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
-    .sticker *, .st-motion { animation: none !important; }
+    .sticker *, .st-motion, .medal .rays { animation: none !important; }
+    .nav * { transition: none !important; }
   }
 </style>
 
@@ -386,12 +534,19 @@ _tpl.innerHTML = `
     <span class="st-spark s4"></span><span class="st-spark s5"></span>
   </div>
 </div>
-<div class="frame"><div class="stage"><slot></slot></div></div>
+<div class="frame">
+  <div class="stage"><slot></slot></div>
+  <div class="nav" role="group" aria-label="Elegir carta">
+    ${medal('prev', 'Carta anterior', 'M35 20 L25 30 L35 40')}
+    <div class="beads"></div>
+    ${medal('next', 'Carta siguiente', 'M25 20 L35 30 L25 40')}
+  </div>
+</div>
 `;
 
 class VideoDeckGold extends HTMLElement {
   static get observedAttributes() {
-    const base = ['width', 'card-width', 'spread', 'front', 'mode', 'peek', 'columns', 'balance', 'last-row', 'fechas',
+    const base = ['width', 'card-width', 'spread', 'front', 'mode', 'peek', 'columns', 'balance', 'last-row', 'fechas', 'controls',
                   'background', 'background-fit', 'background-position', 'background-dim', 'background-radius',
                   'sticker', 'sticker-alt', 'sticker-position', 'sticker-offset-x', 'sticker-offset-y',
                   'sticker-width', 'sticker-rotate', 'sticker-effect', 'sticker-layer'];
@@ -413,6 +568,10 @@ class VideoDeckGold extends HTMLElement {
     this._stRaw = null;
     this._onClick  = this._onClick.bind(this);
     this._onEnded  = this._onEnded.bind(this);
+    this._idx = 0;           // carrusel: carta del centro
+    this._navTo = null;      // carrusel: carta a la que se está yendo
+    this._navT = 0;
+    this._shown = [];
     this._moved    = false;                        // carrusel: el visitante ya lo movió
     this._onTouchStage = () => { this._moved = true; };
     this._onFecha  = () => this._layout();
@@ -448,6 +607,15 @@ class VideoDeckGold extends HTMLElement {
       this._bg = this._shadow.querySelector('.bg');
       this._st = this._shadow.querySelector('.sticker');
       this._stImg = this._shadow.querySelector('.st-img');
+      this._beads = this._shadow.querySelector('.beads');
+      this._prev = this._shadow.querySelector('.prev');
+      this._next = this._shadow.querySelector('.next');
+      this._prev.addEventListener('click', () => this._step(-1));
+      this._next.addEventListener('click', () => this._step(1));
+      this._beads.addEventListener('click', e => {
+        const b = e.target.closest('.bead');
+        if (b) this._goTo([...this._beads.children].indexOf(b));
+      });
       this._shadow.querySelector('slot').addEventListener('slotchange', () => this._layout());
       this._stage.addEventListener('scroll', this._onScroll, { passive: true });
       ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click'].forEach(t =>
@@ -726,6 +894,8 @@ class VideoDeckGold extends HTMLElement {
     this._stage.style.setProperty('--vdg-extra', extra + 'px');
     this._fechaCards = mode === 'wallet' ? [] : mode === 'fan' || mode === 'stack' ? [front] : cards;
     this._syncFechas();
+    this._shown = cards;
+    this._buildNav(cards, mode);
     if (mode === 'carousel') { this._startCarousel(cards); this._updateCarousel(); }
   }
 
@@ -768,6 +938,60 @@ class VideoDeckGold extends HTMLElement {
     return lo;
   }
 
+  /** Controles del carrusel: una cuenta del rosario por carta visible. */
+  _buildNav(cards, mode) {
+    const v = this._attr('controls');
+    const on = mode === 'carousel' && cards.length > 1 && v !== null &&
+               !['off', 'false', 'no', '0'].includes(v.trim().toLowerCase());
+    this.toggleAttribute('data-controls', on);
+    if (!on) return;
+    while (this._beads.children.length > cards.length) this._beads.lastChild.remove();
+    while (this._beads.children.length < cards.length) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bead';
+      b.innerHTML = '<i></i><svg viewBox="0 0 22 28" fill="none" aria-hidden="true">' +
+        '<path d="M11 4 V24 M5 10.5 H17" stroke="#6b4b0c" stroke-width="6.4" stroke-linecap="round"/>' +
+        '<path d="M11 4 V24 M5 10.5 H17" stroke="#ffe89a" stroke-width="3.8" stroke-linecap="round"/></svg>';
+      this._beads.appendChild(b);
+    }
+    cards.forEach((c, i) => {
+      const t = [c.getAttribute('titulo'), c.getAttribute('fecha')].filter(Boolean).join(', ');
+      this._beads.children[i].setAttribute('aria-label', `Carta ${i + 1} de ${cards.length}${t ? ': ' + t : ''}`);
+    });
+  }
+
+  /** Anterior / siguiente. Con toques seguidos avanza desde la carta a la que ya estaba yendo. */
+  _step(d) {
+    const from = this._navTo !== null && performance.now() - this._navT < 700 ? this._navTo : this._idx;
+    this._goTo(from + d);
+  }
+
+  _goTo(i) {
+    const cards = this._shown || [];
+    i = Math.max(0, Math.min(cards.length - 1, i));
+    if (!cards[i] || this._cur) return;
+    this._finishReturn();                              // por si una carta todavía estaba volviendo
+    this._moved = true;
+    this._navTo = i;
+    this._navT = performance.now();
+    this._markNav(i);
+    const sr = this._stage.getBoundingClientRect(), r = cards[i].getBoundingClientRect();
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this._stage.scrollTo({
+      left: this._stage.scrollLeft + (r.left + r.width / 2) - (sr.left + sr.width / 2),
+      behavior: calm ? 'auto' : 'smooth'
+    });
+  }
+
+  _markNav(i) {
+    [...this._beads.children].forEach((b, k) => {
+      if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+    this._prev.disabled = i <= 0;
+    this._next.disabled = i >= this._beads.children.length - 1;
+  }
+
   /** Carrusel: arranca centrado en la carta de `front`. Deja de intervenir apenas el visitante lo mueve. */
   _startCarousel(cards) {
     const fr = (this._attr('front') || '').trim().toLowerCase();
@@ -785,13 +1009,20 @@ class VideoDeckGold extends HTMLElement {
     if (this._mode !== 'carousel') return;
     const sr = this._stage.getBoundingClientRect();
     const cx = sr.left + sr.width / 2;
+    let best = Infinity;
     this._cards().forEach(c => {
       const r = (c === this._cur && this._ph) ? this._ph.getBoundingClientRect() : c.getBoundingClientRect();
       const w = (c.offsetWidth || r.width) + 14;
-      const t = Math.min(1, Math.abs(r.left + r.width / 2 - cx) / w);
+      const dist = Math.abs(r.left + r.width / 2 - cx);
+      const t = Math.min(1, dist / w);
+      const k = this._shown.indexOf(c);
+      if (k >= 0 && dist < best) { best = dist; this._idx = k; }
       c.style.setProperty('--vdg-s', (1 - t * 0.16).toFixed(3));
       c.style.setProperty('--vdg-o', (1 - t * 0.45).toFixed(3));
     });
+    // Mientras viaja a una carta elegida, el rosario ya la marca; después sigue al dedo
+    if (this._navTo !== null && (this._idx === this._navTo || performance.now() - this._navT > 700)) this._navTo = null;
+    if (this.hasAttribute('data-controls')) this._markNav(this._navTo !== null ? this._navTo : this._idx);
   }
 
   _onScroll() {
