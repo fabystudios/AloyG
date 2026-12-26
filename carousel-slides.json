@@ -16,7 +16,7 @@
   },
             {
     "id": "lujan retiros",
-    "position": 4,
+    "position": 1,
     "hasVideo": false,
     "link": "./lujan/lujan.html",
     "time": { "desktop": 6, "mobile": 6 },
@@ -39,7 +39,7 @@
   },
    {
     "id": "navidad",
-    "position": 1,
+    "position": -1,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -54,7 +54,7 @@
   },      
  {
     "id": "confesiones",
-    "position": 2,
+    "position": -1,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -71,7 +71,7 @@
   
    {
     "id": "fechas",
-    "position": 3,
+    "position": -1,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 6, "mobile": 6 },
@@ -117,7 +117,7 @@
 
       {
     "id": "coro2",
-    "position": 6,
+    "position": 2,
     "hasVideo": false,
     "link": "",
     "time": { "desktop": 8, "mobile": 8 },
@@ -181,7 +181,7 @@
 
                       {
     "id": "alias",
-    "position": 5,
+    "position": 3,
     "hasVideo": false,
     "link": "#",
     "time": { "desktop": 5, "mobile": 5 },
