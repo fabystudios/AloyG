@@ -28,6 +28,11 @@
  *   grid      grilla de columnas (2 por defecto).
  *
  * ATRIBUTOS (todos opcionales):
+ *   base-path       — carpeta de los archivos (ej. base-path="./asantos/"): evita repetirla en cada video,
+ *                     poster, video-desktop y poster-desktop de las cartas, y en sticker y background
+ *                     (con sus variantes -mobile / -desktop) del mazo. Se antepone solo a nombres
+ *                     sueltos (video="27dic_mob.mp4"); los links (YouTube, https) y las rutas que
+ *                     empiezan con ./ ../ o / quedan como están, igual que url(...) y los degradados.
  *   mode            — fan | stack | carousel | wallet | grid
  *   width           — ancho de todo el mazo y de su fondo (ej. width="95vw"). Queda centrado aunque sea
  *                     más ancho que su contenedor. Sin esto ocupa el ancho de su contenedor.
@@ -550,7 +555,7 @@ class VideoDeckGold extends HTMLElement {
                   'background', 'background-fit', 'background-position', 'background-dim', 'background-radius',
                   'sticker', 'sticker-alt', 'sticker-position', 'sticker-offset-x', 'sticker-offset-y',
                   'sticker-width', 'sticker-rotate', 'sticker-effect', 'sticker-layer'];
-    return ['expanded-width', ...base, ...base.map(a => a + '-mobile'), ...base.map(a => a + '-desktop')];
+    return ['expanded-width', 'base-path', ...base, ...base.map(a => a + '-mobile'), ...base.map(a => a + '-desktop')];
   }
 
   constructor() {
@@ -591,6 +596,15 @@ class VideoDeckGold extends HTMLElement {
   _attr(name) {
     const v = this.getAttribute(name + (this._isDesktop ? '-desktop' : '-mobile'));
     return v !== null ? v : this.getAttribute(name);
+  }
+
+  /** Igual que _attr, pero para rutas: a un nombre suelto le antepone el `base-path`.
+      Links, rutas con ./ ../ /, url(...), degradados y "none" quedan igual. */
+  _attrUrl(name) {
+    const v = (this._attr(name) || '').trim();
+    const base = (this.getAttribute('base-path') || '').trim();
+    if (!v || !base || /^(\.{0,2}\/|[a-z][a-z\d+.-]*:|none$|url\(|[a-z-]*gradient\()/i.test(v)) return v;
+    return base.replace(/\/*$/, '/') + v;
   }
 
   get _mode() {
@@ -651,6 +665,12 @@ class VideoDeckGold extends HTMLElement {
 
   attributeChangedCallback(name) {
     if (!this._shadow) return;
+    if (name === 'base-path') {
+      this._close(false);
+      this._cards().forEach(c => { if (typeof c.refreshPaths === 'function') c.refreshPaths(); });
+      this._layout();
+      return;
+    }
     if (name.startsWith('mode')) this._close(false);
     if (name.startsWith('card-width')) this._applyWidth();
     if (name.startsWith('front')) this._moved = false;
@@ -679,7 +699,7 @@ class VideoDeckGold extends HTMLElement {
     const dim = parseFloat(this._attr('background-dim'));
     bg.style.setProperty('--vdg-bg-dim', String(isFinite(dim) ? Math.min(1, Math.max(0, dim)) : 0));
 
-    const raw = (this._attr('background') || '').trim();
+    const raw = this._attrUrl('background');
     if (raw === this._bgRaw) return;                                 // la imagen no cambió
     this._bgRaw = raw;
     if (!raw || raw.toLowerCase() === 'none') {
@@ -740,7 +760,7 @@ class VideoDeckGold extends HTMLElement {
     this._stImg.alt = attr('sticker-alt', '');
 
     // imagen
-    const raw = (this._attr('sticker') || '').trim();
+    const raw = this._attrUrl('sticker');
     if (raw === this._stRaw) return;
     this._stRaw = raw;
     this.removeAttribute('data-sticker');
@@ -1132,7 +1152,7 @@ class VideoDeckGold extends HTMLElement {
     this.setAttribute('data-open', '');
     this._syncFechas();                            // la placa de la carta abierta se desvanece
     // Desktop: `poster-desktop` sin `video-desktop` va de fondo, con velo, detrás del video vertical
-    const pd = this._isDesktop && !this._land ? (card.getAttribute('poster-desktop') || '').trim() : '';
+    const pd = this._isDesktop && !this._land ? (card._url ? card._url('poster-desktop') : card.getAttribute('poster-desktop') || '') : '';
     this._layer = buildLayer(() => this.close(), this.getAttribute('close-position'), pd);
     this._layer.show();
 

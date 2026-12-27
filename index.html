@@ -177,7 +177,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=14"></script>
+  <script src="js/carga-componentes.js?v=16"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -1364,8 +1364,9 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <!-- background-desktop="./asantos/mazo-desk4.webp"
   background-mobile="./asantos/mazo-mob.webp" -->
 <video-deck-gold
+  base-path="./asantos/"
  
- sticker="./asantos/sticker2.webp"
+ sticker="sticker2.webp"
   sticker-alt="Santos de la semana, en tiempo de Adviento"
   sticker-position="top-left"
   sticker-offset-x="-8px" sticker-offset-y="-22px"
@@ -1373,7 +1374,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   sticker-rotate="-4"
   sticker-effect-mobile="float"
   sticker-effect-desktop="swing sparkle"
-  front="first"
+  front="2"
   width="95vw"
   mode="carousel" mode-desktop="carousel"
   fechas="on"
@@ -1381,51 +1382,56 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   controls-desktop="on"
   card-width="min(260px, 54vw)" card-width-mobile="min(270px, 64vw)" card-width-desktop="300px"
   spread="1.1"
-  background-desktop="./asantos/img/mesa-santos_desk.webp"
-  background-mobile="./asantos/img/mesa-santos_mob.webp"
+  background-desktop="img/mesa-santos_desk.webp"
+  background-mobile="img/mesa-santos_mob.webp"
   background-dim="0.2"
   background-radius="20px">
- 
-  <video-card-gold fecha="27 de Diciembre" video="./asantos/27dic_mob.mp4" poster="./asantos/27dic_mob.webp"
-     poster-desktop="./asantos/27dic_desk.webp"
+
+  <video-card-gold fecha="27 de Diciembre" video="27dic-b_mob.mp4" poster="27dic-b_mob.webp"
+     poster-desktop=""
+      titulo="Hijos del Trueno"
+    ></video-card-gold> 
+
+  <video-card-gold fecha="27 de Diciembre" video="27dic_mob.mp4" poster="27dic_mob.webp"
+     poster-desktop="27dic_desk.webp"
       titulo="San Juan Evangelista"
     ></video-card-gold> 
 
-  <video-card-gold fecha="27 de Diciembre" video="./asantos/26dic_mob2.mp4" poster="./asantos/26dic_mob2.webp"
-     poster-desktop="./asantos/26dic_desk2.webp"
+  <video-card-gold fecha="27 de Diciembre" video="26dic_mob2.mp4" poster="26dic_mob2.webp"
+     poster-desktop="26dic_desk2.webp"
       titulo="La Sagrada Familia"
     ></video-card-gold> 
 
-  <video-card-gold fecha="26 de Diciembre" video="./asantos/26dic_mob.mp4" poster="./asantos/26dic_mob.webp"
+  <video-card-gold fecha="26 de Diciembre" video="26dic_mob.mp4" poster="26dic_mob.webp"
     badge="San Esteban" titulo="El Primer Mártir de la Iglesia"
-    video-desktop="https://youtu.be/l9WT1aQ3a8E" poster-desktop="./asantos/26dic_desk.webp"
+    video-desktop="https://youtu.be/l9WT1aQ3a8E" poster-desktop="26dic_desk.webp"
     ></video-card-gold> 
 
-  <video-card-gold fecha="25 de Diciembre" video="./asantos/25dic__mob.mp4" poster="./asantos/25dic__mob.webp"
+  <video-card-gold fecha="25 de Diciembre" video="25dic__mob.mp4" poster="25dic__mob.webp"
       badge="Os ha nacido hoy, en la ciudad de David,..."
       titulo="un salvador, que es el Cristo Señor"
     ></video-card-gold> 
 
-  <video-card-gold fecha="25 de Diciembre" video="./asantos/25dic_mob.mp4" poster="./asantos/25dic_mob.webp"
+  <video-card-gold fecha="25 de Diciembre" video="25dic_mob.mp4" poster="25dic_mob.webp"
     titulo="Qué dice la Biblia?"
     ></video-card-gold> 
 
-  <video-card-gold fecha="23 de Diciembre" video="./asantos/23dic_mob.mp4" poster="./asantos/23dic_mob.webp"
+  <video-card-gold fecha="23 de Diciembre" video="23dic_mob.mp4" poster="23dic_mob.webp"
     titulo="San Juan Cancio"
-    video-desktop="https://youtu.be/WhWoS310PNg" poster-desktop="./asantos/23dic_desk.webp"
+    video-desktop="https://youtu.be/WhWoS310PNg" poster-desktop="23dic_desk.webp"
     ></video-card-gold> 
 
-  <video-card-gold fecha="22 de Diciembre" video="./asantos/22dic_mob.mp4" poster="./asantos/22dic_mob.webp"
+  <video-card-gold fecha="22 de Diciembre" video="22dic_mob.mp4" poster="22dic_mob.webp"
     titulo="Santa Francisca Javiera Cabrini"
-    video-desktop="https://youtu.be/TjKAZeEDC3E" poster-desktop="./asantos/22dic_desk.webp"
+    video-desktop="https://youtu.be/TjKAZeEDC3E" poster-desktop="22dic_desk.webp"
     ></video-card-gold> 
 
-  <video-card-gold fecha="21 de Diciembre" video="./asantos/21dic_mob.mp4" poster="./asantos/21dic_mob.webp"
+  <video-card-gold fecha="21 de Diciembre" video="21dic_mob.mp4" poster="21dic_mob.webp"
     titulo="San Pedro Canisio"
     ></video-card-gold> 
 
-   <video-card-gold fecha="20 de Diciembre" video="./asantos/20dic_mob.mp4" poster="./asantos/20dic_mob.webp"
-    video-desktop="https://youtu.be/4dW4mvIDmdE" poster-desktop="./asantos/20dic_desk.webp"
+   <video-card-gold fecha="20 de Diciembre" video="20dic_mob.mp4" poster="20dic_mob.webp"
+    video-desktop="https://youtu.be/4dW4mvIDmdE" poster-desktop="20dic_desk.webp"
     badge="Santo Domingo de Silos" titulo="El Monje que Liberó a los Cautivos"
     ></video-card-gold> 
 

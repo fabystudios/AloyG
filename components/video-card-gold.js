@@ -12,6 +12,12 @@
  *   poster  — imagen de portada. Si se define, el video NO se descarga
  *             hasta que el usuario presiona play.
  *
+ *   base-path — carpeta de los archivos (ej. "./asantos/"). Normalmente se pone una sola vez en el
+ *             <video-deck-gold>, y vale para video, poster, video-desktop y poster-desktop de todas
+ *             sus cartas. Puesto en una carta, vale solo para ella y le gana al del mazo.
+ *             Se antepone solo a nombres sueltos ("27dic.mp4", "img/27dic.webp"). Quedan como están
+ *             los links (http, https, YouTube) y las rutas que empiezan con ./ ../ o /
+ *
  * RENDIMIENTO:
  *   - Con poster: cero descarga de video hasta el primer play.
  *   - Sin poster: se carga solo la metadata (primer frame) cuando la tarjeta es visible.
@@ -503,7 +509,7 @@ function ytId(url) {
 const Z_BACKDROP = 2147482990, Z_CARD = 2147482995, Z_CLOSE = 2147483000;
 
 class VideoCardGold extends HTMLElement {
-  static get observedAttributes() { return ['titulo', 'video', 'badge', 'poster', 'fecha']; }
+  static get observedAttributes() { return ['titulo', 'video', 'badge', 'poster', 'fecha', 'base-path']; }
 
   connectedCallback() {
     if (!this._shadow) {
@@ -543,24 +549,43 @@ class VideoCardGold extends HTMLElement {
     }
 
     this._applyTexts();
-    this._posterSrc = this.getAttribute('poster') || '';
+    this._posterSrc = this._url('poster');
     this._vid.poster = this._posterSrc;
     this._setupVideo();
     this._initDotAnim();
     _instances.add(this);
   }
 
-  attributeChangedCallback(name, _old, val) {
+  attributeChangedCallback(name) {
     if (!this._shadow) return;
+    if (name === 'base-path') this.refreshPaths();
     if (name === 'titulo' || name === 'badge') this._applyTexts();
     if (name === 'fecha') { this._applyTexts(); this._emit('vcg-fecha'); }   // el mazo reacomoda el espacio
     if (name === 'video') this._setupVideo();
     if (name === 'poster') {
-      this._posterSrc = val || '';
+      this._posterSrc = this._url('poster');
       if (!this._playing) this._vid.poster = this._posterSrc;
       // Si todavía no se descargó nada, la política de carga puede cambiar
       if (!this._vid.getAttribute('src')) this._setupVideo();
     }
+  }
+
+  /** Lee una ruta (video, poster, video-desktop, poster-desktop) y, si es un nombre suelto,
+      le antepone el `base-path` de la carta o del mazo. Links y rutas con ./ ../ / quedan igual. */
+  _url(name) {
+    const v = (this.getAttribute(name) || '').trim();
+    if (!v || /^(\.{0,2}\/|[a-z][a-z\d+.-]*:|#)/i.test(v) || ytId(v)) return v;
+    const own = this.closest('[base-path]');
+    const base = own ? own.getAttribute('base-path').trim() : '';
+    return base ? base.replace(/\/*$/, '/') + v : v;
+  }
+
+  /** Vuelve a resolver las rutas (la llama el mazo si cambia su base-path). */
+  refreshPaths() {
+    if (!this._shadow || this._ls || this._expanded) return;
+    this._posterSrc = this._url('poster');
+    this._vid.poster = this._posterSrc;
+    this._setupVideo();
   }
 
   /* ─── Título / badge: si no vienen, no se muestra nada ─────────────── */
@@ -582,7 +607,7 @@ class VideoCardGold extends HTMLElement {
   _setupVideo() {
     this._ytStop();                               // por si había un reproductor de YouTube montado
     this._releaseVideo();
-    const raw = (this.getAttribute('video') || '').trim();
+    const raw = this._url('video');
     this._ytId = ytId(raw);                       // link de YouTube (watch, youtu.be, Shorts...): reproductor de YouTube
     this._src = this._ytId ? '' : raw;
     if (this._ytId) {
@@ -840,7 +865,7 @@ class VideoCardGold extends HTMLElement {
      En desktop, si hay `video-desktop`, la tarjeta ampliada cambia de fuente (video y poster)
      y de proporción. Al volver, recupera el video vertical. */
   get hasLandscape() {
-    return !!(this.getAttribute('video-desktop') || '').trim() &&
+    return !!this._url('video-desktop') &&
            window.matchMedia('(min-width: 769px)').matches;
   }
   get landscapeActive() { return !!this._ls; }
@@ -866,7 +891,7 @@ class VideoCardGold extends HTMLElement {
   _ytPoster() {
     const id = this._ytId;
     const fallback = () => {
-      if (this._ytId === id) { this._posterSrc = this.getAttribute('poster') || ''; this._vid.poster = this._posterSrc; }
+      if (this._ytId === id) { this._posterSrc = this._url('poster'); this._vid.poster = this._posterSrc; }
     };
     const use = u => { if (this._ytId === id) { this._posterSrc = u; this._vid.poster = u; } };
     const tryMq = () => {
@@ -955,10 +980,10 @@ class VideoCardGold extends HTMLElement {
     this._lsRestored = false;
     this._pause();
     this._releaseVideo();
-    const raw = (this.getAttribute('video-desktop') || '').trim();
+    const raw = this._url('video-desktop');
     this._ytId = ytId(raw);                       // si es YouTube no se usa el <video>
     this._src = this._ytId ? '' : raw;
-    this._posterSrc = this.getAttribute('poster-desktop') || this.getAttribute('poster') || '';
+    this._posterSrc = this._url('poster-desktop') || this._url('poster');
     this._vid.poster = this._posterSrc;
     if (this._ytId && !this.getAttribute('poster-desktop')) {
       // Sin poster-desktop: se usa la miniatura apaisada del video de YouTube (si no carga, el poster normal)
@@ -980,7 +1005,7 @@ class VideoCardGold extends HTMLElement {
   _lsRestorePortrait() {
     this._ytStop();
     this._shadow.querySelector('.card').removeAttribute('data-landscape');
-    this._posterSrc = this.getAttribute('poster') || '';
+    this._posterSrc = this._url('poster');
     this._vid.poster = this._posterSrc;
     this._setupVideo();                           // recalcula la fuente vertical (mp4 o YouTube) y su política de carga
     this._lsRestored = true;
