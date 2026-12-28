@@ -1340,17 +1340,17 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                    img-effect="bounce"
                    img-max-height="82px" img-max-height-mobile="58px"
 ></section-title>
-
+ 
 <video-gold-special
-      poster-desktop="./asantos/26dic_desk2.webp"
-      video-mobile="./asantos/sagradaflia.mp4"
-      video-desktop="https://youtu.be/aOB9m8LHKfM"
-      poster-mobile="./asantos/26dic_mob2.webp" 
+      poster-desktop="./asantos/28dic_desk.webp"
+      video-mobile="./asantos/28dic_mob.mp4"
+      video-desktop="https://youtu.be/cYfbIqj00CQ"
+      poster-mobile="./asantos/28dic_mob.webp" 
       ancho-desktop="860px"
       modal-desktop
       modal-mobile
-      badge="27 de Diciembre"
-      titulo="Sagrada Familia"
+      badge="28 de Diciembre"
+      titulo="El Día de los Santos Inocentes"
 
 
       sombra-mobile="30"
@@ -1363,6 +1363,13 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 <!-- SANTOS   DE  LA SEMANA -->
   <!-- background-desktop="./asantos/mazo-desk4.webp"
   background-mobile="./asantos/mazo-mob.webp" -->
+
+
+     <!-- fecha="27 de Diciembre" video="27dic-b_mob.mp4" poster="27dic-b_mob.webp"
+      poster-desktop=""
+      titulo="Hijos del Trueno" -->
+
+
 <video-deck-gold
   base-path="./asantos/"
  
@@ -1386,6 +1393,17 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   background-mobile="img/mesa-santos_mob.webp"
   background-dim="0.2"
   background-radius="20px">
+
+ 
+   <video-card-gold 
+       poster-desktop="./asantos/26dic_desk2.webp"
+       video="./asantos/sagradaflia.mp4"
+       video-desktop="https://youtu.be/aOB9m8LHKfM"
+       poster="./asantos/26dic_mob2.webp" 
+       badge="27 de Diciembre"
+       titulo="Sagrada Familia"
+       fecha="27 de Diciembre"
+    ></video-card-gold> 
 
   <video-card-gold fecha="27 de Diciembre" video="27dic-b_mob.mp4" poster="27dic-b_mob.webp"
      poster-desktop=""
@@ -1558,6 +1576,23 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 <video-frame-navidad
   frame="./trad/biblia4.png"
+
+  video-offset-y="2.5"
+      video-offset-x=".3"
+  video="./trad/trad-perros.mp4"
+  poster="./trad/trad-perros.webp"
+
+  loop
+  zoom
+
+  zoom-bg="./fondo.jpg"
+  zoom-float="./candy.png ./vela.png"
+  zoom-float-count="12"
+
+></video-frame-navidad>
+
+<video-frame-navidad
+  frame="./trad/biblia4.png"
   video-offset-y="2.5"
       video-offset-x=".3"
   video="./trad/trad26dic-1.mp4"
@@ -1565,7 +1600,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   autoplay
   loop
   zoom
-
+  hide-mobile
   zoom-bg="./fondo.jpg"
   zoom-float="./candy.png ./vela.png"
   zoom-float-count="12"
@@ -1581,28 +1616,14 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   autoplay
   loop
   zoom
-
-  zoom-bg="./fondo.jpg"
-  zoom-float="./candy.png ./vela.png"
-  zoom-float-count="12"
-
-></video-frame-navidad>
-
-<video-frame-navidad
-  frame="./trad/biblia4.png"
-  video-offset-y="2.5"
-      video-offset-x=".3"
-  video="./trad/bird.mp4"
-  poster=""
-  autoplay
-  loop
-  zoom
   hide-mobile
   zoom-bg="./fondo.jpg"
   zoom-float="./candy.png ./vela.png"
   zoom-float-count="12"
 
 ></video-frame-navidad>
+
+
 
 
 
