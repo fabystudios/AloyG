@@ -152,6 +152,19 @@ personaje-flash="18.9% 37%"
 | `confeti` | al llegar a la última foto |
 | `destellos` | estrellitas que titilan sobre el marco y cambian de lugar (con cualquier marco). Cantidad: `destellos="14"`; por defecto `9` |
 
+### Borde de las fotos
+
+```html
+foto-borde="blanco"
+```
+
+| Atributo | Valores | Si no se pasa |
+|---|---|---|
+| `foto-borde` | `blanco`, `oro`, `plata`, un color (`#1c55b8`) o varios separados por coma para un degradé | sin borde |
+| `foto-borde-ancho`, `foto-borde-ancho-mobile` | px | `3` / `2` |
+
+Se dibuja sobre el filo de la foto, así que no cambia su tamaño ni el espacio entre ellas. Se oculta al hacer zoom.
+
 ### Realce de las fotos
 
 Aviva los colores y mejora la definición por software, al mostrarlas. Los archivos no se modifican y el contenido no cambia: solo luz, color y nitidez. Cada foto se analiza por separado: corrige la dominante azulada, levanta las sombras, sujeta los blancos y cuida la piel.
@@ -206,6 +219,16 @@ wallpaper="./pesebre/belen_noche_desktop_1920x1200.webp"
 wallpaper-mobile="./pesebre/belen_noche_celular_1080x2400.webp"
 wallpaper-velo="0.25"
 ```
+
+### Ahorro en celulares modestos
+
+`brillo` y `polvo` son los efectos que más trabajan. En celulares y tablets se apagan solos si el equipo informa poca memoria, pocos núcleos o ahorro de datos, o si el visor mide poca fluidez dos veces seguidas. El resto queda igual.
+
+| `ahorro` | Qué hace |
+|---|---|
+| (sin poner) | automático |
+| `siempre` | esos dos efectos nunca se muestran |
+| `no` | se muestran siempre |
 
 ### Combinaciones listas
 

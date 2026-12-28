@@ -188,6 +188,12 @@
   .letrero:hover>span,.quieto-ef .letrero>span{animation-play-state:paused}
   @keyframes corre{to{transform:translateX(calc(var(--lu,600px)*-1))}}
 
+  /* Borde de cada foto: se dibuja sobre el filo, no cambia las medidas */
+  .con-borde .foto{box-shadow:0 0 0 1px rgba(0,0,0,.45),0 18px 44px rgba(0,0,0,.45)}
+  .con-borde .foto::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;padding:var(--fb,3px);background:var(--fc,#fff);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  .con-borde.ampliada .foto::before{display:none}
+
   /* Personaje que se asoma desde el borde de abajo, sobre las fotos */
   .perso{position:absolute;z-index:5;bottom:0;right:1.5%;width:var(--pw);pointer-events:none;transform:translateY(108%);transition:transform .9s cubic-bezier(.2,1.35,.4,1) .5s}
   .con-esq .perso{right:calc(var(--esq)*.42)}.con-esq .perso.izq{right:auto;left:calc(var(--esq)*.42)}
@@ -287,7 +293,7 @@
 
   class VisorFotos extends HTMLElement {
     static get observedAttributes() { return ['titulo', 'base-path', 'fotos', 'miniaturas', 'epigrafes', 'segundos', 'autoplay', 'descargar', 'vista', 'inicio',
-      'realce', 'nitidez', 'realce-excepto', 'letrero', 'letrero-efecto', 'letrero-velocidad', 'letrero-color', 'letrero-fuente', 'letrero-alto', 'letrero-alto-mobile', 'letrero-ajuste',
+      'ahorro', 'foto-borde', 'foto-borde-ancho', 'foto-borde-ancho-mobile', 'realce', 'nitidez', 'realce-excepto', 'letrero', 'letrero-efecto', 'letrero-velocidad', 'letrero-color', 'letrero-fuente', 'letrero-alto', 'letrero-alto-mobile', 'letrero-ajuste',
       'marco', 'marco-color', 'marco-imagen', 'marco-corte', 'marco-modo', 'marco-solape', 'marco-lado', 'marco-esquina', 'destellos', 'marco-ancho', 'marco-ancho-mobile', 'esquinas', 'esquinas-ancho', 'esquinas-ancho-mobile', 'icono', 'icono-disparo', 'icono-flash', 'icono-mueve', 'icono-lugar', 'icono-ancho', 'icono-ancho-mobile', 'efectos',
       'personaje', 'personaje-lugar', 'personaje-ancho', 'personaje-ancho-mobile', 'personaje-mueve', 'personaje-flash', 'personaje-espejar', 'movimiento', 'color-efectos',
       'wallpaper', 'wallpaper-mobile', 'wallpaper-modo', 'wallpaper-velo', 'wallpaper-desenfoque']; }
@@ -311,7 +317,7 @@
     attributeChangedCallback(n, a, b) { if (a !== b && this._armado) this._pedir(); }
     _pedir() { if (this._pend) return; this._pend = true; Promise.resolve().then(() => { this._pend = false; if (this.isConnected) this._armar(); }); }
     _limpiar() {
-      cancelAnimationFrame(this._raf); this._raf = 0; cancelAnimationFrame(this._rafP); this._rafP = 0; clearTimeout(this._tToque); clearTimeout(this._tRueda);
+      cancelAnimationFrame(this._raf); this._raf = 0; cancelAnimationFrame(this._rafP); this._rafP = 0; clearTimeout(this._tRitmo); clearTimeout(this._tToque); clearTimeout(this._tRueda);
       if (this._cron) { this._cron.onfinish = null; this._cron.cancel(); this._cron = null; }
       (this._blobs || []).forEach(function (u) { URL.revokeObjectURL(u); }); this._blobs = []; this._gen = (this._gen || 0) + 1;
       if (this._ro) this._ro.disconnect(); if (this._io) this._io.disconnect();
@@ -382,6 +388,10 @@
     _vestir(c) {
       var caja = this._caja = el('div', 'caja'), m = this._at('marco'), ef = this._at('efectos').toLowerCase().split(/[\s,]+/), dentro = c;
       this._ef = {}; EFECTOS.forEach((x) => { this._ef[x] = ef.indexOf(x) >= 0 || ef[0] === 'todos'; });
+      var ah = this._at('ahorro'), nv = navigator, tactil = matchMedia('(pointer:coarse)').matches;
+      // celular modesto según lo que informa: poca memoria, pocos núcleos o ahorro de datos
+      if (ah === 'siempre' || (ah !== 'no' && (this._leve || (tactil && (nv.deviceMemory <= 2 || nv.hardwareConcurrency <= 2 || (nv.connection && nv.connection.saveData)))))) this._ef.polvo = this._ef.brillo = false;
+      this._vigilar = tactil && ah !== 'no' && (this._ef.polvo || this._ef.brillo);
       this._mov = this._at('movimiento') || 'plano'; this._disparada = this._i; this._estrenada = false; this._marco = null; this._ico = null; this._esq = [];
       var mi = this._ruta(this._at('marco-imagen')), ml = this._ruta(this._at('marco-lado')), me = this._ruta(this._at('marco-esquina')), conIm = this._conIm = !!(mi || ml);
       if (conIm || (m && m !== 'no')) {
@@ -414,6 +424,10 @@
           if (this._at('icono-disparo')) { var i2 = el('img', 'disp'); i2.alt = ''; i2.onerror = function () { i2.remove(); console.warn('[visor-fotos] no se pudo cargar icono-disparo'); }; i2.src = this._ruta(this._at('icono-disparo')); d.appendChild(i2); }
           var fl = this._at('icono-flash').match(/^(-?[\d.]+)%?[\s,]+(-?[\d.]+)%?$/); if (fl) { var lz = el('div', 'foco'); lz.style.left = fl[1] + '%'; lz.style.top = fl[2] + '%'; d.appendChild(lz); w.classList.add('con-luz'); } }
         caja.appendChild(w); this._icoD = d;
+      }
+      var fb = this._at('foto-borde');
+      if (fb && fb !== 'no') {
+        c.classList.add('con-borde'); c.style.setProperty('--fc', { blanco: '#fff', oro: 'linear-gradient(145deg,#fff3bd,#e3b23a 28%,#a87412 52%,#f8dc84 76%,#c08a1c)', plata: 'linear-gradient(145deg,#fff,#bcc5cf 30%,#7f8a96 52%,#f3f6f9 76%,#a4aeb9)' }[fb] || (fb.indexOf(',') > 0 && fb.indexOf('(') < 0 ? 'linear-gradient(145deg,' + fb + ')' : fb));
       }
       this._per = null; var pe = this._at('personaje');
       if (pe && pe !== 'no') {
@@ -476,6 +490,7 @@
       var hr = this.getBoundingClientRect(); this._aire.style.setProperty('--a', Math.max(0, Math.floor(Math.min(hr.left, document.documentElement.clientWidth - hr.right))) + 'px');
       var A = this.clientWidth || 1240, ang = A < 769, px = (n, de, mo) => parseFloat(this._at(n + (ang ? '-mobile' : ''))) || (ang && parseFloat(this._at(n)) * .6) || (ang ? mo : de);
       var mw = this._marco ? (this._conIm ? px('marco-ancho', 46, 28) : this._at('marco') === 'filete' ? px('marco-ancho', 14, 11) : px('marco-ancho', 34, 18)) : 0, sol = this._conIm ? Math.min(mw, (parseFloat(this._at('marco-solape')) || 0) * (ang ? mw / (parseFloat(this._at('marco-ancho')) || 46) : 1)) : 0, ex = (mw - sol) * 2; if (mw) { this._marco.style.setProperty('--w', mw + 'px'); this._marco.style.setProperty('--sol', sol + 'px'); }
+      if (this._card) this._card.style.setProperty('--fb', px('foto-borde-ancho', 3, 2) + 'px');
       if (this._card) this._card.style.setProperty('--pw', px('personaje-ancho', 250, 112) + 'px');
       this._esq.forEach((im) => {
         var w = px('esquinas-ancho', 116, 66), k = im._k, der = k === 1 || k === 2, ab = k > 1, q = -w * .34 + 'px'; this._caja.style.setProperty('--esq', w + 'px'); this._caja.classList.add('con-esq'); im.style.width = w + 'px';
@@ -506,6 +521,7 @@
         var R = Math.hypot(this._W, this._H) / 2 * 1.12;
         this._card.animate([{ clipPath: hoja(0, -80) }, { clipPath: hoja(R * .22, -45), offset: .4, easing: 'cubic-bezier(.6,0,.2,1)' }, { clipPath: hoja(R, 22) }], { duration: 1500, easing: 'ease-out' });
       }
+      if (this._vigilar) this._tRitmo = setTimeout(() => this._ritmo(1), 3500);
       setTimeout(() => this._disparo(), this._ef.diafragma ? 750 : 250);
     }
     /* Al llegar a una foto: la cámara dispara, destello y revelado. Como mucho un destello por segundo */
@@ -527,6 +543,21 @@
       if (this._ef.flash && puede) { this._uf = ya; this._dest.animate([{ opacity: 0 }, { opacity: .72, offset: .16 }, { opacity: 0 }], { duration: 620, easing: 'ease-out' }); }
       if (this._ef.revelado) o.l.animate([{ filter: 'sepia(.7) saturate(.25) brightness(1.7) contrast(.65)' }, { filter: 'sepia(.35) saturate(.7) brightness(1.2) contrast(.85)', offset: .45 }, { filter: 'none' }], { duration: 1300, easing: 'ease-out' });
       if (this._ef.confeti && i === this._f.length - 1 && i) this._tirarConfeti();
+    }
+    /* Mide la fluidez real. Si dos veces seguidas anda por debajo de unos 36 cuadros por segundo, apaga brillo y polvo */
+    _ritmo(vez) {
+      var gen = this._gen, T = [], a = 0, paso = (t) => {
+        if (gen !== this._gen || !this.isConnected) return;
+        if (!this._visible || document.hidden) { this._tRitmo = setTimeout(() => this._ritmo(vez), 2000); return; }
+        if (a) T.push(t - a); a = t; if (T.length < 70) { requestAnimationFrame(paso); return; }
+        T.sort(function (x, y) { return x - y; }); if (T[35] < 28) return;
+        if (vez < 2) this._tRitmo = setTimeout(() => this._ritmo(2), 3000); else this._aliviar();
+      };
+      requestAnimationFrame(paso);
+    }
+    _aliviar() {
+      this._leve = true; this._ef.polvo = this._ef.brillo = false; this._motas = [];
+      var l = this._marco && this._marco.querySelector('.luz'); if (l) { l.style.transition = 'opacity .8s'; l.style.opacity = 0; setTimeout(function () { l.remove(); }, 900); }
     }
     _tirarConfeti() {
       var W = this._W, H = this._H, C = ['#f4c542', '#e0455a', '#4aa3df', '#5bb974', '#ffffff', '#b77be0'];
