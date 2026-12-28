@@ -152,6 +152,13 @@ personaje-flash="18.9% 37%"
 | `confeti` | al llegar a la última foto |
 | `destellos` | estrellitas que titilan sobre el marco y cambian de lugar (con cualquier marco). Cantidad: `destellos="14"`; por defecto `9` |
 
+### Controles
+
+| Atributo | Valores | Si no se pasa |
+|---|---|---|
+| `controles` | `tachuela`: botones dorados en relieve, casi planos. En celular agrega las flechas a los lados del epígrafe | círculos transparentes; en celular se pasa deslizando |
+| `controles-color` | otro color para las tachuelas: `#9fd4ff` | dorado |
+
 ### Borde de las fotos
 
 ```html

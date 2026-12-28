@@ -188,6 +188,22 @@
   .letrero:hover>span,.quieto-ef .letrero>span{animation-play-state:paused}
   @keyframes corre{to{transform:translateX(calc(var(--lu,600px)*-1))}}
 
+  /* Controles tachuela: dorados y casi planos, con canto y sombra */
+  .tachas{--tc:#f0b93a}
+  .tachas .b{color:#3d2400;background:linear-gradient(180deg,color-mix(in srgb,var(--tc),#fff 38%),var(--tc) 55%,color-mix(in srgb,var(--tc),#7a4a00 16%));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1.5px color-mix(in srgb,var(--tc),#7a4a00 42%),0 3px 0 color-mix(in srgb,var(--tc),#4a2a00 62%),0 6px 11px rgba(0,0,0,.45);transition:transform .12s,box-shadow .12s,filter .2s}
+  .tachas .b svg{stroke-width:2.5;filter:none}
+  .tachas .b:active,.tachas .b[aria-pressed=true]{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(90,48,0,.45),inset 0 0 0 1.5px color-mix(in srgb,var(--tc),#7a4a00 50%),0 1px 3px rgba(0,0,0,.4)}
+  .tachas .b[aria-pressed=true]{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--tc),#4a2a00 58%),color-mix(in srgb,var(--tc),#6a3c00 48%))}
+  @media (hover:hover){.tachas .b:not([aria-pressed=true]):hover{background:linear-gradient(180deg,color-mix(in srgb,var(--tc),#fff 55%),color-mix(in srgb,var(--tc),#fff 14%));}}
+  .tachas .lado svg{width:28px;height:28px;stroke-width:3}
+  .tachas:not(.angosta) .arriba .b{width:42px;height:42px}.tachas.angosta .arriba .b{width:40px;height:40px}
+  /* en celular las flechas van a los lados del epígrafe, sin tapar la foto */
+  .tachas.angosta .lado{display:grid;top:auto;margin:0;width:44px;height:44px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px);z-index:6}
+  .tachas.angosta .lado.i{left:10px}.tachas.angosta .lado.d{right:10px}
+  .tachas.angosta .pie{padding:0 62px 12px;flex-wrap:wrap;gap:0 10px;align-content:center;min-height:56px}
+  .tachas.angosta .pie b{font-size:.95rem;line-height:1.2}.tachas.angosta .pie span{font-size:.85rem;line-height:1.2}
+
   /* Borde de cada foto: se dibuja sobre el filo, no cambia las medidas */
   .con-borde .foto{box-shadow:0 0 0 1px rgba(0,0,0,.45),0 18px 44px rgba(0,0,0,.45)}
   .con-borde .foto::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;padding:var(--fb,3px);background:var(--fc,#fff);
@@ -293,7 +309,7 @@
 
   class VisorFotos extends HTMLElement {
     static get observedAttributes() { return ['titulo', 'base-path', 'fotos', 'miniaturas', 'epigrafes', 'segundos', 'autoplay', 'descargar', 'vista', 'inicio',
-      'ahorro', 'foto-borde', 'foto-borde-ancho', 'foto-borde-ancho-mobile', 'realce', 'nitidez', 'realce-excepto', 'letrero', 'letrero-efecto', 'letrero-velocidad', 'letrero-color', 'letrero-fuente', 'letrero-alto', 'letrero-alto-mobile', 'letrero-ajuste',
+      'controles', 'controles-color', 'ahorro', 'foto-borde', 'foto-borde-ancho', 'foto-borde-ancho-mobile', 'realce', 'nitidez', 'realce-excepto', 'letrero', 'letrero-efecto', 'letrero-velocidad', 'letrero-color', 'letrero-fuente', 'letrero-alto', 'letrero-alto-mobile', 'letrero-ajuste',
       'marco', 'marco-color', 'marco-imagen', 'marco-corte', 'marco-modo', 'marco-solape', 'marco-lado', 'marco-esquina', 'destellos', 'marco-ancho', 'marco-ancho-mobile', 'esquinas', 'esquinas-ancho', 'esquinas-ancho-mobile', 'icono', 'icono-disparo', 'icono-flash', 'icono-mueve', 'icono-lugar', 'icono-ancho', 'icono-ancho-mobile', 'efectos',
       'personaje', 'personaje-lugar', 'personaje-ancho', 'personaje-ancho-mobile', 'personaje-mueve', 'personaje-flash', 'personaje-espejar', 'movimiento', 'color-efectos',
       'wallpaper', 'wallpaper-mobile', 'wallpaper-modo', 'wallpaper-velo', 'wallpaper-desenfoque']; }
@@ -425,6 +441,7 @@
           var fl = this._at('icono-flash').match(/^(-?[\d.]+)%?[\s,]+(-?[\d.]+)%?$/); if (fl) { var lz = el('div', 'foco'); lz.style.left = fl[1] + '%'; lz.style.top = fl[2] + '%'; d.appendChild(lz); w.classList.add('con-luz'); } }
         caja.appendChild(w); this._icoD = d;
       }
+      if (this._at('controles') === 'tachuela') { c.classList.add('tachas'); if (this._at('controles-color')) c.style.setProperty('--tc', this._at('controles-color')); }
       var fb = this._at('foto-borde');
       if (fb && fb !== 'no') {
         c.classList.add('con-borde'); c.style.setProperty('--fc', { blanco: '#fff', oro: 'linear-gradient(145deg,#fff3bd,#e3b23a 28%,#a87412 52%,#f8dc84 76%,#c08a1c)', plata: 'linear-gradient(145deg,#fff,#bcc5cf 30%,#7f8a96 52%,#f3f6f9 76%,#a4aeb9)' }[fb] || (fb.indexOf(',') > 0 && fb.indexOf('(') < 0 ? 'linear-gradient(145deg,' + fb + ')' : fb));
@@ -622,7 +639,7 @@
       this._vestirMedidas(); var c = this._card, W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
       var ang = W < 769; if (c.classList.contains('angosta') !== ang) { c.classList.toggle('angosta', ang); H = c.clientHeight; this._tapizar(); }
       this._W = W; this._H = H;
-      var ar = ang ? 62 : 64, ab = (this._peli ? 78 : 20) + (ang ? 44 : 36), bw = W * (ang ? .88 : .82), bh = Math.max(120, H - ar - ab), gap = ang ? 12 : 26, x = 0, antes = 0;
+      var ar = ang ? 62 : 64, ab = (this._peli ? 78 : 20) + (ang ? (c.classList.contains('tachas') ? 68 : 44) : 36), bw = W * (ang ? .88 : .82), bh = Math.max(120, H - ar - ab), gap = ang ? 12 : 26, x = 0, antes = 0;
       this._f.forEach((f, i) => {
         var w = Math.min(bw, bh * f.r), h = w / f.r, o = this._s[i], corr = w * .82;
         f.w = w; f.h = h; f.y = ar + (bh - h) / 2;
