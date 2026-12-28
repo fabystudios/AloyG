@@ -28,7 +28,7 @@ Vanilla JS, Shadow DOM, sin dependencias. Se carga solo desde `js/carga-componen
 | Atributo | Qué hace | Si no se pasa |
 |---|---|---|
 | `fotos` | `"1-20.jpg"`, `"0.webp, 1-20.jpg"` o JSON `[{"src":"a.jpg","titulo":"…"}]` | |
-| `base-path` | Carpeta de las fotos | |
+| `base-path` | Carpeta de las fotos. También se usa para las demás imágenes si se pasa solo el nombre: `esquinas="laurel.webp"` la busca ahí; con una ruta (`./img/laurel.webp`) se usa tal cual | |
 | `miniaturas` | Subcarpeta con las fotos chicas en `.webp` y el mismo nombre | usa las fotos grandes |
 | `epigrafes` | JSON `{"3.jpg":"La Anunciación"}` | sin epígrafe |
 | `titulo` | Título arriba a la izquierda | no se muestra |
@@ -120,6 +120,24 @@ icono-flash="50% 12%"
 - Se pueden usar las dos cosas juntas.
 
 Las dos imágenes tienen que medir lo mismo y tener la cámara en el mismo lugar; si no, al disparar salta. PNG o WebP transparente, unos 400 px de ancho, cámara de frente, apoyada en el borde de abajo, sin sombra en el piso. El resplandor del flash no debe cortarse contra el borde: conviene dejar aire arriba en las dos por igual.
+
+### Personaje
+
+Una figura que se asoma desde el borde de abajo, sobre las fotos. Entra al aparecer el visor, se balancea y salta cuando se dispara la foto. No bloquea los toques y se oculta con zoom, en la grilla y en pantalla completa.
+
+```html
+personaje="./img/fotografo.webp"
+personaje-flash="18.9% 37%"
+```
+
+| Atributo | Valores | Si no se pasa |
+|---|---|---|
+| `personaje` | imagen transparente, cortada recta abajo (el corte queda escondido en el borde) | sin personaje |
+| `personaje-lugar` | `derecha`, `izquierda` | `derecha` |
+| `personaje-ancho`, `personaje-ancho-mobile` | px | `250` / `112` |
+| `personaje-mueve` | `vaiven`, `asomar` (cada tanto se esconde y vuelve), `quieto` | `vaiven` |
+| `personaje-flash` | punto de donde sale la luz al disparar, `"horizontal% vertical%"` | sin luz |
+| `personaje-espejar` | lo da vuelta (ojo si tiene texto) | sin espejar |
 
 ### Efectos
 

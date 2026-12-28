@@ -174,6 +174,20 @@
   .icono.con-luz>div{filter:none}.icono.con-luz img:not(.disp){filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
   .icono .disp{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0}
   .icono .foco{position:absolute;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 7%,rgba(255,244,200,.85) 14%,rgba(255,226,140,.3) 34%,transparent 66%)}
+  /* Personaje que se asoma desde el borde de abajo, sobre las fotos */
+  .perso{position:absolute;z-index:5;bottom:0;right:1.5%;width:var(--pw);pointer-events:none;transform:translateY(108%);transition:transform .9s cubic-bezier(.2,1.35,.4,1) .5s}
+  .con-esq .perso{right:calc(var(--esq)*.42)}.con-esq .perso.izq{right:auto;left:calc(var(--esq)*.42)}
+  .perso.izq{right:auto;left:1.5%}.perso.esta{transform:none}
+  .perso .mov{margin-bottom:-4%;transform-origin:50% 100%}
+  .perso .vaiven{animation:vaiven 3.4s ease-in-out infinite alternate}@keyframes vaiven{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg) translateY(-1%)}}
+  .perso .asomar{animation:asoma 13s ease-in-out infinite}@keyframes asoma{0%,62%,100%{transform:none}12%,38%{transform:rotate(-2.4deg)}25%,50%{transform:rotate(2.4deg)}70%,78%{transform:translateY(106%)}88%{transform:translateY(-4%)}}
+  .perso .salto{position:relative;transform-origin:50% 100%}
+  .perso img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+  .perso.espejo .salto{scale:-1 1}
+  .perso .foco{position:absolute;width:95%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 7%,rgba(255,244,200,.85) 14%,rgba(255,226,140,.3) 34%,transparent 66%)}
+  .llena .perso,.grilla .perso,.ampliada .perso{visibility:hidden}
+  .con-perso:not(.angosta):not(.llena) .peli{margin:0 calc(var(--pw)*.92)}
+  .quieto-ef .mov{animation-play-state:paused!important}
   .flotar{animation:flota 3.2s ease-in-out infinite alternate}@keyframes flota{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-10px) rotate(4deg)}}
   .hamaca{animation:hamaca 2.6s ease-in-out infinite alternate}@keyframes hamaca{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
   .quieto-ef .luz i,.quieto-ef .flotar,.quieto-ef .hamaca{animation-play-state:paused}
@@ -191,7 +205,8 @@
 
   class VisorFotos extends HTMLElement {
     static get observedAttributes() { return ['titulo', 'base-path', 'fotos', 'miniaturas', 'epigrafes', 'segundos', 'autoplay', 'descargar', 'vista', 'inicio',
-      'marco', 'marco-color', 'marco-imagen', 'marco-corte', 'marco-modo', 'marco-solape', 'marco-lado', 'marco-esquina', 'destellos', 'marco-ancho', 'marco-ancho-mobile', 'esquinas', 'esquinas-ancho', 'esquinas-ancho-mobile', 'icono', 'icono-disparo', 'icono-flash', 'icono-mueve', 'icono-lugar', 'icono-ancho', 'icono-ancho-mobile', 'efectos', 'movimiento', 'color-efectos',
+      'marco', 'marco-color', 'marco-imagen', 'marco-corte', 'marco-modo', 'marco-solape', 'marco-lado', 'marco-esquina', 'destellos', 'marco-ancho', 'marco-ancho-mobile', 'esquinas', 'esquinas-ancho', 'esquinas-ancho-mobile', 'icono', 'icono-disparo', 'icono-flash', 'icono-mueve', 'icono-lugar', 'icono-ancho', 'icono-ancho-mobile', 'efectos',
+      'personaje', 'personaje-lugar', 'personaje-ancho', 'personaje-ancho-mobile', 'personaje-mueve', 'personaje-flash', 'personaje-espejar', 'movimiento', 'color-efectos',
       'wallpaper', 'wallpaper-mobile', 'wallpaper-modo', 'wallpaper-velo', 'wallpaper-desenfoque']; }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
 
@@ -217,6 +232,8 @@
       if (this._cron) { this._cron.onfinish = null; this._cron.cancel(); this._cron = null; }
       if (this._ro) this._ro.disconnect(); if (this._io) this._io.disconnect();
     }
+    /* Un nombre suelto ("laurel.webp") se busca en base-path; una ruta con / se usa tal cual */
+    _ruta(u) { var b = this._at('base-path'); return !u || !b || /[\/:]/.test(u) ? u : b + (/\/$/.test(b) ? '' : '/') + u; }
     _at(n) { return (this.getAttribute(n) || '').trim(); }
 
     /* fotos: "1-20.jpg" · "0.webp, 1-20.jpg" · ["a.jpg", {"src":"b.jpg","titulo":"…"}] */
@@ -281,7 +298,7 @@
       var caja = this._caja = el('div', 'caja'), m = this._at('marco'), ef = this._at('efectos').toLowerCase().split(/[\s,]+/), dentro = c;
       this._ef = {}; EFECTOS.forEach((x) => { this._ef[x] = ef.indexOf(x) >= 0 || ef[0] === 'todos'; });
       this._mov = this._at('movimiento') || 'plano'; this._disparada = this._i; this._estrenada = false; this._marco = null; this._ico = null; this._esq = [];
-      var mi = this._at('marco-imagen'), ml = this._at('marco-lado'), conIm = this._conIm = !!(mi || ml);
+      var mi = this._ruta(this._at('marco-imagen')), ml = this._ruta(this._at('marco-lado')), me = this._ruta(this._at('marco-esquina')), conIm = this._conIm = !!(mi || ml);
       if (conIm || (m && m !== 'no')) {
         var ma = this._marco = el('div', 'marco'), fr = el('div', 'franja'), bi = this._bisel = el('div', 'bisel');
         if (conIm) {
@@ -290,9 +307,9 @@
             var co = this._at('marco-corte') || '33.33%', mo = { estirar: 'stretch', repetir: 'repeat' }[this._at('marco-modo')] || 'round';
             pz.style.borderImage = U(mi) + ' ' + co.replace(/px/g, '') + ' ' + mo;
           } else {
-            for (var z = 0; z < 4; z++) { var la = el('i', 'l' + z); la.style.backgroundImage = U(ml); pz.appendChild(la); if (this._at('marco-esquina')) { var eq = el('b', 'e' + z); eq.style.backgroundImage = U(this._at('marco-esquina')); pz.appendChild(eq); } }
+            for (var z = 0; z < 4; z++) { var la = el('i', 'l' + z); la.style.backgroundImage = U(ml); pz.appendChild(la); if (me) { var eq = el('b', 'e' + z); eq.style.backgroundImage = U(me); pz.appendChild(eq); } }
           }
-          [mi || ml, !mi && this._at('marco-esquina')].forEach(function (u) { if (u) { var t = new Image(); t.onerror = function () { console.warn('[visor-fotos] no se pudo cargar la imagen del marco ' + u); }; t.src = u; } });
+          [mi || ml, !mi && me].forEach(function (u) { if (u) { var t = new Image(); t.onerror = function () { console.warn('[visor-fotos] no se pudo cargar la imagen del marco ' + u); }; t.src = u; } });
           ma.appendChild(pz);
         } else if (MARCOS.indexOf(m) >= 0) ma.classList.add('m-' + m); else if (window.CSS && window.CSS.supports('color', m)) ma.style.setProperty('--m', m); else console.warn('[visor-fotos] marco "' + m + '" no existe; van: ' + MARCOS.join(', ') + ' o un color');
         bi.appendChild(c); fr.appendChild(bi); ma.appendChild(fr); dentro = ma;
@@ -302,16 +319,24 @@
       }
       caja.appendChild(dentro);
       if (this._at('esquinas')) {
-        var L = this._at('esquinas').split(',').map(function (x) { return x.trim(); });
+        var L = this._at('esquinas').split(',').map((x) => this._ruta(x.trim()));
         for (var k = 0; k < 4; k++) { var u = L.length === 1 ? L[0] : L[k]; if (!u) continue; var im = el('img', 'esq'); im.alt = ''; im.onerror = function () { this.remove(); }; im.src = u; im._k = k; im._sola = L.length === 1; dentro === c ? caja.appendChild(im) : this._marco.appendChild(im); this._esq.push(im); }
       }
       var ic = this._at('icono');
       if (ic && ic !== 'no') {
         var w = this._ico = el('div', 'icono'), d = el('div'); this._icoMov = this._at('icono-mueve') || 'riel'; if (/^(flotar|hamaca)$/.test(this._icoMov)) { var env = el('div', this._icoMov); env.appendChild(d); w.appendChild(env); } else w.appendChild(d);
-        if (ic === 'camara') d.innerHTML = CAMARA; else { var ii = el('img'); ii.alt = ''; ii.src = ic; ii.onload = () => this._vestirMedidas(); ii.onerror = () => { w.remove(); this._ico = null; caja.style.paddingTop = ''; }; d.appendChild(ii); d.style.position = 'relative';
-          if (this._at('icono-disparo')) { var i2 = el('img', 'disp'); i2.alt = ''; i2.onerror = function () { i2.remove(); console.warn('[visor-fotos] no se pudo cargar icono-disparo'); }; i2.src = this._at('icono-disparo'); d.appendChild(i2); }
+        if (ic === 'camara') d.innerHTML = CAMARA; else { var ii = el('img'); ii.alt = ''; ii.src = this._ruta(ic); ii.onload = () => this._vestirMedidas(); ii.onerror = () => { w.remove(); this._ico = null; caja.style.paddingTop = ''; }; d.appendChild(ii); d.style.position = 'relative';
+          if (this._at('icono-disparo')) { var i2 = el('img', 'disp'); i2.alt = ''; i2.onerror = function () { i2.remove(); console.warn('[visor-fotos] no se pudo cargar icono-disparo'); }; i2.src = this._ruta(this._at('icono-disparo')); d.appendChild(i2); }
           var fl = this._at('icono-flash').match(/^(-?[\d.]+)%?[\s,]+(-?[\d.]+)%?$/); if (fl) { var lz = el('div', 'foco'); lz.style.left = fl[1] + '%'; lz.style.top = fl[2] + '%'; d.appendChild(lz); w.classList.add('con-luz'); } }
         caja.appendChild(w); this._icoD = d;
+      }
+      this._per = null; var pe = this._at('personaje');
+      if (pe && pe !== 'no') {
+        var po = this._per = el('div', 'perso' + (this._at('personaje-lugar') === 'izquierda' ? ' izq' : '') + (this.hasAttribute('personaje-espejar') && this._at('personaje-espejar') !== 'off' ? ' espejo' : '')), mv = this._at('personaje-mueve') || 'vaiven';
+        var pm = el('div', 'mov ' + mv), ps = this._perS = el('div', 'salto'), pi = el('img'); pi.alt = ''; pi.draggable = false;
+        pi.onload = () => { this._perOk = true; if (this._estrenada) po.classList.add('esta'); }; pi.onerror = () => { po.remove(); this._per = null; c.classList.remove('con-perso'); console.warn('[visor-fotos] no se pudo cargar el personaje ' + pi.src); };
+        this._perOk = false; pi.src = this._ruta(pe); ps.appendChild(pi); pm.appendChild(ps); po.appendChild(pm); c.appendChild(po); c.classList.add('con-perso');
+        var pf = this._at('personaje-flash').match(/^(-?[\d.]+)%?[\s,]+(-?[\d.]+)%?$/); if (pf) { var pl = el('div', 'foco'); pl.style.left = pf[1] + '%'; pl.style.top = pf[2] + '%'; ps.appendChild(pl); }
       }
       if (this._ef.flash) c.appendChild(this._dest = el('div', 'destello'));
       if (this._ef.polvo || this._ef.confeti) { c.appendChild(this._lienzo = el('canvas', 'polvo')); this._motas = []; this._papel = []; } else this._lienzo = null;
@@ -337,7 +362,7 @@
     /* Fondo propio dentro del visor. Si la imagen no carga, queda el fondo que toma los colores de la foto */
     _tapizar() {
       if (!this._cargo) return; var c = this._card, t = c.querySelector('.tapiz'), u = c.classList.contains('angosta') && this._at('wallpaper-mobile') || this._at('wallpaper');
-      if (!u) return; if (!t) { t = el('div', 'tapiz'); t.appendChild(el('i')); c.insertBefore(t, this._esc); }
+      u = this._ruta(u); if (!u) return; if (!t) { t = el('div', 'tapiz'); t.appendChild(el('i')); c.insertBefore(t, this._esc); }
       if (t._u === u) return; t._u = u;
       var v = parseFloat(this._at('wallpaper-velo')); if (v > 1) v /= 100; if (v >= 0) t.style.setProperty('--velo', Math.min(1, v));
       t.style.setProperty('--des', (parseFloat(this._at('wallpaper-desenfoque')) || 0) + 'px'); t.classList.toggle('repite', this._at('wallpaper-modo') === 'repetir');
@@ -348,6 +373,7 @@
       var hr = this.getBoundingClientRect(); this._aire.style.setProperty('--a', Math.max(0, Math.floor(Math.min(hr.left, document.documentElement.clientWidth - hr.right))) + 'px');
       var A = this.clientWidth || 1240, ang = A < 769, px = (n, de, mo) => parseFloat(this._at(n + (ang ? '-mobile' : ''))) || (ang && parseFloat(this._at(n)) * .6) || (ang ? mo : de);
       var mw = this._marco ? (this._conIm ? px('marco-ancho', 46, 28) : this._at('marco') === 'filete' ? px('marco-ancho', 14, 11) : px('marco-ancho', 34, 18)) : 0, sol = this._conIm ? Math.min(mw, (parseFloat(this._at('marco-solape')) || 0) * (ang ? mw / (parseFloat(this._at('marco-ancho')) || 46) : 1)) : 0, ex = (mw - sol) * 2; if (mw) { this._marco.style.setProperty('--w', mw + 'px'); this._marco.style.setProperty('--sol', sol + 'px'); }
+      if (this._card) this._card.style.setProperty('--pw', px('personaje-ancho', 250, 112) + 'px');
       this._esq.forEach((im) => {
         var w = px('esquinas-ancho', 116, 66), k = im._k, der = k === 1 || k === 2, ab = k > 1, q = -w * .34 + 'px'; this._caja.style.setProperty('--esq', w + 'px'); this._caja.classList.add('con-esq'); im.style.width = w + 'px';
         im.style.left = der ? '' : q; im.style.right = der ? q : ''; im.style.top = ab ? '' : q; im.style.bottom = ab ? q : ''; im.style.transform = (der ? 'scaleX(-1) ' : '') + (im._sola ? 'rotate(' + (ab ? 0 : -28) + 'deg)' : '');
@@ -366,7 +392,7 @@
       this._ico.style.transform = 'translate3d(' + x + 'px,0,0)'; if (this._icoMov === 'riel') this._icoD.style.transform = 'rotate(' + g + 'deg)';
     }
     _estreno() {
-      if (this._estrenada) return; this._estrenada = true; if (QUIETO.matches || !this._card.animate) return;
+      if (this._estrenada) return; this._estrenada = true; if (this._per && this._perOk) this._per.classList.add('esta'); if (QUIETO.matches || !this._card.animate) return;
       if (this._ef.diafragma) {
         var hoja = function (rad, ang) { var p = []; for (var k = 0; k < 8; k++) { var a = (ang + k * 45) * Math.PI / 180; p.push('calc(50% + ' + (rad * Math.cos(a)).toFixed(1) + 'px) calc(50% + ' + (rad * Math.sin(a)).toFixed(1) + 'px)'); } return 'polygon(' + p.join(',') + ')'; };
         var R = Math.hypot(this._W, this._H) / 2 * 1.12;
@@ -385,6 +411,10 @@
         var di = this._ico.querySelector('.disp'); if (di && puede) di.animate([{ opacity: 0 }, { opacity: 1, offset: .07 }, { opacity: 1, offset: .82 }, { opacity: 0 }], { duration: 950 });
         if ((fo || di) && puede) this._uf = ya;
         if (fo && puede) fo.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 620 });
+      }
+      if (this._per) {
+        this._perS.animate([{ transform: 'none' }, { transform: 'scale(1.04,.94)', offset: .2 }, { transform: 'translateY(-5%) scale(.98,1.04)', offset: .5 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+        var lf = this._perS.querySelector('.foco'); if (lf && puede) { this._uf = ya; lf.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 700 }); }
       }
       if (this._ef.flash && puede) { this._uf = ya; this._dest.animate([{ opacity: 0 }, { opacity: .72, offset: .16 }, { opacity: 0 }], { duration: 620, easing: 'ease-out' }); }
       if (this._ef.revelado) o.l.animate([{ filter: 'sepia(.7) saturate(.25) brightness(1.7) contrast(.65)' }, { filter: 'sepia(.35) saturate(.7) brightness(1.2) contrast(.85)', offset: .45 }, { filter: 'none' }], { duration: 1300, easing: 'ease-out' });
