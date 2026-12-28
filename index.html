@@ -177,7 +177,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=21"></script>
+  <script src="js/carga-componentes.js?v=22"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -1236,11 +1236,13 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   tema="gala"
   efecto="luz"
   slides='[
+    {"mob":"reyes_mob.webp","desk":"reyes_desk.webp","poster":"","title":"","landscape": false},
+    {"mob": "2027-jesus.mp4", "poster": "", "title": ""},
 
     {"mob": "horse.mp4", "poster": "", "title": ""},
     {"mob": "2027.mp4", "poster": "", "title": ""},
- {"mob":"2027-b.webp","desk":"d11d.jpg","title":"","landscape": false},
-  {"mob":"2027-c.webp","desk":"d11d.jpg","title":"","landscape": false}
+    {"mob":"2027-b.webp","desk":"d11d.jpg","title":"","landscape": false},
+    {"mob":"2027-c.webp","desk":"d11d.jpg","title":"","landscape": false}
 
 
   ]'>
@@ -1347,8 +1349,48 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                    img-max-height="82px" img-max-height-mobile="58px"
 ></section-title>
  
-
-
+<!-- ═══ Visor de fotos (en preparación) ═══  (opciones: components/visor-fotos.README.md) -->
+<!-- Versión estándar: borrar de "marco" a "efectos" -->
+<visor-fotos
+  autoplay
+  marco="oro"
+  esquinas="./navidad/mistletoe.png"
+  icono="./img/camara-carita.webp"
+  icono-disparo="./img/camara-carita-disparo.webp"
+  icono-ancho="140" icono-ancho-mobile="92"
+  movimiento="3d"
+  efectos="diafragma flash revelado brillo polvo inclinar confeti"
+  base-path="./actividades/gallery/"
+  miniaturas="mini/"
+  fotos="0.webp, 1-20.jpg, 21.webp"
+  segundos="4"
+  epigrafes='{
+    "0.webp":"¡Jesús nació entre nosotros!",
+    "1.jpg":"¡Nació Jesús!",
+    "2.jpg":"María en Nazaret",
+    "3.jpg":"La Anunciación",
+    "4.jpg":"La Anunciación",
+    "5.jpg":"María visita a Isabel",
+    "6.jpg":"Un abrazo lleno de alegría",
+    "7.jpg":"El sueño de José",
+    "8.jpg":"El edicto del César",
+    "9.jpg":"Camino a Belén",
+    "10.jpg":"No había lugar para ellos",
+    "11.jpg":"Golpean puerta por puerta",
+    "12.jpg":"Llegan los pastores",
+    "13.jpg":"Regalos para el Niño",
+    "14.jpg":"José y el Niño",
+    "15.jpg":"Los pastorcitos",
+    "16.jpg":"Los pastorcitos",
+    "17.jpg":"Los Reyes de Oriente",
+    "18.jpg":"La estrella",
+    "19.jpg":"La Sagrada Familia",
+    "20.jpg":"Una comunidad en fiesta",
+    "21.webp":"Gracias a todos"
+  }'>
+</visor-fotos>
+<!-- ═══ Fin Visor de fotos ═══ -->
+<br><br>
 <!-- ═══ Portal de fotos: Pesebre Viviente ═══  (opciones: components/portal-galeria.README.md) -->
 <portal-galeria
   tema="noche"
@@ -1417,47 +1459,9 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 
 
-<!-- ═══ Visor de fotos (en preparación) ═══  (opciones: components/visor-fotos.README.md) -->
-<!-- Versión estándar: borrar de "marco" a "efectos" -->
-<visor-fotos
-  autoplay
-  marco="oro"
-  esquinas="./navidad/mistletoe.png"
-  icono="camara"
-  movimiento="3d"
-  efectos="diafragma flash revelado brillo polvo inclinar confeti"
-  base-path="./actividades/gallery/"
-  miniaturas="mini/"
-  fotos="0.webp, 1-20.jpg, 21.webp"
-  segundos="4"
-  epigrafes='{
-    "0.webp":"¡Jesús nació entre nosotros!",
-    "1.jpg":"¡Nació Jesús!",
-    "2.jpg":"María en Nazaret",
-    "3.jpg":"La Anunciación",
-    "4.jpg":"La Anunciación",
-    "5.jpg":"María visita a Isabel",
-    "6.jpg":"Un abrazo lleno de alegría",
-    "7.jpg":"El sueño de José",
-    "8.jpg":"El edicto del César",
-    "9.jpg":"Camino a Belén",
-    "10.jpg":"No había lugar para ellos",
-    "11.jpg":"Golpean puerta por puerta",
-    "12.jpg":"Llegan los pastores",
-    "13.jpg":"Regalos para el Niño",
-    "14.jpg":"José y el Niño",
-    "15.jpg":"Los pastorcitos",
-    "16.jpg":"Los pastorcitos",
-    "17.jpg":"Los Reyes de Oriente",
-    "18.jpg":"La estrella",
-    "19.jpg":"La Sagrada Familia",
-    "20.jpg":"Una comunidad en fiesta",
-    "21.webp":"Gracias a todos"
-  }'>
-</visor-fotos>
-<!-- ═══ Fin Visor de fotos ═══ -->
 
-<br>
+
+ 
 
 <!-- SANTOS   DE  LA SEMANA -->
   <!-- background-desktop="./asantos/mazo-desk4.webp"

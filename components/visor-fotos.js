@@ -326,7 +326,7 @@
         this._ico.firstChild.animate([{ transform: 'none' }, { transform: 'scale(1.07,.86)', offset: .22 }, { transform: 'translateY(-7px) scale(.97,1.06)', offset: .55 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
         var ir = this._ico.querySelector('.iris'), fo = this._ico.querySelector('.foco');
         if (ir) ir.animate([{ transform: 'scale(1)' }, { transform: 'scale(.36)', offset: .35 }, { transform: 'scale(1)' }], { duration: 460 });
-        var di = this._ico.querySelector('.disp'); if (di && puede) di.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 480 });
+        var di = this._ico.querySelector('.disp'); if (di && puede) di.animate([{ opacity: 0 }, { opacity: 1, offset: .07 }, { opacity: 1, offset: .82 }, { opacity: 0 }], { duration: 950 });
         if ((fo || di) && puede) this._uf = ya;
         if (fo && puede) fo.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 620 });
       }
