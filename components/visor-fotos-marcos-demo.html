@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Marcos de visor-fotos</title>
+<style>body{margin:0;padding:24px 0;background:#f5f5f5;font-family:system-ui,sans-serif;color:#1b1e23}h2,pre{width:min(95vw,1240px);margin:28px auto 6px}pre{margin-top:0;white-space:pre-wrap;color:#555}</style>
+</head>
+<body>
+<h2>Filete dorado con destellos</h2>
+<pre>marco="filete" movimiento="3d" efectos="destellos brillo polvo"</pre>
+<visor-fotos marco="filete" movimiento="3d" efectos="destellos brillo polvo"
+  inicio="7" base-path="../actividades/gallery/" miniaturas="mini/" fotos="0.webp, 1-20.jpg, 21.webp"></visor-fotos>
+
+<h2>Filete plateado</h2>
+<pre>marco="filete" marco-color="#b9c2cd" color-efectos="#dfeaff" efectos="destellos"</pre>
+<visor-fotos marco="filete" marco-color="#b9c2cd" color-efectos="#dfeaff" efectos="destellos"
+  inicio="7" base-path="../actividades/gallery/" miniaturas="mini/" fotos="0.webp, 1-20.jpg, 21.webp"></visor-fotos>
+
+<h2>Una imagen con lados y esquinas</h2>
+<pre>marco-imagen="../img/marcos/azulejo.webp" marco-ancho="44" marco-ancho-mobile="28" movimiento="3d"</pre>
+<visor-fotos marco-imagen="../img/marcos/azulejo.webp" marco-ancho="44" marco-ancho-mobile="28" movimiento="3d"
+  inicio="7" base-path="../actividades/gallery/" miniaturas="mini/" fotos="0.webp, 1-20.jpg, 21.webp"></visor-fotos>
+
+<h2>Dos piezas sueltas: lado y esquina</h2>
+<pre>marco-lado="../img/marcos/laurel-lado.webp" marco-esquina="../img/marcos/laurel-esquina.webp"
+  marco-ancho="54" marco-ancho-mobile="34" marco-solape="24" efectos="destellos"</pre>
+<visor-fotos marco-lado="../img/marcos/laurel-lado.webp" marco-esquina="../img/marcos/laurel-esquina.webp"
+  marco-ancho="54" marco-ancho-mobile="34" marco-solape="24" efectos="destellos"
+  inicio="7" base-path="../actividades/gallery/" miniaturas="mini/" fotos="0.webp, 1-20.jpg, 21.webp"></visor-fotos>
+<script src="./visor-fotos.js?v=6"></script>
+</body>
+</html>

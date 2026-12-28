@@ -102,6 +102,7 @@
   .tapiz.repite i{background-size:auto;background-repeat:repeat}
   .tapiz::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--velo,.3)}
   .grilla .tapiz::after{opacity:max(var(--velo,.3),.6)}
+  .aire{margin:0 calc(var(--a,0px)*-1);padding:0 var(--a,0px);overflow-x:clip}     /* lo que sobresale no ensancha la página */
   .caja{position:relative}
   .escena{z-index:0;isolation:isolate}
   .ampliada .foto.act{z-index:900!important}
@@ -126,6 +127,37 @@
   .m-pelicula{--m:#33363d;--f:#15171b;--b1:calc(var(--w)*.18);--b2:calc(var(--w)*.64);--b3:calc(var(--w)*.18)}
   .m-pelicula .franja::before,.m-pelicula .franja::after{content:"";position:absolute;left:var(--b2);right:var(--b2);height:calc(var(--b2)*.52);background:repeating-linear-gradient(90deg,#f3f1ea 0 calc(var(--b2)*.72),transparent calc(var(--b2)*.72) calc(var(--b2)*1.4));border-radius:3px}
   .m-pelicula .franja::before{top:calc(var(--b2)*.24)}.m-pelicula .franja::after{bottom:calc(var(--b2)*.24)}
+
+  /* Filete: fino, de metal y vidrio */
+  .m-filete{--m:#d4a017;--b1:0px;border:0;padding:calc(var(--w)*.45);border-radius:calc(var(--w)*.8 + 12px);
+    background:linear-gradient(145deg,color-mix(in srgb,var(--m),#fff 64%),var(--m) 22%,color-mix(in srgb,var(--m),#000 44%) 48%,color-mix(in srgb,var(--m),#fff 42%) 74%,color-mix(in srgb,var(--m),#000 12%));
+    box-shadow:0 14px 32px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.3),inset 0 1px 2px rgba(255,255,255,.85),inset 0 -2px 4px color-mix(in srgb,var(--m),#000 65%)}
+  .m-filete .franja{padding:calc(var(--w)*.55 - 1px);border:1px solid rgba(255,255,255,.45);border-radius:calc(var(--w)*.35 + 12px);background:rgba(255,255,255,.16);box-shadow:inset 0 2px 5px rgba(255,255,255,.5),inset 0 -4px 8px rgba(0,0,0,.28)}
+  .m-filete .bisel{border:0;border-radius:11px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--m),#fff 18%),0 0 0 3px rgba(255,255,255,.25)}
+  .m-filete .card{border-radius:11px}.m-filete .card:not(.llena)::after{box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+  .marco .card.llena{border-radius:0}
+
+  /* Marco hecho con imágenes: una con lados y esquinas, o dos piezas sueltas */
+  .m-imagen{--b1:0px;border:0;border-radius:0;background:none;box-shadow:none;padding:calc(var(--w) - var(--sol,0px))}
+  .m-imagen .franja{padding:0;background:none;box-shadow:none}.m-imagen .bisel{border:0;border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .m-imagen .card:not(.llena) .arriba{margin:calc(var(--sol,0px)*.6) calc(var(--sol,0px)*.6) 0}
+  .pieza{position:absolute;inset:0;z-index:1;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.38))}
+  .pieza.una{border:var(--w) solid transparent}
+  .pieza.dos{container-type:size}
+  .pieza.dos i{position:absolute;height:var(--w);background-size:auto 100%;background-repeat:round;background-position:0 0}
+  .pieza.dos .l0,.pieza.dos .l2{left:var(--w);right:var(--w)}.pieza.dos .l0{top:0}.pieza.dos .l2{bottom:0;transform:rotate(180deg)}
+  .pieza.dos .l1,.pieza.dos .l3{width:calc(100cqh - var(--w)*2);top:calc(50% - var(--w)/2)}
+  .pieza.dos .l1{left:calc(100% - var(--w)/2 - (100cqh - var(--w)*2)/2);transform:rotate(90deg)}
+  .pieza.dos .l3{left:calc(var(--w)/2 - (100cqh - var(--w)*2)/2);transform:rotate(-90deg)}
+  .pieza.dos b{position:absolute;width:var(--w);height:var(--w);background:center/100% 100% no-repeat}
+  .pieza.dos .e0{left:0;top:0}.pieza.dos .e1{right:0;top:0;transform:rotate(90deg)}.pieza.dos .e2{right:0;bottom:0;transform:rotate(180deg)}.pieza.dos .e3{left:0;bottom:0;transform:rotate(-90deg)}
+
+  /* Destellos: estrellitas que titilan y cambian de lugar sobre el marco */
+  .chisp{position:absolute;inset:calc(var(--b1,0px)*-1);z-index:4;pointer-events:none}
+  .chisp i{position:absolute;width:var(--t);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--t)/-2);opacity:0;animation:titila var(--d) ease-in-out var(--r) infinite;filter:drop-shadow(0 0 4px var(--cd,#ffd65a))}
+  .chisp i::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0 14%,var(--cd,#ffd65a) 46%,color-mix(in srgb,var(--cd,#ffd65a),#a86c00 45%));clip-path:polygon(50% 0,54% 37%,60% 40%,63% 46%,100% 50%,63% 54%,60% 60%,54% 63%,50% 100%,46% 63%,40% 60%,37% 54%,0 50%,37% 46%,40% 40%,46% 37%)}
+  @keyframes titila{0%,100%{transform:scale(.2) rotate(0);opacity:0}45%,55%{transform:scale(1) rotate(45deg);opacity:1}}
+  .quieto-ef .chisp i{animation-play-state:paused}
 
   /* Luz que recorre el marco */
   .luz{position:absolute;inset:calc(var(--b1)*-1);border-radius:inherit;padding:var(--w);pointer-events:none;z-index:1;overflow:hidden;
@@ -153,13 +185,13 @@
     '<rect x="86" y="13" width="17" height="9" rx="3" fill="#d8374a" class="boton"/><path d="M40 20 46 6Q47 3 51 3H69Q73 3 74 6L80 20Z" fill="url(#b)"/><rect x="49" y="7" width="22" height="10" rx="2.5" fill="#fff6cf"/><rect x="49" y="7" width="22" height="10" rx="2.5" fill="#fff" class="foco" opacity="0" style="filter:drop-shadow(0 0 9px #fff) drop-shadow(0 0 18px #ffeaa0)"/>' +
     '<rect x="6" y="18" width="108" height="72" rx="13" fill="url(#b)"/><path d="M6 36H114V74H6Z" fill="url(#a)"/><path d="M6 36H114" stroke="#fff" stroke-opacity=".3"/><circle cx="21" cy="27" r="4" fill="#e9b13f"/>' +
     '<circle cx="60" cy="54" r="32" fill="#14171d"/><circle cx="60" cy="54" r="30" fill="none" stroke="#cfd5dc" stroke-width="3"/><circle cx="60" cy="54" r="23" fill="#242933"/><circle cx="60" cy="54" r="19" fill="url(#c)"/><g class="iris" style="transform-origin:60px 54px"><circle cx="60" cy="54" r="24.5" fill="none" stroke="#0a0c10" stroke-width="13"/></g><circle cx="60" cy="54" r="22" fill="none" stroke="#4b5361" stroke-width="4"/><ellipse cx="52" cy="45" rx="6.5" ry="4" fill="#fff" opacity=".75" transform="rotate(-35 52 45)"/></svg>';
-  var MARCOS = ['oro', 'plata', 'madera', 'negro', 'blanco', 'celeste', 'navidad', 'pelicula', 'cristal'];
-  var EFECTOS = ['diafragma', 'flash', 'revelado', 'brillo', 'polvo', 'inclinar', 'confeti'];
+  var MARCOS = ['filete', 'oro', 'plata', 'madera', 'negro', 'blanco', 'celeste', 'navidad', 'pelicula', 'cristal'];
+  var EFECTOS = ['diafragma', 'flash', 'revelado', 'brillo', 'polvo', 'inclinar', 'confeti', 'destellos'];
 
 
   class VisorFotos extends HTMLElement {
     static get observedAttributes() { return ['titulo', 'base-path', 'fotos', 'miniaturas', 'epigrafes', 'segundos', 'autoplay', 'descargar', 'vista', 'inicio',
-      'marco', 'marco-ancho', 'marco-ancho-mobile', 'esquinas', 'esquinas-ancho', 'esquinas-ancho-mobile', 'icono', 'icono-disparo', 'icono-flash', 'icono-mueve', 'icono-lugar', 'icono-ancho', 'icono-ancho-mobile', 'efectos', 'movimiento', 'color-efectos',
+      'marco', 'marco-color', 'marco-imagen', 'marco-corte', 'marco-modo', 'marco-solape', 'marco-lado', 'marco-esquina', 'destellos', 'marco-ancho', 'marco-ancho-mobile', 'esquinas', 'esquinas-ancho', 'esquinas-ancho-mobile', 'icono', 'icono-disparo', 'icono-flash', 'icono-mueve', 'icono-lugar', 'icono-ancho', 'icono-ancho-mobile', 'efectos', 'movimiento', 'color-efectos',
       'wallpaper', 'wallpaper-mobile', 'wallpaper-modo', 'wallpaper-velo', 'wallpaper-desenfoque']; }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
 
@@ -249,11 +281,24 @@
       var caja = this._caja = el('div', 'caja'), m = this._at('marco'), ef = this._at('efectos').toLowerCase().split(/[\s,]+/), dentro = c;
       this._ef = {}; EFECTOS.forEach((x) => { this._ef[x] = ef.indexOf(x) >= 0 || ef[0] === 'todos'; });
       this._mov = this._at('movimiento') || 'plano'; this._disparada = this._i; this._estrenada = false; this._marco = null; this._ico = null; this._esq = [];
-      if (m && m !== 'no') {
+      var mi = this._at('marco-imagen'), ml = this._at('marco-lado'), conIm = this._conIm = !!(mi || ml);
+      if (conIm || (m && m !== 'no')) {
         var ma = this._marco = el('div', 'marco'), fr = el('div', 'franja'), bi = this._bisel = el('div', 'bisel');
-        if (MARCOS.indexOf(m) >= 0) ma.classList.add('m-' + m); else if (window.CSS && window.CSS.supports('color', m)) ma.style.setProperty('--m', m); else console.warn('[visor-fotos] marco "' + m + '" no existe; van: ' + MARCOS.join(', ') + ' o un color');
+        if (conIm) {
+          var U = function (u) { return 'url("' + u.replace(/"/g, '%22') + '")'; }, pz = el('div', 'pieza ' + (mi ? 'una' : 'dos')); ma.classList.add('m-imagen');
+          if (mi) {
+            var co = this._at('marco-corte') || '33.33%', mo = { estirar: 'stretch', repetir: 'repeat' }[this._at('marco-modo')] || 'round';
+            pz.style.borderImage = U(mi) + ' ' + co.replace(/px/g, '') + ' ' + mo;
+          } else {
+            for (var z = 0; z < 4; z++) { var la = el('i', 'l' + z); la.style.backgroundImage = U(ml); pz.appendChild(la); if (this._at('marco-esquina')) { var eq = el('b', 'e' + z); eq.style.backgroundImage = U(this._at('marco-esquina')); pz.appendChild(eq); } }
+          }
+          [mi || ml, !mi && this._at('marco-esquina')].forEach(function (u) { if (u) { var t = new Image(); t.onerror = function () { console.warn('[visor-fotos] no se pudo cargar la imagen del marco ' + u); }; t.src = u; } });
+          ma.appendChild(pz);
+        } else if (MARCOS.indexOf(m) >= 0) ma.classList.add('m-' + m); else if (window.CSS && window.CSS.supports('color', m)) ma.style.setProperty('--m', m); else console.warn('[visor-fotos] marco "' + m + '" no existe; van: ' + MARCOS.join(', ') + ' o un color');
         bi.appendChild(c); fr.appendChild(bi); ma.appendChild(fr); dentro = ma;
-        if (this._ef.brillo) { var lu = el('div', 'luz'); lu.appendChild(el('i')); ma.appendChild(lu); }
+        if (!conIm && this._at('marco-color')) ma.style.setProperty('--m', this._at('marco-color'));
+        if (this._ef.destellos) ma.appendChild(this._destellar());
+        if (this._ef.brillo && !conIm) { var lu = el('div', 'luz'); lu.appendChild(el('i')); ma.appendChild(lu); }
       }
       caja.appendChild(dentro);
       if (this._at('esquinas')) {
@@ -277,7 +322,17 @@
         });
         caja.addEventListener('pointerleave', function () { dentro.style.transition = 'transform .7s ease-out'; dentro.style.transform = ''; });
       }
-      this._vestirMedidas(); return caja;
+      this._aire = el('div', 'aire'); this._aire.appendChild(caja); this._vestirMedidas(); return this._aire;
+    }
+    /* Cada estrellita elige otro punto del marco cada vez que se apaga */
+    _destellar() {
+      var c = el('div', 'chisp'), n = tope(parseInt(this._at('destellos'), 10) || 9, 1, 40), col = this._at('color-efectos'); if (col) c.style.setProperty('--cd', col);
+      var ubicar = function (i) {
+        var l = Math.random() * 4 | 0, p = (2 + Math.random() * 96).toFixed(1) + '%', m = 'calc(var(--w)/2)', f = 'calc(100% - var(--w)/2)';
+        i.style.left = l === 0 || l === 2 ? p : l === 1 ? f : m; i.style.top = l === 1 || l === 3 ? p : l === 2 ? f : m; i.style.setProperty('--t', (innerWidth < 769 ? 12 + Math.random() * 8 : 14 + Math.random() * 16).toFixed(0) + 'px');
+      };
+      for (var k = 0; k < n; k++) { var i = el('i'); i.style.setProperty('--d', (2.4 + Math.random() * 2).toFixed(2) + 's'); i.style.setProperty('--r', (-Math.random() * 4).toFixed(2) + 's'); ubicar(i); i.addEventListener('animationiteration', function () { ubicar(this); }); c.appendChild(i); }
+      return c;
     }
     /* Fondo propio dentro del visor. Si la imagen no carga, queda el fondo que toma los colores de la foto */
     _tapizar() {
@@ -290,8 +345,9 @@
       im.onerror = function () { console.warn('[visor-fotos] no se pudo cargar el wallpaper ' + u); }; im.src = u;
     }
     _vestirMedidas() {
+      var hr = this.getBoundingClientRect(); this._aire.style.setProperty('--a', Math.max(0, Math.floor(Math.min(hr.left, document.documentElement.clientWidth - hr.right))) + 'px');
       var A = this.clientWidth || 1240, ang = A < 769, px = (n, de, mo) => parseFloat(this._at(n + (ang ? '-mobile' : ''))) || (ang && parseFloat(this._at(n)) * .6) || (ang ? mo : de);
-      var mw = this._marco ? px('marco-ancho', 34, 18) : 0, ex = mw * 2; if (mw) this._marco.style.setProperty('--w', mw + 'px');
+      var mw = this._marco ? (this._conIm ? px('marco-ancho', 46, 28) : this._at('marco') === 'filete' ? px('marco-ancho', 14, 11) : px('marco-ancho', 34, 18)) : 0, sol = this._conIm ? Math.min(mw, (parseFloat(this._at('marco-solape')) || 0) * (ang ? mw / (parseFloat(this._at('marco-ancho')) || 46) : 1)) : 0, ex = (mw - sol) * 2; if (mw) { this._marco.style.setProperty('--w', mw + 'px'); this._marco.style.setProperty('--sol', sol + 'px'); }
       this._esq.forEach((im) => {
         var w = px('esquinas-ancho', 116, 66), k = im._k, der = k === 1 || k === 2, ab = k > 1, q = -w * .34 + 'px'; this._caja.style.setProperty('--esq', w + 'px'); this._caja.classList.add('con-esq'); im.style.width = w + 'px';
         im.style.left = der ? '' : q; im.style.right = der ? q : ''; im.style.top = ab ? '' : q; im.style.bottom = ab ? q : ''; im.style.transform = (der ? 'scaleX(-1) ' : '') + (im._sola ? 'rotate(' + (ab ? 0 : -28) + 'deg)' : '');
@@ -299,7 +355,7 @@
       var arr = this._esq.length ? px('esquinas-ancho', 116, 66) * .34 : 0; if (!ang) ex += arr * 2; else arr = 0;      // las esquinas sobresalen del marco
       if (this._ico) {
         var w = px('icono-ancho', 104, 68), h; this._ico.style.width = w + 'px'; h = this._ico.offsetHeight || w * .77; this._icoW = w;
-        this._caja.style.paddingTop = Math.max(0, h - 6) + 'px'; this._ico.style.top = '0'; ex += h - 6 - arr; this._moverIcono();
+        var hun = 6 + sol * .5; this._caja.style.paddingTop = Math.max(0, h - hun) + 'px'; this._ico.style.top = '0'; ex += Math.max(0, h - hun - arr); this._moverIcono();
       }
       this._caja.style.setProperty('--extra', ex + 'px');
     }

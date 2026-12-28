@@ -57,8 +57,9 @@ Todo esto está apagado si no se pide. Sin estos atributos queda la versión est
 
 | Atributo | Valores | Si no se pasa |
 |---|---|---|
-| `marco` | `oro`, `plata`, `madera`, `negro`, `blanco`, `cristal`, `celeste`, `navidad`, `pelicula`, o cualquier color (`#2b57c4`) y el bisel se calcula solo | sin marco |
-| `marco-ancho`, `marco-ancho-mobile` | px | `34` / `18` |
+| `marco` | `filete` (fino, metal y vidrio), `oro`, `plata`, `madera`, `negro`, `blanco`, `cristal`, `celeste`, `navidad`, `pelicula`, o cualquier color (`#2b57c4`) y el bisel se calcula solo | sin marco |
+| `marco-color` | cambia el metal del marco elegido: `#c9ced6` plateado, `#d98c7a` rosado, etc. | el propio del marco |
+| `marco-ancho`, `marco-ancho-mobile` | px | `34` / `18`; `filete`: `14` / `11`; con imagen: `46` / `28` |
 | `esquinas` | una imagen PNG o WebP para las 4 esquinas, o 4 separadas por coma (arriba izquierda, arriba derecha, abajo derecha, abajo izquierda; se puede dejar alguna vacía). Las de la derecha se espejan | sin adornos |
 | `esquinas-ancho`, `esquinas-ancho-mobile` | px | `116` / `66` |
 | `icono` | `camara` o la ruta de una imagen | sin icono |
@@ -70,6 +71,41 @@ Todo esto está apagado si no se pide. Sin estos atributos queda la versión est
 | `movimiento` | `plano`, `3d` (las vecinas giran), `cartas` (mazo del que sale volando la de arriba) | `plano` |
 | `efectos` | lista separada por espacios, o `todos` | ninguno |
 | `color-efectos` | color del polvo de luz | dorado claro |
+
+### Marco hecho con una imagen
+
+**Una imagen con lados y esquinas.** Se corta en 9 partes (3×3): las 4 esquinas quedan fijas, los lados se repiten y el centro se descarta.
+
+```html
+marco-imagen="./img/marcos/azulejo.webp"
+marco-corte="33.33%"
+marco-ancho="48" marco-ancho-mobile="30"
+```
+
+**Dos piezas sueltas.** Un tramo que se repite y una esquina; el visor las gira para cada lado.
+
+```html
+marco-lado="./img/marcos/laurel-lado.webp"
+marco-esquina="./img/marcos/laurel-esquina.webp"
+marco-ancho="54" marco-ancho-mobile="34" marco-solape="24"
+```
+
+| Atributo | Qué hace | Si no se pasa |
+|---|---|---|
+| `marco-imagen` | imagen completa del marco | |
+| `marco-corte` | cuánto mide la esquina dentro de la imagen: en `%`, o en px sin unidad (`200`) | `33.33%` |
+| `marco-modo` | `redondear` (repite sin cortar el dibujo), `repetir`, `estirar` | `redondear` |
+| `marco-lado`, `marco-esquina` | las dos piezas (si hay `marco-imagen`, no se usan) | |
+| `marco-solape` | px que el marco se mete sobre las fotos; sirve para marcos calados. En celular se achica en proporción | `0` |
+
+Cómo preparar las imágenes:
+
+- **Completa:** cuadrada, 600×600 px, en grilla de 3×3 celdas de 200 px. Los 4 lados llevan el mismo motivo.
+- **Lado:** cuadrado o apaisado, dibujado como borde **de arriba** (lo de afuera, arriba). El extremo izquierdo tiene que continuar con el derecho.
+- **Esquina:** cuadrada, dibujada como la de **arriba a la izquierda**. Une con el lado por la derecha y por abajo.
+- PNG o WebP. Si es calada, con transparencia.
+
+Los cuatro marcos se ven funcionando en `components/visor-fotos-marcos-demo.html`.
 
 ### Cámara propia con disparo
 
@@ -92,10 +128,11 @@ Las dos imágenes tienen que medir lo mismo y tener la cámara en el mismo lugar
 | `diafragma` | la primera vez que aparece, se abre como la lente de una cámara |
 | `flash` | destello al llegar a cada foto (como mucho uno por segundo) |
 | `revelado` | la foto pasa de sepia claro a color |
-| `brillo` | una luz recorre el marco (necesita `marco`) |
+| `brillo` | una luz recorre el marco (no aplica a los marcos con imagen) |
 | `polvo` | motas de luz que acompañan el movimiento |
 | `inclinar` | el cuadro se inclina siguiendo al mouse (solo computadora) |
 | `confeti` | al llegar a la última foto |
+| `destellos` | estrellitas que titilan sobre el marco y cambian de lugar (con cualquier marco). Cantidad: `destellos="14"`; por defecto `9` |
 
 ### Wallpaper
 
@@ -121,6 +158,7 @@ wallpaper-velo="0.25"
 <!-- Navidad -->          marco="navidad" esquinas="./navidad/mistletoe.png" efectos="polvo brillo"
 <!-- Fiesta patria -->    marco="celeste" movimiento="cartas" efectos="confeti brillo"
 <!-- Álbum de fotos -->   marco="pelicula" marco-ancho="46" icono="camara" efectos="flash revelado"
+<!-- Delicado -->         marco="filete" efectos="destellos polvo"
 <!-- Sobrio -->           marco="madera"
 ```
 

@@ -177,7 +177,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=22"></script>
+  <script src="js/carga-componentes.js?v=24"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -1351,18 +1351,19 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                    img-effect="bounce"
                    img-max-height="82px" img-max-height-mobile="58px"
 ></section-title>
- 
+   <!-- marco="oro" -->
 <!-- ═══ Visor de fotos (en preparación) ═══  (opciones: components/visor-fotos.README.md) -->
 <!-- Versión estándar: borrar de "marco" a "efectos" -->
 <visor-fotos
+  marco="filete"
   autoplay
-  marco="oro"
+
   esquinas="./navidad/mistletoe.png"
   icono="./img/camara-carita.webp"
   icono-disparo="./img/camara-carita-disparo.webp"
   icono-ancho="140" icono-ancho-mobile="92"
   movimiento="3d"
-  efectos="diafragma flash revelado brillo polvo inclinar confeti"
+  efectos="destellos diafragma flash revelado brillo polvo inclinar confeti"
   base-path="./actividades/gallery/"
   miniaturas="mini/"
   fotos="0.webp, 1-20.jpg, 21.webp"
