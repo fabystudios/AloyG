@@ -188,6 +188,7 @@
   .letrero:hover>span,.quieto-ef .letrero>span{animation-play-state:paused}
   @keyframes corre{to{transform:translateX(calc(var(--lu,600px)*-1))}}
 
+  .baja .peli{display:none}.baja.tachas.angosta .lado{bottom:12px}.baja .pie{padding-bottom:0}.baja.tachas.angosta .perso{display:none}
   /* Controles tachuela: dorados y casi planos, con canto y sombra */
   .tachas{--tc:#f0b93a}
   .tachas .b{color:#3d2400;background:linear-gradient(180deg,color-mix(in srgb,var(--tc),#fff 38%),var(--tc) 55%,color-mix(in srgb,var(--tc),#7a4a00 16%));
@@ -309,7 +310,7 @@
 
   class VisorFotos extends HTMLElement {
     static get observedAttributes() { return ['titulo', 'base-path', 'fotos', 'miniaturas', 'epigrafes', 'segundos', 'autoplay', 'descargar', 'vista', 'inicio',
-      'controles', 'controles-color', 'ahorro', 'foto-borde', 'foto-borde-ancho', 'foto-borde-ancho-mobile', 'realce', 'nitidez', 'realce-excepto', 'letrero', 'letrero-efecto', 'letrero-velocidad', 'letrero-color', 'letrero-fuente', 'letrero-alto', 'letrero-alto-mobile', 'letrero-ajuste',
+      'alto', 'alto-desktop', 'alto-tablet', 'alto-mobile', 'controles', 'controles-color', 'ahorro', 'foto-borde', 'foto-borde-ancho', 'foto-borde-ancho-mobile', 'realce', 'nitidez', 'realce-excepto', 'letrero', 'letrero-efecto', 'letrero-velocidad', 'letrero-color', 'letrero-fuente', 'letrero-alto', 'letrero-alto-mobile', 'letrero-ajuste',
       'marco', 'marco-color', 'marco-imagen', 'marco-corte', 'marco-modo', 'marco-solape', 'marco-lado', 'marco-esquina', 'destellos', 'marco-ancho', 'marco-ancho-mobile', 'esquinas', 'esquinas-ancho', 'esquinas-ancho-mobile', 'icono', 'icono-disparo', 'icono-flash', 'icono-mueve', 'icono-lugar', 'icono-ancho', 'icono-ancho-mobile', 'efectos',
       'personaje', 'personaje-lugar', 'personaje-ancho', 'personaje-ancho-mobile', 'personaje-mueve', 'personaje-flash', 'personaje-espejar', 'movimiento', 'color-efectos',
       'wallpaper', 'wallpaper-mobile', 'wallpaper-modo', 'wallpaper-velo', 'wallpaper-desenfoque']; }
@@ -503,9 +504,16 @@
       var im = new Image(); im.onload = function () { if (t._u === u) { t.firstChild.style.backgroundImage = 'url("' + im.src.replace(/"/g, '%22') + '")'; t.classList.add('on'); } };
       im.onerror = function () { console.warn('[visor-fotos] no se pudo cargar el wallpaper ' + u); }; im.src = u;
     }
+    /* Alto total pedido (marco, esquinas, icono y letrero incluidos) según la ventana: celular < 769, tablet 769 a 1024, escritorio desde 1025 */
+    _altoPedido() {
+      var w = innerWidth, v = this._at(w < 769 ? 'alto-mobile' : w < 1025 ? 'alto-tablet' : 'alto-desktop') || this._at('alto'), m = v.match(/^([\d.]+)\s*(px|vh|svh|dvh|%)?$/);
+      if (!v || v === 'auto') return null; if (!m || !(+m[1] > 0)) { if (this._altoMal !== v) console.warn('[visor-fotos] alto "' + v + '" no se entiende; va en px (640) o en parte de la pantalla (90vh)'); this._altoMal = v; return null; }
+      var vh = m[2] && m[2] !== 'px'; return { css: m[1] + (vh ? (m[2] === '%' ? 'vh' : m[2]) : 'px'), px: vh ? innerHeight * m[1] / 100 : +m[1] };
+    }
     _vestirMedidas() {
       var hr = this.getBoundingClientRect(); this._aire.style.setProperty('--a', Math.max(0, Math.floor(Math.min(hr.left, document.documentElement.clientWidth - hr.right))) + 'px');
-      var A = this.clientWidth || 1240, ang = A < 769, px = (n, de, mo) => parseFloat(this._at(n + (ang ? '-mobile' : ''))) || (ang && parseFloat(this._at(n)) * .6) || (ang ? mo : de);
+      var A = this.clientWidth || 1240, ang = A < 769, alt = this._altoPedido(), esc = alt ? tope(alt.px / (ang ? 720 : 820), .5, 1) : 1,      // si el alto pedido es chico, los adornos se achican con él
+        px = (n, de, mo) => (parseFloat(this._at(n + (ang ? '-mobile' : ''))) || (ang && parseFloat(this._at(n)) * .6) || (ang ? mo : de)) * (/^foto-borde/.test(n) ? 1 : esc);
       var mw = this._marco ? (this._conIm ? px('marco-ancho', 46, 28) : this._at('marco') === 'filete' ? px('marco-ancho', 14, 11) : px('marco-ancho', 34, 18)) : 0, sol = this._conIm ? Math.min(mw, (parseFloat(this._at('marco-solape')) || 0) * (ang ? mw / (parseFloat(this._at('marco-ancho')) || 46) : 1)) : 0, ex = (mw - sol) * 2; if (mw) { this._marco.style.setProperty('--w', mw + 'px'); this._marco.style.setProperty('--sol', sol + 'px'); }
       if (this._card) this._card.style.setProperty('--fb', px('foto-borde-ancho', 3, 2) + 'px');
       if (this._card) this._card.style.setProperty('--pw', px('personaje-ancho', 250, 112) + 'px');
@@ -513,7 +521,7 @@
         var w = px('esquinas-ancho', 116, 66), k = im._k, der = k === 1 || k === 2, ab = k > 1, q = -w * .34 + 'px'; this._caja.style.setProperty('--esq', w + 'px'); this._caja.classList.add('con-esq'); im.style.width = w + 'px';
         im.style.left = der ? '' : q; im.style.right = der ? q : ''; im.style.top = ab ? '' : q; im.style.bottom = ab ? q : ''; im.style.transform = (der ? 'scaleX(-1) ' : '') + (im._sola ? 'rotate(' + (ab ? 0 : -28) + 'deg)' : '');
       });
-      var arr = this._esq.length ? px('esquinas-ancho', 116, 66) * .34 : 0; if (!ang) ex += arr * 2; else arr = 0;      // las esquinas sobresalen del marco
+      var arr = this._esq.length ? px('esquinas-ancho', 116, 66) * .34 : 0; if (!ang || alt) ex += arr * 2; else arr = 0;      // las esquinas sobresalen del marco
       if (this._ico) {
         var w = px('icono-ancho', 104, 68), h; this._ico.style.width = w + 'px'; h = this._ico.offsetHeight || w * .77; this._icoW = w;
         var hun = 6 + sol * .5; this._caja.style.paddingTop = Math.max(0, h - hun) + 'px'; this._ico.style.top = '0'; ex += Math.max(0, h - hun - arr); this._moverIcono();
@@ -524,6 +532,7 @@
         this._let.style.height = zona + lt * .18 + (parseFloat(this._at('letrero-ajuste')) || 0) + 'px'; this._let.style.setProperty('--lt', lt + 'px'); this._llenarLetrero();
       }
       this._caja.style.setProperty('--extra', ex + 'px');
+      ['--vf-alto', '--vf-alto-mobile'].forEach((k) => { if (alt) this._caja.style.setProperty(k, 'max(220px,calc(' + alt.css + ' - ' + ex.toFixed(1) + 'px))'); else this._caja.style.removeProperty(k); });
     }
     /* riel: el icono avanza por el borde de arriba según la foto que se ve */
     _moverIcono() {
@@ -638,8 +647,9 @@
     _medir() {
       this._vestirMedidas(); var c = this._card, W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
       var ang = W < 769; if (c.classList.contains('angosta') !== ang) { c.classList.toggle('angosta', ang); H = c.clientHeight; this._tapizar(); }
+      var baja = H < 430; c.classList.toggle('baja', baja);      // con poco alto, la película le deja su lugar a la foto
       this._W = W; this._H = H;
-      var ar = ang ? 62 : 64, ab = (this._peli ? 78 : 20) + (ang ? (c.classList.contains('tachas') ? 68 : 44) : 36), bw = W * (ang ? .88 : .82), bh = Math.max(120, H - ar - ab), gap = ang ? 12 : 26, x = 0, antes = 0;
+      var ar = ang ? 62 : 64, ab = (this._peli && !baja ? 78 : 20) + (ang ? (c.classList.contains('tachas') && !baja ? 68 : 44) : 36), bw = W * (ang ? .88 : .82), bh = Math.max(120, H - ar - ab), gap = ang ? 12 : 26, x = 0, antes = 0;
       this._f.forEach((f, i) => {
         var w = Math.min(bw, bh * f.r), h = w / f.r, o = this._s[i], corr = w * .82;
         f.w = w; f.h = h; f.y = ar + (bh - h) / 2;

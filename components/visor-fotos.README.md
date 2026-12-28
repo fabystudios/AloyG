@@ -249,13 +249,34 @@ wallpaper-velo="0.25"
 
 En pantalla completa se ocultan el marco, las esquinas y el icono para darle todo el lugar a la foto. Con "reducir movimiento" activado en el dispositivo, los efectos no se ejecutan.
 
+## Alto
+
+Sin indicar nada, el alto se calcula solo. Para decidirlo:
+
+| Atributo | Se aplica en ventanas de |
+|---|---|
+| `alto-mobile` | menos de 769 px de ancho |
+| `alto-tablet` | 769 a 1024 px |
+| `alto-desktop` | 1025 px o más |
+| `alto` | las tres, salvo la que tenga su propio valor |
+
+```html
+alto-desktop="760" alto-tablet="700" alto-mobile="85vh"
+```
+
+- Valores: px (`760`), parte de la pantalla (`85vh`) o `auto`.
+- Es el alto **total**: incluye marco, esquinas, icono y letrero. El tamaño de las fotos sale de lo que queda.
+- Si es menor que 820 (720 en celular), los adornos se achican en proporción, también los que tengan un ancho indicado.
+- Si a las fotos les queda muy poco lugar, se oculta la película de miniaturas.
+- Si se pide más alto que la pantalla, se respeta y habrá que desplazarse.
+
 ## Medidas
 
 ```css
 visor-fotos { --vf-ancho:1240px; --vf-alto-max:1100px; --vf-alto-mobile:640px; --vf-radio:24px; --vf-margen:32px; --vf-fuente:'Poppins'; }
 ```
 
-En computadora el alto se calcula solo para que el conjunto (marco, esquinas e icono incluidos) entre justo en la pantalla. `--vf-alto-max` le pone un tope y `--vf-alto` lo fija a mano.
+En computadora el alto se calcula solo para que el conjunto (marco, esquinas e icono incluidos) entre justo en la pantalla. `--vf-alto-max` le pone un tope. Para fijarlo, ver Alto.
 
 ## Desde código
 
