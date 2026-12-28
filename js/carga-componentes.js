@@ -32,6 +32,7 @@
     'panel-photo-gallery':     './components/panel-photo-gallery.js?v=2',
     'panel-photo-wall':        './components/panel-photo-wall.js',
     'portal-galeria':          './components/portal-galeria.js',
+    'visor-fotos':             './components/visor-fotos.js?v=4',
     'efemerides-card':         './components/efemerides-card.js',
     'glassmorphism-video':     './components/glassmorphism-video.js?v=4',
     'glassmorphism-yt-player': './components/glassmorphism-yt-player.js',

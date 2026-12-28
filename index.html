@@ -177,7 +177,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=17"></script>
+  <script src="js/carga-componentes.js?v=21"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -1395,6 +1395,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 
 
 
+
 <video-gold-special
       poster-desktop="./asantos/28dic_desk.webp"
       video-mobile="./asantos/28dic_mob.mp4"
@@ -1413,6 +1414,50 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
       logo="./logos/logo-navidad.png"
       logo-duracion="4">
 </video-gold-special>
+
+
+
+<!-- ═══ Visor de fotos (en preparación) ═══  (opciones: components/visor-fotos.README.md) -->
+<!-- Versión estándar: borrar de "marco" a "efectos" -->
+<visor-fotos
+  autoplay
+  marco="oro"
+  esquinas="./navidad/mistletoe.png"
+  icono="camara"
+  movimiento="3d"
+  efectos="diafragma flash revelado brillo polvo inclinar confeti"
+  base-path="./actividades/gallery/"
+  miniaturas="mini/"
+  fotos="0.webp, 1-20.jpg, 21.webp"
+  segundos="4"
+  epigrafes='{
+    "0.webp":"¡Jesús nació entre nosotros!",
+    "1.jpg":"¡Nació Jesús!",
+    "2.jpg":"María en Nazaret",
+    "3.jpg":"La Anunciación",
+    "4.jpg":"La Anunciación",
+    "5.jpg":"María visita a Isabel",
+    "6.jpg":"Un abrazo lleno de alegría",
+    "7.jpg":"El sueño de José",
+    "8.jpg":"El edicto del César",
+    "9.jpg":"Camino a Belén",
+    "10.jpg":"No había lugar para ellos",
+    "11.jpg":"Golpean puerta por puerta",
+    "12.jpg":"Llegan los pastores",
+    "13.jpg":"Regalos para el Niño",
+    "14.jpg":"José y el Niño",
+    "15.jpg":"Los pastorcitos",
+    "16.jpg":"Los pastorcitos",
+    "17.jpg":"Los Reyes de Oriente",
+    "18.jpg":"La estrella",
+    "19.jpg":"La Sagrada Familia",
+    "20.jpg":"Una comunidad en fiesta",
+    "21.webp":"Gracias a todos"
+  }'>
+</visor-fotos>
+<!-- ═══ Fin Visor de fotos ═══ -->
+
+
 
 <!-- SANTOS   DE  LA SEMANA -->
   <!-- background-desktop="./asantos/mazo-desk4.webp"
