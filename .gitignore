@@ -122,6 +122,8 @@ temp/
 .claude
 .claude-*
 .claudeignore
+# Capturas y archivos que entrega Claude
+Claude outputs/
 # Otras IDEs/agentes IA con configuración local
 .cursor/
 .aider*
