@@ -30,7 +30,7 @@ Vanilla JS, Shadow DOM, sin dependencias. Se carga solo desde `js/carga-componen
 | `fotos` | `"1-20.jpg"`, `"0.webp, 1-20.jpg"` o JSON `[{"src":"a.jpg","titulo":"…"}]` | |
 | `base-path` | Carpeta de las fotos. También se usa para las demás imágenes si se pasa solo el nombre: `esquinas="laurel.webp"` la busca ahí; con una ruta (`./img/laurel.webp`) se usa tal cual | |
 | `miniaturas` | Subcarpeta con las fotos chicas en `.webp` y el mismo nombre | usa las fotos grandes |
-| `epigrafes` | JSON `{"3.jpg":"La Anunciación"}` | sin epígrafe |
+| `epigrafes` | JSON `{"3.jpg":"La Anunciación"}` (si cambia la extensión de la foto, el texto se encuentra igual) | sin epígrafe |
 | `titulo` | Título arriba a la izquierda | no se muestra |
 | `inicio` | Número de la foto inicial | `1` |
 | `vista` | `todas` arranca en la grilla | visor |
@@ -151,6 +151,43 @@ personaje-flash="18.9% 37%"
 | `inclinar` | el cuadro se inclina siguiendo al mouse (solo computadora) |
 | `confeti` | al llegar a la última foto |
 | `destellos` | estrellitas que titilan sobre el marco y cambian de lugar (con cualquier marco). Cantidad: `destellos="14"`; por defecto `9` |
+
+### Realce de las fotos
+
+Aviva los colores y mejora la definición por software, al mostrarlas. Los archivos no se modifican y el contenido no cambia: solo luz, color y nitidez. Cada foto se analiza por separado: corrige la dominante azulada, levanta las sombras, sujeta los blancos y cuida la piel.
+
+```html
+realce="vivo"
+realce-excepto="0.webp, 21.webp"
+```
+
+| Atributo | Valores | Si no se pasa |
+|---|---|---|
+| `realce` | `suave`, `vivo`, `intenso`, o un número de `0` a `100` | sin realce |
+| `nitidez` | `0` a `100` | `45` si hay realce |
+| `realce-excepto` | fotos que no se tocan (afiches, ilustraciones) | todas se realzan |
+
+Las fotos tienen que estar en el mismo sitio. Si son de otro dominio, o si la página se abre con doble clic en vez de un servidor, se usa un realce más simple por CSS. El botón `descargar` baja el original.
+
+### Letrero detrás del icono
+
+```html
+letrero="¡Jesús nació entre nosotros! | Pesebre Viviente 2026"
+```
+
+Pasa por detrás de la cámara y de las esquinas, casi apoyado en el marco. Las frases se separan con `|`. Funciona también sin icono.
+
+| Atributo | Valores | Si no se pasa |
+|---|---|---|
+| `letrero` | una o más frases | sin letrero |
+| `letrero-efecto` | `marquesina`, `fijo` (quieto y centrado; usar un texto corto) | `marquesina` |
+| `letrero-velocidad` | px por segundo | `55` |
+| `letrero-color` | uno o varios colores para el degradé: `"#fff, #ffeeba, #f0c04f"` | azules |
+| `letrero-fuente` | otra tipografía ya cargada en la página | Archivo Black |
+| `letrero-alto`, `letrero-alto-mobile` | tamaño de la letra en px | según el icono |
+| `letrero-ajuste` | px para bajarlo (`4`) o subirlo (`-4`) respecto del marco | `0` |
+
+La marquesina se detiene con el mouse encima y fuera de pantalla.
 
 ### Wallpaper
 
