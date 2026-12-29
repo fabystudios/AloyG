@@ -52,6 +52,21 @@
     .hasta { display:flex; align-items:center; gap:8px; font-size:.9rem; color:var(--gris); }
     .hasta input { min-height:44px; padding:6px 10px; border:1px solid #9fafc6; border-radius:10px; background:#fff; color:var(--tinta); }
     .ayuda { color:var(--gris); font-size:.9rem; margin:18px 2px 0; }
+    .informe { margin-top:36px; }
+    .informe h2 { font-size:1.1rem; margin:0; }
+    .informe h3 { font-size:.98rem; margin:0 0 6px; }
+    .informe .sesion { margin-bottom:12px; }
+    .caja { background:#fff; border:1px solid var(--linea); border-radius:16px; padding:18px; }
+    .caja p { margin:0 0 14px; color:var(--gris); }
+    .totales { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:18px; margin:0 0 26px; }
+    .totales dt { color:var(--gris); font-size:.88rem; }
+    .totales dd { margin:0; font-size:1.7rem; font-weight:600; line-height:1.25; }
+    .totales small { display:block; font-size:.86rem; font-weight:400; color:var(--gris); }
+    .tablas { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:26px 32px; }
+    table { width:100%; border-collapse:collapse; font-size:.92rem; }
+    th, td { padding:7px 0 7px 12px; text-align:right; border-top:1px solid var(--linea); font-variant-numeric:tabular-nums; }
+    th:first-child, td:first-child { text-align:left; padding-left:0; overflow-wrap:anywhere; }
+    th { font-weight:500; color:var(--gris); font-size:.84rem; border-top:0; }
     #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); background:var(--tinta); color:#fff; padding:12px 18px; border-radius:10px; font-size:.94rem; }
     #toast.error { background:#8f1027; }
     @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
@@ -63,7 +78,7 @@
       <img src="./logos/gfe-opt.webp" alt="">
       <div>
         <h1>Novedades del menú</h1>
-        <a href="./index.html">Ver el sitio</a> · <a href="https://analytics.google.com/" target="_blank" rel="noopener">Ver estadísticas</a>
+        <a href="./index.html">Ver el sitio</a> · <a href="https://analytics.google.com/" target="_blank" rel="noopener">Abrir Google Analytics</a>
       </div>
     </div>
   </header>
@@ -83,6 +98,21 @@
       </div>
       <ul id="lista"></ul>
       <p class="ayuda"><strong>Avisar novedad</strong> vuelve a mostrar el punto a todos, incluso a quienes ya habían entrado a esa sección. Se le apaga a cada persona cuando la abre. Los cambios se guardan en el momento.</p>
+
+      <div class="informe">
+        <div class="sesion">
+          <div><h2>Visitas al sitio</h2><p id="inf-hora"></p></div>
+          <button id="inf-actualizar" class="btn suave" type="button" hidden>Actualizar</button>
+        </div>
+        <div class="caja">
+          <div id="inf-inicio">
+            <p>Los datos salen de Google Analytics. Google te va a pedir permiso para leerlos (solo lectura).</p>
+            <button id="inf-ver" class="btn" type="button">Ver informe</button>
+          </div>
+          <div id="inf-datos" hidden></div>
+          <div id="inf-error" class="aviso" role="alert" hidden></div>
+        </div>
+      </div>
     </section>
   </main>
   <div id="toast" role="status" hidden></div>
@@ -236,7 +266,157 @@
       if (foco) { var n = ul.querySelector('[data-foco="' + foco + '"]'); if (n) n.focus(); }
     }
 
+    // ───────────── Informe de visitas (Google Analytics Data API) ─────────────
+    // Lee con la cuenta de quien está usando el panel. El permiso queda solo en memoria y vence en 1 hora.
+    var PROPIEDAD = '508759023';
+    var API = 'https://analyticsdata.googleapis.com/v1beta/properties/' + PROPIEDAD;
+    var permiso = null;
+
+    function errorInforme(t) { $('inf-error').textContent = t; $('inf-error').hidden = !t; }
+
+    function limpiarInforme() {
+      permiso = null; errorInforme('');
+      $('inf-datos').textContent = ''; $('inf-datos').hidden = true; $('inf-hora').textContent = '';
+      $('inf-inicio').hidden = false; $('inf-actualizar').hidden = true;
+      $('inf-ver').disabled = false; $('inf-actualizar').disabled = false;
+    }
+
+    function pedirPermiso() {
+      var p = new firebase.auth.GoogleAuthProvider();
+      p.addScope('https://www.googleapis.com/auth/analytics.readonly');
+      p.setCustomParameters({ login_hint: usuario.email });
+      return auth.currentUser.reauthenticateWithPopup(p).then(function (r) { permiso = r.credential.accessToken; });
+    }
+
+    function consultar(metodo, cuerpo) {
+      return fetch(API + ':' + metodo, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + permiso, 'Content-Type': 'application/json' },
+        body: JSON.stringify(cuerpo)
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (r.ok) return d;
+          var e = d.error || {}, motivos = JSON.stringify(e.details || '');
+          var err = new Error(
+            /SERVICE_DISABLED/.test(motivos) ? 'La API de datos de Analytics no está habilitada en el proyecto. Si la habilitaste recién, esperá unos minutos.' :
+            /SCOPE_INSUFFICIENT/.test(motivos) ? 'Falta el permiso para leer Analytics. Tocá "Ver informe" y dejá marcada la casilla de Google Analytics.' :
+            r.status === 403 ? 'La cuenta ' + usuario.email + ' no tiene acceso a esta propiedad. Se agrega en Analytics → Administrar → Gestión de accesos a la propiedad, con rol Lector.' :
+            r.status === 401 ? 'El permiso venció. Tocá "Ver informe" para renovarlo.' :
+            r.status === 429 ? 'Se hicieron demasiadas consultas. Probá de nuevo en un rato.' :
+            'Google Analytics respondió con un error (' + r.status + '): ' + (e.message || 'sin detalle'));
+          err.renovar = r.status === 401 || /SCOPE_INSUFFICIENT/.test(motivos);
+          throw err;
+        });
+      });
+    }
+
+    function filas(rep) {
+      return ((rep && rep.rows) || []).map(function (f) {
+        return { d: (f.dimensionValues || []).map(function (x) { return x.value; }), m: f.metricValues.map(function (x) { return +x.value; }) };
+      });
+    }
+    function num(n) { return n.toLocaleString('es-AR'); }
+    function crear(tag, texto) { var e = document.createElement(tag); if (texto != null) e.textContent = texto; return e; }
+
+    function tabla(titulo, cabecera, datos) {
+      var caja = crear('section'); caja.append(crear('h3', titulo));
+      if (!datos.length) { caja.append(crear('p', 'Todavía no hay datos.')); return caja; }
+      var t = crear('table'), h = crear('tr');
+      cabecera.forEach(function (c) { var th = crear('th', c); th.scope = 'col'; h.append(th); });
+      t.append(crear('thead')); t.tHead.append(h);
+      var b = crear('tbody');
+      datos.forEach(function (f) {
+        var tr = crear('tr');
+        f.forEach(function (v) { tr.append(crear('td', typeof v === 'number' ? num(v) : v)); });
+        b.append(tr);
+      });
+      t.append(b); caja.append(t); return caja;
+    }
+
+    // Junta filas que terminan con el mismo nombre (por ejemplo "/" y "/index.html")
+    function agrupar(fs, nombre) {
+      var o = {};
+      fs.forEach(function (f) { var n = nombre(f.d[0]); o[n] = (o[n] || 0) + f.m[0]; });
+      return Object.keys(o).map(function (n) { return [n, o[n]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    }
+
+    var PAGINAS = { '/': 'Inicio', '/index.html': 'Inicio', '/avisos.html': 'Avisos', '/homilias.html': 'Homilías', '/noticias.html': 'Noticias' };
+    var EQUIPOS = { mobile: 'Celular', desktop: 'Computadora', tablet: 'Tablet', 'smart tv': 'Televisor' };
+    function origen(s) {
+      if (s === '(direct)') return 'Directo o sin dato';
+      if (s === '(not set)' || s === '(data not available)') return 'Sin dato';
+      if (/facebook|^fb$/.test(s)) return 'Facebook';
+      if (/instagram|^ig$/.test(s)) return 'Instagram';
+      if (/whatsapp|^wa\.me$/.test(s)) return 'WhatsApp';
+      if (/^google$|google\./.test(s)) return 'Google';
+      return s;
+    }
+
+    function dibujarInforme(vivo, r) {
+      var tot = {};
+      filas(r[0]).forEach(function (f) { tot[f.d[0]] = f.m; });
+      var ahora = filas(vivo)[0];
+
+      var dl = crear('dl'); dl.className = 'totales';
+      function total(nombre, valor, detalle) {
+        var c = crear('div'), dd = crear('dd', num(valor)); dd.append(crear('small', detalle));
+        c.append(crear('dt', nombre), dd); dl.append(c);
+      }
+      total('Últimos 30 minutos', ahora ? ahora.m[0] : 0, 'personas');
+      [['Hoy', 'hoy'], ['Últimos 7 días', 'semana'], ['Últimos 30 días', 'mes']].forEach(function (x) {
+        var m = tot[x[1]] || [0, 0]; total(x[0], m[0], 'personas · ' + num(m[1]) + ' páginas vistas');
+      });
+
+      var clics = {};
+      filas(r[2]).forEach(function (f) { clics[f.d[0]] = f.m[0]; });
+      var menu = secciones.map(function (s) {
+        var k = 'menu_' + s.clave.replace(/\W/g, '_');   // mismo nombre que arma js/estadisticas.js
+        return [s.nombre, clics[k + '_con_punto'] || 0, clics[k + '_sin_punto'] || 0];
+      }).filter(function (f) { return f[1] + f[2]; }).sort(function (a, b) { return b[1] + b[2] - a[1] - a[2]; });
+
+      var g = crear('div'); g.className = 'tablas';
+      g.append(
+        tabla('Clics en el menú', ['Opción', 'Con punto', 'Sin punto'], menu),
+        tabla('Páginas más vistas', ['Página', 'Vistas'], agrupar(filas(r[1]), function (x) { return PAGINAS[x] || x; }).slice(0, 8)),
+        tabla('Desde dónde llegan', ['Origen', 'Visitas'], agrupar(filas(r[4]), origen).slice(0, 8)),
+        tabla('Con qué entran', ['Equipo', 'Personas'], agrupar(filas(r[3]), function (x) { return EQUIPOS[x] || x; }))
+      );
+      $('inf-datos').textContent = '';
+      $('inf-datos').append(dl, crear('p', 'Detalle de los últimos 30 días. Analytics puede tardar algunas horas en completar los datos más nuevos.'), g);
+      $('inf-hora').textContent = 'Actualizado a las ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+      $('inf-datos').hidden = false; $('inf-inicio').hidden = true; $('inf-actualizar').hidden = false;
+    }
+
+    function verInforme() {
+      var quien = usuario;
+      errorInforme(''); $('inf-ver').disabled = $('inf-actualizar').disabled = true;
+      var mes = [{ startDate: '29daysAgo', endDate: 'today' }];
+      function rep(dim, met, limite) { return { dateRanges: mes, dimensions: [{ name: dim }], metrics: [{ name: met }], orderBys: [{ metric: { metricName: met }, desc: true }], limit: limite }; }
+      var menu = rep('eventName', 'eventCount', 100);
+      menu.dimensionFilter = { filter: { fieldName: 'eventName', stringFilter: { matchType: 'BEGINS_WITH', value: 'menu_' } } };
+
+      (permiso ? Promise.resolve() : pedirPermiso()).then(function () {
+        return Promise.all([
+          consultar('runRealtimeReport', { metrics: [{ name: 'activeUsers' }] }),
+          consultar('batchRunReports', { requests: [
+            { dateRanges: [{ startDate: 'today', endDate: 'today', name: 'hoy' }, { startDate: '6daysAgo', endDate: 'today', name: 'semana' }, { startDate: '29daysAgo', endDate: 'today', name: 'mes' }],
+              metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }] },
+            rep('pagePath', 'screenPageViews', 50), menu, rep('deviceCategory', 'activeUsers', 10), rep('sessionSource', 'sessions', 50)
+          ] })
+        ]);
+      }).then(function (x) {
+        if (usuario === quien) dibujarInforme(x[0], x[1].reports || []);
+      }).catch(function (e) {
+        if (usuario !== quien) return;
+        if (e.renovar) { permiso = null; $('inf-inicio').hidden = false; $('inf-actualizar').hidden = true; }
+        if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+        errorInforme(e.code === 'auth/user-mismatch' ? 'Elegí la misma cuenta con la que entraste al panel: ' + usuario.email : explicar(e));
+      }).then(function () { $('inf-ver').disabled = $('inf-actualizar').disabled = false; });
+    }
+    $('inf-ver').onclick = $('inf-actualizar').onclick = verInforme;
+
     function cerrarPanel() {
+      limpiarInforme();
       cortar.forEach(function (f) { f(); }); cortar = [];
       usuario = null; config = {};
       $('panel').hidden = true; $('ingreso').hidden = false; $('entrar').disabled = false;
