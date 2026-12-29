@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Novedades del menú · Parroquia San Luis Gonzaga</title>
+  <title>San Luis Gonzaga en números</title>
   <meta name="description" content="Informe de visitas del sitio de la parroquia. Ingreso con cuenta autorizada.">
   <!-- Vista previa al compartir el enlace. Si cambia la imagen, subir el número de ?v= -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sanluisgonzaga.ar/panel-menu.html">
   <meta property="og:site_name" content="Parroquia San Luis Gonzaga">
   <meta property="og:locale" content="es_AR">
-  <meta property="og:title" content="Estadísticas del sitio · Parroquia San Luis Gonzaga">
+  <meta property="og:title" content="San Luis Gonzaga en números">
   <meta property="og:description" content="Informe de visitas del sitio de la parroquia. Ingreso con cuenta autorizada.">
   <meta property="og:image" content="https://sanluisgonzaga.ar/preview-analytics.webp?v=1">
   <meta property="og:image:type" content="image/webp">
@@ -20,125 +20,225 @@
   <meta property="og:image:alt" content="Estadísticas del sitio de la Parroquia San Luis Gonzaga">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./favicon.ico">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root { --azul:#0d47a1; --azul-2:#1976d2; --rojo:#d81b3c; --tinta:#14233b; --gris:#54627a; --linea:#d9e1ee; --fondo:#eef3fa; }
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
+    /* Colores tomados de preview-analytics.webp: violeta de la cinta, dorado del halo, azul del cielo */
+    :root {
+      --violeta:#43208a; --violeta-osc:#2c1266; --dorado:#f5b92e; --azul:#2f6fd0; --domingo:#c27c00;
+      --tinta:#21183a; --gris:#5b5570; --linea:#e2deee; --fondo:#f3f2fa; --suave:#ece8f8; --rojo:#d81b3c;
+      --titulo:Fredoka, 'Arial Rounded MT Bold', Poppins, Arial, sans-serif;
+    }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
     body { margin:0; min-height:100vh; background:var(--fondo); color:var(--tinta); font:400 16px/1.5 Poppins, Arial, sans-serif; }
-    header { background:linear-gradient(135deg, var(--azul), var(--azul-2)); color:#fff; border-bottom:2px solid #d9b65a; }
-    .ancho { max-width:760px; margin:0 auto; padding:0 16px; }
-    header .ancho { display:flex; align-items:center; gap:14px; padding-top:14px; padding-bottom:14px; }
-    header img { height:52px; }
-    h1 { font-size:1.2rem; font-weight:600; line-height:1.25; margin:0; }
-    header a { color:#dcebff; font-size:.88rem; }
-    main { padding-top:24px; padding-bottom:48px; }
+    h1, h2, h3, p, ul, dl, dd, figure { margin:0; padding:0; }
+    ul { list-style:none; }
     button, input { font:inherit; }
-    .btn { min-height:44px; padding:8px 18px; border-radius:10px; border:1px solid var(--azul); background:var(--azul); color:#fff; font-weight:500; cursor:pointer; }
-    .btn:hover { background:#0a3a85; }
-    .btn.suave { background:transparent; color:var(--azul); }
-    .btn.suave:hover { background:#e2ecfa; }
-    .btn:disabled { opacity:.55; cursor:wait; }
-    :focus-visible { outline:3px solid #f2b632; outline-offset:2px; }
+    :focus-visible { outline:3px solid var(--dorado); outline-offset:3px; }
+    .btn { min-height:46px; padding:9px 20px; border-radius:12px; border:1px solid var(--violeta); background:var(--violeta); color:#fff; font-weight:500; cursor:pointer; }
+    .btn:hover { background:var(--violeta-osc); }
+    .btn.suave { background:transparent; color:var(--violeta); }
+    .btn.suave:hover { background:var(--suave); }
+    .btn.dorado { background:var(--dorado); border-color:var(--dorado); color:var(--violeta-osc); font-weight:600; min-height:52px; padding:12px 28px; }
+    .btn.dorado:hover { background:#ffca4d; }
+    .btn:disabled { opacity:.6; cursor:wait; }
+    .aviso { margin-top:18px; padding:12px 16px; border-radius:12px; background:#fdecef; color:#8f1027; font-size:.93rem; overflow-wrap:anywhere; }
 
-    #ingreso { max-width:420px; margin:6vh auto 0; background:#fff; border:1px solid var(--linea); border-radius:16px; padding:28px; text-align:center; }
-    #ingreso h2 { margin:0 0 8px; font-size:1.15rem; }
-    #ingreso p { margin:0 0 20px; color:var(--gris); }
-    .aviso { margin:16px 0 0; padding:12px 14px; border-radius:10px; background:#fdecef; color:#8f1027; text-align:left; font-size:.92rem; overflow-wrap:anywhere; }
+    /* ── Ingreso ── */
+    .entrada { min-height:100vh; min-height:100dvh; display:grid; grid-template-rows:auto 1fr; background:#fff; }
+    .entrada figure { overflow:hidden; aspect-ratio:500/370; max-height:46vh; width:100%; border-bottom:6px solid var(--dorado); }
+    .entrada img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 0; }
+    .entrada > div { padding:30px 24px 40px; width:100%; max-width:560px; margin:0 auto; }
+    .entrada h1 { font:600 clamp(2rem, 8.5vw, 3.3rem)/1.08 var(--titulo); color:var(--violeta); text-wrap:balance; }
+    .entrada p { margin:14px 0 26px; color:var(--gris); font-size:1.05rem; max-width:34ch; }
+    .entrada .btn { width:100%; min-height:54px; font-size:1.05rem; }
+    .entrada a { display:inline-block; margin-top:22px; padding:6px 0; color:var(--violeta); }
+    @media (min-width:769px) {
+      .entrada { grid-template:1fr / min(61vh, 45vw) 1fr; }
+      .entrada figure { aspect-ratio:auto; max-height:none; height:100vh; border:0; border-right:6px solid var(--dorado); }
+      .entrada img { object-position:50% 50%; }
+      .entrada > div { align-self:center; margin:0; padding:40px clamp(40px, 7vw, 110px); max-width:680px; }
+      .entrada .btn { width:auto; padding-inline:32px; }
+      .entrada a { display:block; width:max-content; }
+    }
 
-    .sesion { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-bottom:18px; }
-    .sesion p { margin:0; color:var(--gris); font-size:.92rem; overflow-wrap:anywhere; }
-    ul { list-style:none; margin:0; padding:0; background:#fff; border:1px solid var(--linea); border-radius:16px; overflow:hidden; }
-    li { padding:16px 18px; display:grid; grid-template-columns:1fr auto; gap:4px 16px; align-items:center; }
-    li + li { border-top:1px solid var(--linea); }
+    /* ── Barra superior ── */
+    .ancho { max-width:1080px; margin:0 auto; padding:0 20px; }
+    .barra { background:#fff; border-bottom:1px solid var(--linea); }
+    .barra .ancho { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding-top:10px; padding-bottom:10px; }
+    .barra img { height:46px; width:auto; display:block; }
+    .barra h1 { font:600 1.15rem/1.2 var(--titulo); color:var(--violeta); flex:1; min-width:0; }
+    .solapas { display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--suave); }
+    .solapas button { min-height:42px; padding:6px 14px; white-space:nowrap; border:0; border-radius:10px; background:transparent; color:var(--violeta); font-weight:500; cursor:pointer; }
+    .solapas [aria-pressed=true] { background:var(--violeta); color:#fff; }
+    main { padding-top:24px !important; padding-bottom:32px !important; }
+    footer { color:var(--gris); font-size:.88rem; border-top:1px solid var(--linea); }
+    footer .ancho { display:flex; flex-wrap:wrap; gap:4px 24px; padding-top:16px; padding-bottom:28px; overflow-wrap:anywhere; }
+    footer a { color:var(--violeta); }
+    @media (max-width:768px) {
+      .barra #solapas { order:3; width:100%; }
+      .solapas button { flex:1; font-size:.95rem; }
+      .ancho { padding:0 14px; }
+    }
+
+    /* ── Portada del informe ── */
+    .portada { position:relative; overflow:hidden; border-radius:26px; color:#fff; background:var(--violeta); padding:32px 40px 52px; display:grid; grid-template-columns:1fr auto; gap:20px 40px; align-items:center; }
+    .portada::after { content:""; position:absolute; left:-6%; right:-6%; bottom:-74px; height:100px; border-radius:50% 50% 0 0 / 100% 100% 0 0; background:var(--violeta-osc); border-top:5px solid var(--dorado); }
+    .portada > * { position:relative; z-index:1; }
+    .portada h2 { font:500 clamp(1.3rem, 2.6vw, 1.75rem)/1.25 var(--titulo); text-wrap:balance; }
+    .portada h2 strong { display:block; font-weight:600; font-size:clamp(3.2rem, 9vw, 5.4rem); line-height:1; margin-bottom:4px; }
+    .portada p { margin-top:12px; color:#e9e2fb; max-width:46ch; }
+    .portada .btn { margin-top:22px; }
+    .retrato { width:210px; height:210px; border-radius:50%; border:6px solid var(--dorado); object-fit:cover; display:block; }
+    @media (max-width:768px) {
+      .portada { padding:24px 20px 46px; border-radius:20px; gap:14px; align-items:start; }
+      .retrato { width:84px; height:84px; border-width:4px; }
+      #inf-inicio .portada, #inf-inicio { grid-template-columns:1fr; }
+      #inf-inicio .retrato { width:120px; height:120px; order:-1; }
+      #inf-inicio .btn { width:100%; }
+    }
+
+    .controles { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-bottom:16px; }
+    .controles p { color:var(--gris); font-size:.9rem; margin-left:auto; }
+    .cifras { display:grid; grid-template-columns:repeat(3, 1fr); margin:18px 0 0; background:#fff; border-radius:20px; border:1px solid var(--linea); }
+    .cifras > div { padding:16px 24px; display:flex; flex-direction:column-reverse; justify-content:flex-end; }
+    .cifras > div + div { border-left:1px solid var(--linea); }
+    .cifras dt { color:var(--gris); font-size:.92rem; line-height:1.35; }
+    .cifras dd { font:600 1.9rem/1.2 var(--titulo); }
+    @media (max-width:768px) { .cifras > div { padding:14px 12px; } .cifras dt { font-size:.82rem; } .cifras dd { font-size:1.5rem; } .controles p { margin-left:0; width:100%; } .controles .btn { flex:1; } }
+
+    .bloque { background:#fff; border:1px solid var(--linea); border-radius:20px; padding:24px; }
+    .bloque h3 { font:600 1.25rem/1.25 var(--titulo); }
+    .bloque h3 + p { color:var(--gris); font-size:.92rem; margin-top:2px; }
+    .grilla { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px; margin-top:18px; }
+    @media (max-width:768px) { .grilla { grid-template-columns:minmax(0, 1fr); } .bloque { padding:20px 16px; } }
+
+    /* Visitas por día */
+    .dias { margin-top:18px; }
+    .leyenda { display:flex; gap:18px; margin-top:12px; color:var(--gris); font-size:.88rem; }
+    .leyenda span::before { content:""; display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:7px; background:var(--azul); }
+    .leyenda .dom::before { background:var(--domingo); }
+    .graf { position:relative; height:210px; margin-top:26px; display:flex; align-items:flex-end; border-bottom:1px solid #a9a2bf; touch-action:pan-y; }
+    .graf .col { flex:1; height:100%; display:flex; align-items:flex-end; justify-content:center; position:relative; padding:0 1px; }
+    .graf .col i { display:block; width:100%; max-width:46px; min-height:0; border-radius:4px 4px 0 0; background:var(--azul); }
+    .graf .dom i { background:var(--domingo); }
+    .graf .col.act { background:var(--suave); }
+    .graf .col b { position:absolute; left:50%; transform:translate(-50%, -4px); font-size:.86rem; font-weight:600; }
+    .eje { display:flex; color:var(--gris); font-size:.8rem; padding-top:6px; }
+    .eje span { flex:1; width:0; display:flex; justify-content:center; white-space:pre; text-align:center; line-height:1.3; }
+    .globo { position:absolute; bottom:calc(100% + 4px); z-index:2; transform:translateX(-50%); background:var(--tinta); color:#fff; border-radius:10px; padding:6px 12px; font-size:.86rem; white-space:nowrap; pointer-events:none; }
+    details { margin-top:16px; font-size:.92rem; }
+    summary { cursor:pointer; color:var(--violeta); padding:6px 0; width:max-content; }
+    table { border-collapse:collapse; width:100%; max-width:380px; }
+    th, td { text-align:left; padding:6px 0; border-top:1px solid var(--linea); font-weight:400; }
+    td:last-child, th:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+
+    /* Listas con barra */
+    .barras { margin-top:16px; display:grid; gap:14px; }
+    .barras li { display:grid; grid-template-columns:1fr auto; gap:3px 12px; }
+    .barras span { overflow-wrap:anywhere; }
+    .barras strong { font-weight:600; font-variant-numeric:tabular-nums; }
+    .barras i { grid-column:1 / -1; height:10px; border-radius:0 4px 4px 0; background:linear-gradient(var(--azul), var(--azul)) no-repeat 0 0 / var(--p) 100%, var(--suave); }
+    .barras small { grid-column:1 / -1; color:var(--gris); font-size:.86rem; }
+    .vacio { margin-top:14px; color:var(--gris); }
+
+    /* ── Puntos rojos del menú ── */
+    #menu h2 { font:600 1.5rem/1.2 var(--titulo); }
+    #menu > p { color:var(--gris); margin:6px 0 18px; max-width:70ch; }
+    #lista { background:#fff; border:1px solid var(--linea); border-radius:20px; overflow:hidden; }
+    #lista li { padding:18px 24px; display:grid; grid-template-columns:1fr auto; gap:4px 16px; align-items:center; }
+    #lista li + li { border-top:1px solid var(--linea); }
     .nombre { font-weight:600; display:flex; align-items:center; gap:9px; }
-    .nombre::before { content:""; width:11px; height:11px; border-radius:50%; background:#c5cfde; flex:none; }
+    .nombre::before { content:""; width:11px; height:11px; border-radius:50%; background:#c9c3da; flex:none; }
     li.on .nombre::before { background:var(--rojo); }
-    .estado { grid-column:1; color:var(--gris); font-size:.88rem; }
+    .estado { grid-column:1; color:var(--gris); font-size:.9rem; }
     .llave { grid-column:2; grid-row:1 / span 2; position:relative; width:52px; height:44px; }
     .llave input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; z-index:1; }
-    .llave span { position:absolute; left:0; top:7px; width:52px; height:30px; border-radius:15px; background:#8593a8; transition:background .15s; }
+    .llave span { position:absolute; left:0; top:7px; width:52px; height:30px; border-radius:15px; background:#8b84a0; transition:background .15s; }
     .llave span::after { content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:transform .15s; }
     .llave input:checked + span { background:var(--rojo); }
     .llave input:checked + span::after { transform:translateX(22px); }
-    .llave input:focus-visible + span { outline:3px solid #f2b632; outline-offset:2px; }
+    .llave input:focus-visible + span { outline:3px solid var(--dorado); outline-offset:2px; }
     .acciones { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:8px; }
-    .hasta { display:flex; align-items:center; gap:8px; font-size:.9rem; color:var(--gris); }
-    .hasta input { min-height:44px; padding:6px 10px; border:1px solid #9fafc6; border-radius:10px; background:#fff; color:var(--tinta); }
-    .ayuda { color:var(--gris); font-size:.9rem; margin:18px 2px 0; }
-    .informe { margin-top:36px; }
-    .informe h2 { font-size:1.1rem; margin:0; }
-    .informe h3 { font-size:.98rem; margin:0 0 6px; }
-    .informe .sesion { margin-bottom:12px; }
-    .caja { background:#fff; border:1px solid var(--linea); border-radius:16px; padding:18px; }
-    .caja p { margin:0 0 14px; color:var(--gris); }
-    .totales { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:18px; margin:0 0 26px; }
-    .totales dt { color:var(--gris); font-size:.88rem; }
-    .totales dd { margin:0; font-size:1.7rem; font-weight:600; line-height:1.25; }
-    .totales small { display:block; font-size:.86rem; font-weight:400; color:var(--gris); }
-    .tablas { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:26px 32px; }
-    table { width:100%; border-collapse:collapse; font-size:.92rem; }
-    th, td { padding:7px 0 7px 12px; text-align:right; border-top:1px solid var(--linea); font-variant-numeric:tabular-nums; }
-    th:first-child, td:first-child { text-align:left; padding-left:0; overflow-wrap:anywhere; }
-    th { font-weight:500; color:var(--gris); font-size:.84rem; border-top:0; }
-    #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); background:var(--tinta); color:#fff; padding:12px 18px; border-radius:10px; font-size:.94rem; }
+    .hasta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:.9rem; color:var(--gris); }
+    .hasta input { min-height:44px; padding:6px 10px; border:1px solid #9d95b6; border-radius:12px; background:#fff; color:var(--tinta); }
+    #rifa { margin-top:18px; }
+    #rifa p { margin-bottom:14px; }
+    @media (max-width:768px) { #lista li { padding:16px; } }
+
+    #toast { position:fixed; left:50%; bottom:22px; z-index:9; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); background:var(--tinta); color:#fff; padding:12px 18px; border-radius:12px; font-size:.94rem; }
     #toast.error { background:#8f1027; }
-    @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+    @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
   </style>
 </head>
 <body>
-  <header>
-    <div class="ancho">
-      <img src="./logos/gfe-opt.webp" alt="">
-      <div>
-        <h1 id="titulo">Novedades del menú</h1>
-        <a href="./index.html">Ver el sitio</a> · <a href="https://analytics.google.com/" target="_blank" rel="noopener">Abrir Google Analytics</a>
-      </div>
-    </div>
-  </header>
-
-  <main class="ancho">
-    <section id="ingreso">
-      <h2>Acceso para administradores</h2>
-      <p>Entrá con la cuenta de Google autorizada por la parroquia.</p>
+  <section id="ingreso" class="entrada">
+    <figure><img src="./img/panel-san-luis.webp" alt="San Luis Gonzaga con una cruz y lirios"></figure>
+    <div>
+      <h1>San Luis Gonzaga en números</h1>
+      <p>Mirá cuántas personas visitan el sitio de la parroquia y qué les interesa.</p>
       <button id="entrar" class="btn" type="button" disabled>Ingresar con Google</button>
       <div id="ingreso-error" class="aviso" role="alert" hidden></div>
-    </section>
+      <a href="./index.html">Volver al sitio</a>
+    </div>
+  </section>
 
-    <section id="panel" hidden>
-      <div class="sesion">
-        <p>Sesión de <span id="quien"></span><br><span id="ultimo"></span></p>
+  <div id="panel" hidden>
+    <header class="barra">
+      <div class="ancho">
+        <img src="./logos/gfe-opt.webp" alt="">
+        <h1>San Luis Gonzaga en números</h1>
+        <div id="solapas" class="solapas" role="group" aria-label="Sección">
+          <button id="sol-menu" type="button">Puntos del menú</button>
+          <button id="sol-informe" type="button">Estadísticas</button>
+        </div>
         <button id="salir" class="btn suave" type="button">Salir</button>
       </div>
-      <div id="menu">
-      <ul id="lista"></ul>
-      <p class="ayuda"><strong>Avisar novedad</strong> vuelve a mostrar el punto a todos, incluso a quienes ya habían entrado a esa sección. Se le apaga a cada persona cuando la abre. Los cambios se guardan en el momento.</p>
-      </div>
+    </header>
 
-      <div id="rifa" class="informe" hidden>
-        <div class="caja">
-          <h2>Resultado de la rifa</h2>
+    <main class="ancho">
+      <section id="menu">
+        <h2>Puntos del menú</h2>
+        <p><strong>Avisar novedad</strong> vuelve a mostrar el punto rojo a todos, incluso a quienes ya habían entrado a esa sección. Se le apaga a cada persona cuando la abre. Los cambios se guardan en el momento.</p>
+        <ul id="lista"></ul>
+        <div id="rifa" class="bloque" hidden>
+          <h3>Resultado de la rifa</h3>
           <p>Crea la copia pública que usa rifa-foto.html, solo con número, estado y primer nombre. Correos y DNI no se copian. Se hace una sola vez.</p>
           <button id="rifa-publicar" class="btn" type="button">Publicar resultado</button>
         </div>
-      </div>
+      </section>
 
-      <div class="informe">
-        <div class="sesion">
-          <div><h2>Visitas al sitio</h2><p id="inf-hora"></p></div>
-          <button id="inf-actualizar" class="btn suave" type="button" hidden>Actualizar</button>
-        </div>
-        <div class="caja">
-          <div id="inf-inicio">
-            <p>Los datos salen de Google Analytics. Google te va a pedir permiso para leerlos (solo lectura).</p>
-            <button id="inf-ver" class="btn" type="button">Ver informe</button>
+      <section id="informe" hidden>
+        <div id="inf-inicio" class="portada">
+          <div>
+            <h2 id="saludo"></h2>
+            <p>Acá vas a ver cuántas personas entran al sitio de la parroquia, qué miran y cómo llegan. Google te va a pedir permiso para mostrar los datos.</p>
+            <button id="inf-ver" class="btn dorado" type="button">Ver informe</button>
           </div>
-          <div id="inf-datos" hidden></div>
-          <div id="inf-error" class="aviso" role="alert" hidden></div>
+          <img class="retrato" src="./img/panel-san-luis-retrato.webp" alt="">
         </div>
+        <div id="inf-controles" class="controles" hidden>
+          <div class="solapas" role="group" aria-label="Período">
+            <button id="per-7" type="button">7 días</button>
+            <button id="per-30" type="button">30 días</button>
+          </div>
+          <button id="inf-actualizar" class="btn suave" type="button">Actualizar</button>
+          <p id="inf-hora" role="status"></p>
+        </div>
+        <div id="inf-datos" hidden></div>
+        <div id="inf-error" class="aviso" role="alert" hidden></div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="ancho">
+        <span>Entraste como <span id="quien"></span></span>
+        <a href="./index.html">Ver el sitio</a>
+        <a href="https://analytics.google.com/" target="_blank" rel="noopener">Abrir Google Analytics</a>
+        <span id="ultimo"></span>
       </div>
-    </section>
-  </main>
+    </footer>
+  </div>
   <div id="toast" role="status" hidden></div>
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -315,15 +415,15 @@
     // Lee con la cuenta de quien está usando el panel. El permiso queda solo en memoria y vence en 1 hora.
     var PROPIEDAD = '508759023';
     var API = 'https://analyticsdata.googleapis.com/v1beta/properties/' + PROPIEDAD;
-    var permiso = null;
+    var permiso = null, periodo = 7;
 
     function errorInforme(t) { $('inf-error').textContent = t; $('inf-error').hidden = !t; }
 
     function limpiarInforme() {
       permiso = null; errorInforme('');
       $('inf-datos').textContent = ''; $('inf-datos').hidden = true; $('inf-hora').textContent = '';
-      $('inf-inicio').hidden = false; $('inf-actualizar').hidden = true;
-      $('inf-ver').disabled = false; $('inf-actualizar').disabled = false;
+      $('inf-inicio').hidden = false; $('inf-controles').hidden = true;
+      ocupado(false);
     }
 
     function pedirPermiso() {
@@ -361,21 +461,28 @@
       });
     }
     function num(n) { return n.toLocaleString('es-AR'); }
-    function crear(tag, texto) { var e = document.createElement(tag); if (texto != null) e.textContent = texto; return e; }
+    function crear(tag, texto, clase) { var e = document.createElement(tag); if (texto != null) e.textContent = texto; if (clase) e.className = clase; return e; }
+    function personas(n) { return n === 1 ? 'persona' : 'personas'; }
 
-    function tabla(titulo, cabecera, datos) {
-      var caja = crear('section'); caja.append(crear('h3', titulo));
-      if (!datos.length) { caja.append(crear('p', 'Todavía no hay datos.')); return caja; }
-      var t = crear('table'), h = crear('tr');
-      cabecera.forEach(function (c) { var th = crear('th', c); th.scope = 'col'; h.append(th); });
-      t.append(crear('thead')); t.tHead.append(h);
-      var b = crear('tbody');
+    function bloque(titulo, bajada) {
+      var s = crear('section', null, 'bloque'); s.append(crear('h3', titulo), crear('p', bajada)); return s;
+    }
+
+    // datos: [nombre, valor, aclaración opcional]. Con "parte" muestra porcentajes del total
+    function barras(titulo, bajada, datos, parte) {
+      var s = bloque(titulo, bajada);
+      if (!datos.length) { s.append(crear('p', 'Todavía no hay datos en este período.', 'vacio')); return s; }
+      var tope = Math.max.apply(null, datos.map(function (f) { return f[1]; })) || 1;
+      var suma = datos.reduce(function (a, f) { return a + f[1]; }, 0) || 1;
+      var ul = crear('ul', null, 'barras');
       datos.forEach(function (f) {
-        var tr = crear('tr');
-        f.forEach(function (v) { tr.append(crear('td', typeof v === 'number' ? num(v) : v)); });
-        b.append(tr);
+        var li = crear('li'), b = crear('i');
+        b.style.setProperty('--p', Math.max(1, f[1] / (parte ? suma : tope) * 100) + '%');
+        li.append(crear('span', f[0]), crear('strong', parte ? Math.round(f[1] / suma * 100) + '%' : num(f[1])), b);
+        if (f[2]) li.append(crear('small', f[2]));
+        ul.append(li);
       });
-      t.append(b); caja.append(t); return caja;
+      s.append(ul); return s;
     }
 
     // Junta filas que terminan con el mismo nombre (por ejemplo "/" y "/index.html")
@@ -385,10 +492,10 @@
       return Object.keys(o).map(function (n) { return [n, o[n]]; }).sort(function (a, b) { return b[1] - a[1]; });
     }
 
-    var PAGINAS = { '/': 'Inicio', '/index.html': 'Inicio', '/avisos.html': 'Avisos', '/homilias.html': 'Homilías', '/noticias.html': 'Noticias' };
+    var PAGINAS = { '/': 'Inicio', '/index.html': 'Inicio', '/avisos.html': 'Avisos', '/homilias.html': 'Homilías', '/noticias.html': 'Noticias', '/rifa-foto.html': 'Resultado de la rifa' };
     var EQUIPOS = { mobile: 'Celular', desktop: 'Computadora', tablet: 'Tablet', 'smart tv': 'Televisor' };
     function origen(s) {
-      if (s === '(direct)') return 'Directo o sin dato';
+      if (s === '(direct)') return 'Entraron directo';
       if (s === '(not set)' || s === '(data not available)') return 'Sin dato';
       if (/facebook|^fb$/.test(s)) return 'Facebook';
       if (/instagram|^ig$/.test(s)) return 'Instagram';
@@ -397,75 +504,149 @@
       return s;
     }
 
-    function dibujarInforme(vivo, r) {
+    // Visitas por día, con los domingos en otro color
+    function porDia(fs) {
+      var s = bloque('Visitas día por día', 'Tocá una barra para ver cuántas personas entraron ese día.'); s.classList.add('dias');
+      var valor = {}; fs.forEach(function (f) { valor[f.d[0]] = f.m[0]; });
+      var dias = [];
+      for (var i = periodo - 1; i >= 0; i--) {
+        var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
+        var k = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+        dias.push({ d: d, n: valor[k] || 0 });
+      }
+      var tope = Math.max.apply(null, dias.map(function (x) { return x.n; }));
+      if (!tope) { s.append(crear('p', 'Todavía no hay datos en este período.', 'vacio')); return s; }
+
+      var ley = crear('div', null, 'leyenda'); ley.append(crear('span', 'Domingos', 'dom'), crear('span', 'Otros días')); s.append(ley);
+      var g = crear('div', null, 'graf'), eje = crear('div', null, 'eje'), globo = crear('div', null, 'globo'), marcado = false;
+      globo.hidden = true; eje.setAttribute('aria-hidden', 'true');
+      g.setAttribute('role', 'img'); g.setAttribute('aria-label', 'Personas por día. El máximo fue ' + num(tope) + '. El detalle está en la tabla.');
+      var cuerpo = crear('tbody');
+      function largo(d) { return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }); }
+      dias.forEach(function (x, i) {
+        var c = crear('div', null, 'col' + (x.d.getDay() === 0 ? ' dom' : '')), b = crear('i'), alto = x.n / tope * 88;
+        b.style.height = alto + '%'; c.append(b);
+        if (x.n === tope && !marcado) { marcado = true; var m = crear('b', num(x.n)); m.style.bottom = alto + '%'; c.append(m); }
+        g.append(c);
+        var cada = periodo === 7 ? 1 : 7;
+        eje.append(crear('span', (dias.length - 1 - i) % cada ? '' : periodo === 7 ? x.d.toLocaleDateString('es-AR', { weekday: 'short' }) + '\n' + x.d.getDate() : x.d.getDate() + '/' + (x.d.getMonth() + 1)));
+        var tr = crear('tr'); tr.append(crear('td', largo(x.d)), crear('td', num(x.n))); cuerpo.prepend(tr);
+      });
+      g.append(globo);
+      function soltar() { globo.hidden = true; [].forEach.call(g.querySelectorAll('.act'), function (c) { c.classList.remove('act'); }); }
+      g.onpointermove = g.onpointerdown = function (e) {
+        var r = g.getBoundingClientRect(), i = Math.min(dias.length - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * dias.length)));
+        soltar(); g.children[i].classList.add('act');
+        globo.textContent = largo(dias[i].d) + ': ' + num(dias[i].n) + ' ' + personas(dias[i].n); globo.hidden = false;
+        var mitad = globo.offsetWidth / 2, x = (i + .5) * r.width / dias.length;
+        globo.style.left = Math.max(mitad, Math.min(r.width - mitad, x)) + 'px';
+      };
+      g.onpointerleave = function (e) { if (e.pointerType === 'mouse') soltar(); };
+      var det = crear('details'), t = crear('table'), cab = crear('thead'), h = crear('tr');
+      h.append(crear('th', 'Día'), crear('th', 'Personas')); cab.append(h); t.append(cab, cuerpo); det.append(crear('summary', 'Ver los números en una tabla'), t);
+      s.append(g, eje, det); return s;
+    }
+
+    function dibujarInforme(vivo, r, dias) {
       var tot = {};
       filas(r[0]).forEach(function (f) { tot[f.d[0]] = f.m; });
-      var ahora = filas(vivo)[0];
+      var act = tot.actual || [0, 0], ant = tot.anterior || [0, 0], hoyM = tot.hoy || [0, 0], ahora = filas(vivo)[0];
+      ahora = ahora ? ahora.m[0] : 0;
 
-      var dl = crear('dl'); dl.className = 'totales';
-      function total(nombre, valor, detalle) {
-        var c = crear('div'), dd = crear('dd', num(valor)); dd.append(crear('small', detalle));
-        c.append(crear('dt', nombre), dd); dl.append(c);
-      }
-      total('Últimos 30 minutos', ahora ? ahora.m[0] : 0, 'personas');
-      [['Hoy', 'hoy'], ['Últimos 7 días', 'semana'], ['Últimos 30 días', 'mes']].forEach(function (x) {
-        var m = tot[x[1]] || [0, 0]; total(x[0], m[0], 'personas · ' + num(m[1]) + ' páginas vistas');
+      var portada = crear('div', null, 'portada'), txt = crear('div'), h = crear('h2');
+      h.append(crear('strong', num(act[0])), (act[0] === 1 ? 'persona visitó' : 'personas visitaron') + ' el sitio en los últimos ' + periodo + ' días');
+      txt.append(h);
+      // Solo se compara si el período anterior tiene datos
+      if (ant[0]) {
+        var dif = act[0] - ant[0];
+        txt.append(crear('p', dif === 0 ? 'La misma cantidad que en los ' + periodo + ' días anteriores.' : num(Math.abs(dif)) + (dif > 0 ? ' más' : ' menos') + ' que en los ' + periodo + ' días anteriores.'));
+      } else if (!act[0]) txt.append(crear('p', 'La medición recién empieza. Los datos pueden tardar uno o dos días en aparecer.'));
+      var foto = crear('img', null, 'retrato'); foto.src = './img/panel-san-luis-retrato.webp'; foto.alt = '';
+      portada.append(txt, foto);
+
+      var dl = crear('dl', null, 'cifras');
+      [['en los últimos 30 minutos', ahora], [(hoyM[0] === 1 ? 'persona' : 'personas') + ' hoy', hoyM[0]], ['páginas vistas en ' + periodo + ' días', act[1]]].forEach(function (x, i) {
+        var c = crear('div'); c.append(crear('dt', i ? x[0] : personas(ahora) + ' ' + x[0]), crear('dd', num(x[1]))); dl.append(c);
       });
 
       var clics = {};
       filas(r[2]).forEach(function (f) { clics[f.d[0]] = f.m[0]; });
       var menu = secciones.map(function (s) {
         var k = 'menu_' + s.clave.replace(/\W/g, '_');   // mismo nombre que arma js/estadisticas.js
-        return [s.nombre, clics[k + '_con_punto'] || 0, clics[k + '_sin_punto'] || 0];
-      }).filter(function (f) { return f[1] + f[2]; }).sort(function (a, b) { return b[1] + b[2] - a[1] - a[2]; });
+        var con = clics[k + '_con_punto'] || 0, sin = clics[k + '_sin_punto'] || 0;
+        return [s.nombre, con + sin, con ? num(con) + ' con el punto rojo encendido' : ''];
+      }).filter(function (f) { return f[1]; }).sort(function (a, b) { return b[1] - a[1]; });
 
-      var g = crear('div'); g.className = 'tablas';
+      var g = crear('div', null, 'grilla');
       g.append(
-        tabla('Clics en el menú', ['Opción', 'Con punto', 'Sin punto'], menu),
-        tabla('Páginas más vistas', ['Página', 'Vistas'], agrupar(filas(r[1]), function (x) { return PAGINAS[x] || x; }).slice(0, 8)),
-        tabla('Desde dónde llegan', ['Origen', 'Visitas'], agrupar(filas(r[4]), origen).slice(0, 8)),
-        tabla('Con qué entran', ['Equipo', 'Personas'], agrupar(filas(r[3]), function (x) { return EQUIPOS[x] || x; }))
+        barras('Qué páginas miran', 'Cantidad de veces que se abrió cada página', agrupar(filas(r[1]), function (x) { return PAGINAS[x] || x; }).slice(0, 6)),
+        barras('Qué tocan en el menú', 'Clics en cada opción del menú de inicio', menu),
+        barras('Cómo llegan al sitio', 'Visitas según el lugar desde donde entraron', agrupar(filas(r[4]), origen).slice(0, 6)),
+        barras('Con qué se conectan', 'Porcentaje de personas según el equipo', agrupar(filas(r[3]), function (x) { return EQUIPOS[x] || x; }), true)
       );
       $('inf-datos').textContent = '';
-      $('inf-datos').append(dl, crear('p', 'Detalle de los últimos 30 días. Analytics puede tardar algunas horas en completar los datos más nuevos.'), g);
-      $('inf-hora').textContent = 'Actualizado a las ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-      $('inf-datos').hidden = false; $('inf-inicio').hidden = true; $('inf-actualizar').hidden = false;
+      $('inf-datos').append(portada, dl, porDia(filas(dias)), g);
+      $('inf-hora').textContent = 'Actualizado a las ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) + '. Lo de hoy puede tardar unas horas en completarse.';
+      $('inf-datos').hidden = false; $('inf-inicio').hidden = true; $('inf-controles').hidden = false;
     }
+
+    function ocupado(si) {
+      ['inf-ver', 'inf-actualizar', 'per-7', 'per-30'].forEach(function (id) { $(id).disabled = si; });
+      $('inf-ver').textContent = si ? 'Buscando los datos…' : 'Ver informe';
+      $('inf-actualizar').textContent = si ? 'Actualizando…' : 'Actualizar';
+    }
+    function marcarPeriodo() { [7, 30].forEach(function (n) { $('per-' + n).setAttribute('aria-pressed', n === periodo); }); }
 
     function verInforme() {
       var quien = usuario;
-      errorInforme(''); $('inf-ver').disabled = $('inf-actualizar').disabled = true;
-      var mes = [{ startDate: '29daysAgo', endDate: 'today' }];
-      function rep(dim, met, limite) { return { dateRanges: mes, dimensions: [{ name: dim }], metrics: [{ name: met }], orderBys: [{ metric: { metricName: met }, desc: true }], limit: limite }; }
+      errorInforme(''); ocupado(true);
+      var rango = [{ startDate: (periodo - 1) + 'daysAgo', endDate: 'today' }];
+      function rep(dim, met, limite) { return { dateRanges: rango, dimensions: [{ name: dim }], metrics: [{ name: met }], orderBys: [{ metric: { metricName: met }, desc: true }], limit: limite }; }
       var menu = rep('eventName', 'eventCount', 100);
       menu.dimensionFilter = { filter: { fieldName: 'eventName', stringFilter: { matchType: 'BEGINS_WITH', value: 'menu_' } } };
 
-      (permiso ? Promise.resolve() : pedirPermiso()).then(function () {
+      return (permiso ? Promise.resolve() : pedirPermiso()).then(function () {
         return Promise.all([
           consultar('runRealtimeReport', { metrics: [{ name: 'activeUsers' }] }),
           consultar('batchRunReports', { requests: [
-            { dateRanges: [{ startDate: 'today', endDate: 'today', name: 'hoy' }, { startDate: '6daysAgo', endDate: 'today', name: 'semana' }, { startDate: '29daysAgo', endDate: 'today', name: 'mes' }],
+            { dateRanges: [{ startDate: 'today', endDate: 'today', name: 'hoy' }, { startDate: rango[0].startDate, endDate: 'today', name: 'actual' }, { startDate: (2 * periodo - 1) + 'daysAgo', endDate: periodo + 'daysAgo', name: 'anterior' }],
               metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }] },
             rep('pagePath', 'screenPageViews', 50), menu, rep('deviceCategory', 'activeUsers', 10), rep('sessionSource', 'sessions', 50)
-          ] })
+          ] }),
+          consultar('runReport', rep('date', 'activeUsers', 40))
         ]);
       }).then(function (x) {
-        if (usuario === quien) dibujarInforme(x[0], x[1].reports || []);
+        if (usuario === quien) dibujarInforme(x[0], x[1].reports || [], x[2]);
+        return true;
       }).catch(function (e) {
         if (usuario !== quien) return;
-        if (e.renovar) { permiso = null; $('inf-inicio').hidden = false; $('inf-actualizar').hidden = true; }
+        if (e.renovar) { permiso = null; $('inf-datos').hidden = true; $('inf-inicio').hidden = false; $('inf-controles').hidden = true; }
         if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
         errorInforme(e.code === 'auth/user-mismatch' ? 'Elegí la misma cuenta con la que entraste al panel: ' + usuario.email : explicar(e));
-      }).then(function () { $('inf-ver').disabled = $('inf-actualizar').disabled = false; });
+      }).then(function (bien) { ocupado(false); return bien; });
     }
     $('inf-ver').onclick = $('inf-actualizar').onclick = verInforme;
+    [7, 30].forEach(function (n) {
+      $('per-' + n).onclick = function () {
+        if (n === periodo) return;
+        var antes = periodo; periodo = n; marcarPeriodo();
+        verInforme().then(function (bien) { if (!bien) { periodo = antes; marcarPeriodo(); } });
+      };
+    });
+    marcarPeriodo();
+
+    function mostrar(cual) {
+      ['menu', 'informe'].forEach(function (x) { $(x).hidden = x !== cual; $('sol-' + x).setAttribute('aria-pressed', x === cual); });
+    }
+    $('sol-menu').onclick = function () { mostrar('menu'); };
+    $('sol-informe').onclick = function () { mostrar('informe'); };
 
     function cerrarPanel() {
       limpiarInforme();
       cortar.forEach(function (f) { f(); }); cortar = [];
       usuario = null; config = {};
       $('panel').hidden = true; $('ingreso').hidden = false; $('entrar').disabled = false;
-      $('rifa').hidden = true; $('ultimo').textContent = ''; $('titulo').textContent = 'Novedades del menú';
+      $('rifa').hidden = true; $('ultimo').textContent = '';
     }
 
     function abrirPanel(u) {
@@ -482,8 +663,10 @@
         return cargarSecciones().then(function () {
           if (usuario !== u) return;
           $('quien').textContent = u.email;
-          $('menu').hidden = !admin;
-          $('titulo').textContent = admin ? 'Novedades del menú' : 'Estadísticas del sitio';
+          var nombre = (u.displayName || '').trim().split(/\s+/)[0];
+          $('saludo').textContent = nombre ? 'Hola, ' + nombre : 'Hola';
+          $('solapas').hidden = !admin;
+          mostrar(admin ? 'menu' : 'informe');
           if (!admin) { $('ingreso').hidden = true; $('panel').hidden = false; return; }
           cortar.push(DOC.onSnapshot(function (s) {
             config = (s.exists && s.data().secciones) || {};
