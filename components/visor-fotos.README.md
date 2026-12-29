@@ -134,7 +134,7 @@ personaje-flash="18.9% 37%"
 |---|---|---|
 | `personaje` | imagen transparente, cortada recta abajo (el corte queda escondido en el borde) | sin personaje |
 | `personaje-lugar`, `personaje-lugar-mobile` | `derecha`, `izquierda` | `derecha`; en celular, igual que en computadora |
-| `personaje-ancho`, `personaje-ancho-mobile` | px | `250` / `112` |
+| `personaje-ancho`, `personaje-ancho-mobile` | px | `250` / `178`. En celular, si pasa de 130, las miniaturas se acomodan a su lado, la placa sigue centrada por encima de él y las flechas van a los costados de la foto |
 | `personaje-mueve` | `vaiven`, `asomar` (cada tanto se esconde y vuelve), `quieto` | `vaiven` |
 | `personaje-flash` | punto de donde sale la luz al disparar, `"horizontal% vertical%"` | sin luz |
 | `personaje-espejar`, `personaje-espejar-mobile` | lo da vuelta para que mire hacia adentro (si tiene texto, queda al revés); `off` lo evita | sin espejar |

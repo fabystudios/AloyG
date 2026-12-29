@@ -177,7 +177,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=32"></script>
+  <script src="js/carga-componentes.js?v=34"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -527,7 +527,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
             <div class="nav-options-wrap d-flex flex-column ms-lg-auto" style="width: fit-content;">
               <ul class="navbar-nav" style="--icon-gap:4px;">
                 <li class="nav-item">
-                  <a class="nav-link" href="#usca">
+                  <a class="nav-link position-relative" href="#usca" data-badge="actividades">
                     <i class="material-icons">local_activity</i>
                     <span class="text-label">Actividades</span>
                   </a>
@@ -552,7 +552,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                 </li>
 
                 <li class="nav-item">
-                  <a class="nav-link" href="#RETIROS">
+                  <a class="nav-link position-relative" href="#RETIROS" data-badge="retiro">
                     <i class="material-icons">spa</i>
                     <span class="text-label">Retiro</span>
                   </a>
@@ -575,21 +575,21 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                 </li>
 
                 <li class="nav-item">
-                  <a class="nav-link" href="#educacion">
+                  <a class="nav-link position-relative" href="#educacion" data-badge="educacion">
                     <i class="material-icons">school</i>
                     <span class="text-label">Educación</span>
                   </a>
                 </li>
 
                 <li class="nav-item">
-                  <a class="nav-link" href="#contacto">
+                  <a class="nav-link position-relative" href="#contacto" data-badge="contacto">
                     <i class="material-icons">contact_mail</i>
                     <span class="text-label">Contacto</span>
                   </a>
                 </li>
 
                 <li class="nav-item">
-                  <a class="nav-link" href="#nosotros">
+                  <a class="nav-link position-relative" href="#nosotros" data-badge="nosotros">
                     <i class="material-icons">people</i>
                     <span class="text-label">Nosotros</span>
                   </a>
@@ -634,71 +634,10 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
       }
     }
   </style>
-  <!-- PUNTO ROJO   ALERTA VERSION  -->
-  <!--
-    ¿CÓMO FUNCIONA EL SISTEMA DE PUNTOS ROJOS (BADGE-DOT) EN EL MENÚ PPAL?
-
-    Cada link del menú que quiere tener "punto rojo de novedad" lleva dos atributos:
-      data-badge="clave"      -> identificador único (ej: "homilias", "avisos", "noticias")
-      data-version="vN"       -> versión actual del contenido de esa sección (ej: "v22")
-
-    Y dentro del <a> tiene un <span class="badge-dot hidden" id="badge-xxx"></span>
-    que es el puntito rojo en sí (oculto por defecto con la clase "hidden").
-
-    LÓGICA:
-    1. Al cargar la página, por cada link con [data-badge] se compara:
-         localStorage["<key>_visto"]  vs  data-version actual
-       Si NO coinciden (o el usuario nunca vio esa versión), se muestra el punto
-       rojo (se saca la clase "hidden" del badge).
-    2. Cuando el usuario hace click en ese link, se guarda en localStorage
-       que ya vio esa versión (localStorage[key+"_visto"] = version) y se oculta
-       el punto rojo de esa sección.
-    3. El "badge-hamburguesa" (el punto rojo del ícono de menú hamburguesa, para
-       mobile) se enciende si CUALQUIERA de las secciones tiene novedad pendiente,
-       y se apaga cuando ya no queda ninguna.
-
-    CÓMO FORZAR MANUALMENTE UN "HAY NOVEDAD" (llamar la atención del usuario):
-    Basta con subir el número de data-version del link correspondiente
-    (ej: de data-version="v22" a data-version="v23"). Como ese valor ya no
-    coincide con lo que el usuario tiene guardado en localStorage, el punto
-    rojo vuelve a aparecer aunque el contenido "real" no haya cambiado tanto.
-    Es un truco manual: no hay detección automática de cambios, la versión
-    se sube a mano cada vez que se quiere resaltar la sección.
-  -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const badgeHamburguesa = document.getElementById("badge-hamburguesa");
-
-      function actualizarHamburguesa() {
-        const hayNovedades = [...document.querySelectorAll('[data-badge]')]
-          .some(link => !link.querySelector(".badge-dot").classList.contains("hidden"));
-
-        if (hayNovedades) {
-          badgeHamburguesa.classList.remove("hidden");
-        } else {
-          badgeHamburguesa.classList.add("hidden");
-        }
-      }
-
-      document.querySelectorAll('[data-badge]').forEach(link => {
-        const key = link.dataset.badge;       // noticias, avisos...
-        const version = link.dataset.version;     // v12, v2...
-        const badge = link.querySelector(".badge-dot");
-
-        if (localStorage.getItem(key + "_visto") !== version) {
-          badge.classList.remove("hidden");
-        }
-
-        link.addEventListener("click", () => {
-          localStorage.setItem(key + "_visto", version);
-          badge.classList.add("hidden");
-          actualizarHamburguesa();
-        });
-      });
-
-      actualizarHamburguesa(); // inicial
-    });
-  </script>
+  <!-- PUNTOS ROJOS DEL MENÚ: se manejan desde panel-menu.html (no hace falta tocar este archivo).
+       Para que una opción pueda tener punto alcanza con ponerle data-badge="clave".
+       data-version es solo el respaldo de las secciones nunca tocadas desde el panel. -->
+  <script src="js/badges-menu.js?v=1" defer></script>
 
   <style>
     @media (max-width: 768px) {

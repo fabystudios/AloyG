@@ -210,6 +210,13 @@
   .tachas.angosta .pie{padding:4px 56px 8px}.angosta.con-placa .placa{padding:5px 8px 6px}
   .angosta .placa{flex-wrap:wrap;gap:0 10px}
   .tachas.angosta .pie b{font-size:.88rem;line-height:1.2}.tachas.angosta .pie span{font-size:.8rem;line-height:1.2}
+  /* Celular con personaje grande: él ocupa su esquina y roza la placa, que va centrada; la película queda al lado y las flechas a los costados de la foto */
+  .perso-grande.angosta:not(.llena):not(.baja) .perso{right:3px}.perso-grande.angosta:not(.llena):not(.baja) .perso.izq{right:auto;left:3px}
+  .perso-grande.angosta:not(.llena):not(.baja) .pie{padding:4px 8px 8px}
+  .perso-grande.angosta:not(.llena):not(.baja) .peli{margin:var(--fe,0px) calc(var(--pw)*.93) var(--fe,0px) 0}
+  .perso-grande.perso-izq.angosta:not(.llena):not(.baja) .peli{margin-right:0;margin-left:calc(var(--pw)*.93)}
+  .perso-grande.tachas.angosta:not(.llena):not(.baja) .lado{bottom:auto;top:calc(var(--fy,50%) - 22px)}
+  .perso-grande.tachas.angosta:not(.llena):not(.baja) .lado.i{left:4px}.perso-grande.tachas.angosta:not(.llena):not(.baja) .lado.d{right:4px}
   /* Plaquita de bronce para el epígrafe */
   .con-placa .placa{padding:5px 16px 6px;border-radius:7px;color:#3a2200;text-shadow:0 1px 0 rgba(255,255,255,.45);background:linear-gradient(180deg,color-mix(in srgb,var(--pl),#fff 42%),var(--pl) 52%,color-mix(in srgb,var(--pl),#7a4a00 14%));
     box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1.5px color-mix(in srgb,var(--pl),#7a4a00 42%),0 4px 10px rgba(0,0,0,.5)}
@@ -530,8 +537,9 @@
         var dato = (n) => { var k = n + '-mobile'; return this.getAttribute(ang && this.hasAttribute(k) ? k : n); }, es = dato('personaje-espejar');
         this._per.classList.toggle('izq', dato('personaje-lugar') === 'izquierda'); this._per.classList.toggle('espejo', es !== null && es !== 'off' && es !== 'no');
       }
+      if (this._card) { var pw = this._per && ang ? Math.min(px('personaje-ancho', 250, 178), A * .55) : 0; this._pw = pw; this._card.classList.toggle('perso-grande', pw > 130); this._card.classList.toggle('perso-izq', !!this._per && this._per.classList.contains('izq')); }
       if (this._card) this._card.style.setProperty('--fb', px('foto-borde-ancho', 3, 2) + 'px');
-      if (this._card) this._card.style.setProperty('--pw', Math.min(px('personaje-ancho', 250, 112), ang ? 400 : A * .202) + 'px');      // en tablet no tapa el epígrafe
+      if (this._card) this._card.style.setProperty('--pw', Math.min(px('personaje-ancho', 250, 178), ang ? A * .55 : A * .202) + 'px');      // en tablet no tapa el epígrafe
       this._esq.forEach((im) => {
         var w = px('esquinas-ancho', 116, 66), k = im._k, der = k === 1 || k === 2, ab = k > 1, q = -w * .34 + 'px'; this._caja.style.setProperty('--esq', w + 'px'); this._caja.classList.add('con-esq'); im.style.width = w + 'px';
         im.style.left = der ? '' : q; im.style.right = der ? q : ''; im.style.top = ab ? '' : q; im.style.bottom = ab ? q : ''; im.style.transform = (der ? 'scaleX(-1) ' : '') + (im._sola ? 'rotate(' + (ab ? 0 : -28) + 'deg)' : '');
@@ -661,19 +669,19 @@
     /* ── Medidas y dibujo: todo depende de _pos (índice con decimales) ── */
     /* Alto que necesita el epígrafe más largo, para que ninguno pise la foto */
     _altoPie() {
-      var c = this._card, pie = c.querySelector('.pie'), k = [this._W0 = c.clientWidth, c.className].join(); if (this._pieK === k) return this._pieH;
+      var c = this._card, pie = c.querySelector('.pie'), k = [c.clientWidth, c.className, this._pw].join(); if (this._pieK === k) return this._pieH;
       var x = pie.cloneNode(true), b = x.querySelector('b'), s = x.querySelector('span'), p = x.firstChild, m = 0, n = this._f.length; x.removeAttribute('aria-live'); x.setAttribute('aria-hidden', 'true');
       x.style.cssText = 'position:absolute;left:0;right:0;height:auto;visibility:hidden'; pie.parentNode.appendChild(x); s.textContent = n + ' de ' + n;
       this._f.forEach(function (f) { b.textContent = f.titulo; m = Math.max(m, p.offsetHeight); }); x.remove();
-      this._pieK = k; return this._pieH = Math.max(m + 12, c.classList.contains('tachas') && c.classList.contains('angosta') ? 54 : 36);
+      this._pieK = k; return this._pieH = Math.max(m + 12, c.classList.contains('tachas') && c.classList.contains('angosta') && (!c.classList.contains('perso-grande') || this._llena || c.classList.contains('baja')) ? 54 : 36);
     }
     _medir() {
       this._vestirMedidas(); var c = this._card, W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
       var ang = (this._llena ? W : this.clientWidth) < 769; if (c.classList.contains('angosta') !== ang) { c.classList.toggle('angosta', ang); H = c.clientHeight; this._tapizar(); }
       var baja = H < 430; c.classList.toggle('baja', baja);      // con poco alto, la película le deja su lugar a la foto
       this._W = W; this._H = H;
-      var ar = ang ? 62 : 64, film = (parseFloat(getComputedStyle(c.querySelector('.abajo')).paddingBottom) || 16) + (this._peli && !baja ? 60 : 0), pieH = this._altoPie(), ab = film + pieH + 4, bw = W * (ang ? .88 : .82), bh = Math.max(120, H - ar - ab), gap = ang ? 12 : 26, x = 0, antes = 0;
-      c.style.setProperty('--film', film + 'px'); c.style.setProperty('--pie', pieH + 'px');
+      var ar = ang ? 62 : 64, film = (parseFloat(getComputedStyle(c.querySelector('.abajo')).paddingBottom) || 16) + (this._peli && !baja ? 60 : 0), pieH = this._altoPie(), sobra = c.classList.contains('perso-grande') && ang && !baja && !this._llena ? Math.max(0, this._pw * .76 - 24 - film) : 0, ab = (film += sobra) + pieH + 4, bw = W * (ang ? .88 : .82), bh = Math.max(120, H - ar - ab), gap = ang ? 12 : 26, x = 0, antes = 0;
+      c.style.setProperty('--fe', sobra / 2 + 'px'); c.style.setProperty('--fy', ar + bh / 2 + 'px'); c.style.setProperty('--film', film + 'px'); c.style.setProperty('--pie', pieH + 'px');
       this._f.forEach((f, i) => {
         var w = Math.min(bw, bh * f.r), h = w / f.r, o = this._s[i], corr = w * .82;
         f.w = w; f.h = h; f.y = ar + (bh - h) / 2;

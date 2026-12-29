@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Novedades del menú · Parroquia San Luis Gonzaga</title>
+  <link rel="icon" href="./favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --azul:#0d47a1; --azul-2:#1976d2; --rojo:#d81b3c; --tinta:#14233b; --gris:#54627a; --linea:#d9e1ee; --fondo:#eef3fa; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin:0; min-height:100vh; background:var(--fondo); color:var(--tinta); font:400 16px/1.5 Poppins, Arial, sans-serif; }
+    header { background:linear-gradient(135deg, var(--azul), var(--azul-2)); color:#fff; border-bottom:2px solid #d9b65a; }
+    .ancho { max-width:760px; margin:0 auto; padding:0 16px; }
+    header .ancho { display:flex; align-items:center; gap:14px; padding-top:14px; padding-bottom:14px; }
+    header img { height:52px; }
+    h1 { font-size:1.2rem; font-weight:600; line-height:1.25; margin:0; }
+    header a { color:#dcebff; font-size:.88rem; }
+    main { padding-top:24px; padding-bottom:48px; }
+    button, input { font:inherit; }
+    .btn { min-height:44px; padding:8px 18px; border-radius:10px; border:1px solid var(--azul); background:var(--azul); color:#fff; font-weight:500; cursor:pointer; }
+    .btn:hover { background:#0a3a85; }
+    .btn.suave { background:transparent; color:var(--azul); }
+    .btn.suave:hover { background:#e2ecfa; }
+    .btn:disabled { opacity:.55; cursor:wait; }
+    :focus-visible { outline:3px solid #f2b632; outline-offset:2px; }
+
+    #ingreso { max-width:420px; margin:6vh auto 0; background:#fff; border:1px solid var(--linea); border-radius:16px; padding:28px; text-align:center; }
+    #ingreso h2 { margin:0 0 8px; font-size:1.15rem; }
+    #ingreso p { margin:0 0 20px; color:var(--gris); }
+    .aviso { margin:16px 0 0; padding:12px 14px; border-radius:10px; background:#fdecef; color:#8f1027; text-align:left; font-size:.92rem; overflow-wrap:anywhere; }
+
+    .sesion { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-bottom:18px; }
+    .sesion p { margin:0; color:var(--gris); font-size:.92rem; overflow-wrap:anywhere; }
+    ul { list-style:none; margin:0; padding:0; background:#fff; border:1px solid var(--linea); border-radius:16px; overflow:hidden; }
+    li { padding:16px 18px; display:grid; grid-template-columns:1fr auto; gap:4px 16px; align-items:center; }
+    li + li { border-top:1px solid var(--linea); }
+    .nombre { font-weight:600; display:flex; align-items:center; gap:9px; }
+    .nombre::before { content:""; width:11px; height:11px; border-radius:50%; background:#c5cfde; flex:none; }
+    li.on .nombre::before { background:var(--rojo); }
+    .estado { grid-column:1; color:var(--gris); font-size:.88rem; }
+    .llave { grid-column:2; grid-row:1 / span 2; position:relative; width:52px; height:44px; }
+    .llave input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; z-index:1; }
+    .llave span { position:absolute; left:0; top:7px; width:52px; height:30px; border-radius:15px; background:#8593a8; transition:background .15s; }
+    .llave span::after { content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:transform .15s; }
+    .llave input:checked + span { background:var(--rojo); }
+    .llave input:checked + span::after { transform:translateX(22px); }
+    .llave input:focus-visible + span { outline:3px solid #f2b632; outline-offset:2px; }
+    .acciones { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:8px; }
+    .hasta { display:flex; align-items:center; gap:8px; font-size:.9rem; color:var(--gris); }
+    .hasta input { min-height:44px; padding:6px 10px; border:1px solid #9fafc6; border-radius:10px; background:#fff; color:var(--tinta); }
+    .ayuda { color:var(--gris); font-size:.9rem; margin:18px 2px 0; }
+    #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); background:var(--tinta); color:#fff; padding:12px 18px; border-radius:10px; font-size:.94rem; }
+    #toast.error { background:#8f1027; }
+    @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="ancho">
+      <img src="./logos/gfe-opt.webp" alt="">
+      <div>
+        <h1>Novedades del menú</h1>
+        <a href="./index.html">Ver el sitio</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ancho">
+    <section id="ingreso">
+      <h2>Acceso para administradores</h2>
+      <p>Entrá con la cuenta de Google autorizada por la parroquia.</p>
+      <button id="entrar" class="btn" type="button" disabled>Ingresar con Google</button>
+      <div id="ingreso-error" class="aviso" role="alert" hidden></div>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="sesion">
+        <p>Sesión de <span id="quien"></span><br><span id="ultimo"></span></p>
+        <button id="salir" class="btn suave" type="button">Salir</button>
+      </div>
+      <ul id="lista"></ul>
+      <p class="ayuda"><strong>Avisar novedad</strong> vuelve a mostrar el punto a todos, incluso a quienes ya habían entrado a esa sección. Se le apaga a cada persona cuando la abre. Los cambios se guardan en el momento.</p>
+    </section>
+  </main>
+  <div id="toast" role="status" hidden></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+
+    function errorIngreso(t) { $('ingreso-error').textContent = t; $('ingreso-error').hidden = !t; }
+
+    if (!window.firebase) { errorIngreso('No se pudo cargar Firebase. Revisá la conexión y recargá la página.'); return; }
+
+    // Mismo proyecto que la rifa. Estos datos son públicos: el permiso lo dan las reglas de Firestore.
+    firebase.initializeApp({
+      apiKey: 'AIzaSyD-3xKx4M5GxSQ-oJdnqz33hEZqFNBHoxM',
+      authDomain: 'aloy-726.firebaseapp.com',
+      projectId: 'aloy-726',
+      appId: '1:441895072453:web:aeaabb2d4f5fbc1a85b6ac'
+    });
+    var auth = firebase.auth(), db = firebase.firestore();
+    var DOC = db.doc('config/badges');          // lectura pública, escritura solo administradores
+    var LOG = db.doc('rifa_logs/badges_menu');  // quién hizo el último cambio: solo lo ven administradores
+
+    var secciones = [];   // salen del menú de index.html: [{ clave, nombre, base }]
+    var config = {};
+    var usuario = null, cortar = [], relojToast;
+
+    function toast(t, error) {
+      clearTimeout(relojToast);
+      $('toast').textContent = t; $('toast').className = error ? 'error' : ''; $('toast').hidden = false;
+      relojToast = setTimeout(function () { $('toast').hidden = true; }, error ? 8000 : 3500);
+    }
+
+    function hoy() {
+      var d = new Date();
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    function fechaHora(ms) { return new Date(ms).toLocaleString('es-AR', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }); }
+    function fechaCorta(iso) { var p = iso.split('-'); return +p[2] + '/' + +p[1] + '/' + p[0]; }
+
+    function explicar(e) {
+      switch (e && e.code) {
+        case 'permission-denied': return 'Firebase rechazó el permiso. Revisá que tu cuenta esté en "admins" con activo = true, y que las reglas publicadas sean las de firestore.rules.';
+        case 'unavailable': return 'No hay conexión con Firebase. Probá de nuevo en un momento.';
+        case 'auth/unauthorized-domain': return 'Este dominio (' + location.hostname + ') no está autorizado. Agregalo en Firebase → Authentication → Settings → Authorized domains.';
+        case 'auth/popup-blocked': return 'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes para este sitio.';
+        default: return (e && e.message) || 'Ocurrió un error inesperado.';
+      }
+    }
+
+    // Las opciones se leen del menú real, así no hay una segunda lista que mantener
+    function cargarSecciones() {
+      return fetch('./index.html', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('No se pudo leer el menú de index.html.');
+        return r.text();
+      }).then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        secciones = [].map.call(doc.querySelectorAll('[data-badge]'), function (a) {
+          var t = a.querySelector('.text-label');
+          return { clave: a.dataset.badge, nombre: ((t || a).textContent || a.dataset.badge).trim(), base: a.dataset.version || null };
+        });
+      });
+    }
+
+    function estadoDe(s) {
+      var c = config[s.clave] || { activo: !!s.base };
+      var vencido = !!(c.activo && c.hasta && c.hasta < hoy());
+      return { activo: !!c.activo && !vencido, vencido: vencido, hasta: c.hasta || '', version: c.version || s.base };
+    }
+
+    function textoEstado(e) {
+      if (e.vencido) return 'Se apagó solo el ' + fechaCorta(e.hasta);
+      if (!e.activo) return 'Sin punto';
+      var ms = /^n\d+$/.test(e.version || '') ? +e.version.slice(1) : 0;
+      return ms ? 'Novedad avisada el ' + fechaHora(ms) : 'Punto encendido';
+    }
+
+    function guardar(s, cambio, mensaje) {
+      var datos = { secciones: {} };
+      datos.secciones[s.clave] = cambio;
+      return DOC.set(datos, { merge: true }).then(function () {
+        toast(mensaje);
+        // El correo no va en config/badges porque ese documento lo puede leer cualquiera
+        LOG.set({ por: usuario.email, seccion: s.nombre, cuando: firebase.firestore.FieldValue.serverTimestamp() })
+          .catch(function (e) { console.warn('[panel] no se guardó el registro', e); });
+      }).catch(function (e) { toast(explicar(e), true); pintar(); });
+    }
+
+    function versionNueva() { return 'n' + Date.now(); }
+
+    // La fecha de apagado se conserva, salvo que ya haya pasado
+    function encender(e, version) {
+      var d = { activo: true, version: version };
+      if (e.hasta && e.hasta < hoy()) d.hasta = '';
+      return d;
+    }
+
+    function pintar() {
+      // No perder el foco del teclado al volver a dibujar
+      var act = document.activeElement, foco = act && act.dataset ? act.dataset.foco : null;
+      var ul = $('lista'); ul.textContent = '';
+      secciones.forEach(function (s) {
+        var e = estadoDe(s);
+        var li = document.createElement('li'); if (e.activo) li.className = 'on';
+
+        var nombre = document.createElement('div'); nombre.className = 'nombre'; nombre.textContent = s.nombre;
+        var estado = document.createElement('div'); estado.className = 'estado'; estado.textContent = textoEstado(e);
+
+        var llave = document.createElement('label'); llave.className = 'llave';
+        var chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = e.activo; chk.dataset.foco = s.clave + '-llave';
+        chk.setAttribute('role', 'switch'); chk.setAttribute('aria-label', 'Punto rojo en ' + s.nombre);
+        chk.onchange = function () {
+          if (!chk.checked) return guardar(s, { activo: false }, s.nombre + ': punto apagado');
+          guardar(s, encender(e, e.version || versionNueva()), s.nombre + ': punto encendido');
+        };
+        llave.append(chk, document.createElement('span'));
+
+        var acc = document.createElement('div'); acc.className = 'acciones';
+        var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn suave'; btn.textContent = 'Avisar novedad'; btn.dataset.foco = s.clave + '-avisar';
+        btn.setAttribute('aria-label', 'Avisar novedad en ' + s.nombre);
+        btn.onclick = function () {
+          btn.disabled = true;
+          guardar(s, encender(e, versionNueva()), s.nombre + ': novedad avisada a todos')
+            .then(function () { btn.disabled = false; });
+        };
+        acc.append(btn);
+        if (e.activo) {
+          var lab = document.createElement('label'); lab.className = 'hasta'; lab.textContent = 'Apagar después del ';
+          var f = document.createElement('input'); f.type = 'date'; f.min = hoy(); f.value = e.hasta; f.dataset.foco = s.clave + '-hasta';
+          // "change" salta con cada cifra al escribir el año: se espera a que termine
+          var reloj;
+          f.onchange = function () {
+            clearTimeout(reloj);
+            var v = f.value;
+            if (f.validity.badInput || (v && v < '2000')) return;   // año a medio escribir
+            reloj = setTimeout(function () {
+              if (v && v < hoy()) { f.value = e.hasta; return toast('Elegí una fecha desde hoy en adelante.', true); }
+              var d = { activo: true, hasta: v };
+              if (!(config[s.clave] || {}).version) d.version = e.version || versionNueva();
+              guardar(s, d, v ? s.nombre + ': se apaga después del ' + fechaCorta(v) : s.nombre + ': sin fecha de apagado');
+            }, 700);
+          };
+          lab.append(f); acc.append(lab);
+        }
+        li.append(nombre, estado, llave, acc); ul.append(li);
+      });
+      if (foco) { var n = ul.querySelector('[data-foco="' + foco + '"]'); if (n) n.focus(); }
+    }
+
+    function cerrarPanel() {
+      cortar.forEach(function (f) { f(); }); cortar = [];
+      usuario = null; config = {};
+      $('panel').hidden = true; $('ingreso').hidden = false; $('entrar').disabled = false;
+    }
+
+    function abrirPanel(u) {
+      usuario = u;
+      return db.doc('admins/' + u.email).get().then(function (d) {
+        if (!d.exists || d.data().activo !== true) {
+          errorIngreso('La cuenta ' + u.email + ' no tiene permiso para usar este panel.');
+          return auth.signOut();
+        }
+        return cargarSecciones().then(function () {
+          if (usuario !== u) return;
+          $('quien').textContent = u.email;
+          cortar.push(DOC.onSnapshot(function (s) {
+            config = (s.exists && s.data().secciones) || {};
+            pintar();
+            $('ingreso').hidden = true; $('panel').hidden = false;
+          }, function (e) { cerrarPanel(); errorIngreso(explicar(e)); }));
+          cortar.push(LOG.onSnapshot(function (s) {
+            var x = s.data(); if (!x || !x.cuando) return;
+            $('ultimo').textContent = 'Último cambio: ' + x.seccion + ', ' + fechaHora(x.cuando.toMillis()) + ', por ' + x.por;
+          }, function () { /* sin registro, el panel funciona igual */ }));
+        });
+      }).catch(function (e) { cerrarPanel(); errorIngreso(explicar(e)); });
+    }
+
+    $('entrar').onclick = function () {
+      errorIngreso(''); $('entrar').disabled = true;
+      var p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      auth.signInWithPopup(p).catch(function (e) {
+        $('entrar').disabled = false;
+        if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') errorIngreso(explicar(e));
+      });
+    };
+    $('salir').onclick = function () { errorIngreso(''); auth.signOut(); };
+    auth.onAuthStateChanged(function (u) { cerrarPanel(); if (u) { $('entrar').disabled = true; abrirPanel(u); } });
+  })();
+  </script>
+</body>
+</html>
