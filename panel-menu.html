@@ -77,7 +77,7 @@
     <div class="ancho">
       <img src="./logos/gfe-opt.webp" alt="">
       <div>
-        <h1>Novedades del menú</h1>
+        <h1 id="titulo">Novedades del menú</h1>
         <a href="./index.html">Ver el sitio</a> · <a href="https://analytics.google.com/" target="_blank" rel="noopener">Abrir Google Analytics</a>
       </div>
     </div>
@@ -96,8 +96,10 @@
         <p>Sesión de <span id="quien"></span><br><span id="ultimo"></span></p>
         <button id="salir" class="btn suave" type="button">Salir</button>
       </div>
+      <div id="menu">
       <ul id="lista"></ul>
       <p class="ayuda"><strong>Avisar novedad</strong> vuelve a mostrar el punto a todos, incluso a quienes ya habían entrado a esa sección. Se le apaga a cada persona cuando la abre. Los cambios se guardan en el momento.</p>
+      </div>
 
       <div id="rifa" class="informe" hidden>
         <div class="caja">
@@ -449,18 +451,26 @@
       cortar.forEach(function (f) { f(); }); cortar = [];
       usuario = null; config = {};
       $('panel').hidden = true; $('ingreso').hidden = false; $('entrar').disabled = false;
+      $('rifa').hidden = true; $('ultimo').textContent = ''; $('titulo').textContent = 'Novedades del menú';
     }
 
     function abrirPanel(u) {
       usuario = u;
       return db.doc('admins/' + u.email).get().then(function (d) {
-        if (!d.exists || d.data().activo !== true) {
+        // admins/{correo}:  activo = true → panel completo  ·  activo = false + informes = true → solo estadísticas.
+        // Las reglas de Firestore exigen activo = true para escribir, así que "informes" no da ningún permiso más.
+        var datos = d.exists ? d.data() : {};
+        var admin = datos.activo === true;
+        if (!admin && datos.informes !== true) {
           errorIngreso('La cuenta ' + u.email + ' no tiene permiso para usar este panel.');
           return auth.signOut();
         }
         return cargarSecciones().then(function () {
           if (usuario !== u) return;
           $('quien').textContent = u.email;
+          $('menu').hidden = !admin;
+          $('titulo').textContent = admin ? 'Novedades del menú' : 'Estadísticas del sitio';
+          if (!admin) { $('ingreso').hidden = true; $('panel').hidden = false; return; }
           cortar.push(DOC.onSnapshot(function (s) {
             config = (s.exists && s.data().secciones) || {};
             pintar();
