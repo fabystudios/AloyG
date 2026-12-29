@@ -667,8 +667,9 @@
 
       card.innerHTML = `
         <div class="n-num">${String(item.numero).padStart(3, '0')}</div>
-        ${primerNombre ? `<div class="n-nombre">${primerNombre}</div>` : ''}
+        ${primerNombre ? '<div class="n-nombre"></div>' : ''}
       `;
+      if (primerNombre) card.querySelector('.n-nombre').textContent = primerNombre;
 
       grid.appendChild(card);
     });
@@ -685,11 +686,12 @@
     footerTs.textContent = `Última actualización: ${ahora.toLocaleTimeString('es-AR')}`;
   }
 
-  // ── Suscripción en tiempo real ──
-  db.collection('rifa').orderBy('numero').onSnapshot(snapshot => {
-    const data = [];
-    snapshot.forEach(doc => data.push({ id: doc.id, ...doc.data() }));
-    renderGrid(data);
+  // ── Resultado público ──
+  // config/rifa_resultado tiene solo número, estado y primer nombre. Se genera una vez desde panel-menu.html.
+  // La colección "rifa" (con correo y DNI) no se lee acá: solo la ven los administradores.
+  db.doc('config/rifa_resultado').get().then(doc => {
+    if (!doc.exists) throw new Error('Falta publicar el resultado desde panel-menu.html');
+    renderGrid(doc.data().numeros);
 
     // Ocultar loading la primera vez
     loading.classList.add('hidden');
@@ -711,7 +713,7 @@
         }
       }, 600);
     }
-  }, err => {
+  }).catch(err => {
     console.error('Error Firestore:', err);
     loading.innerHTML = `
       <div style="text-align:center">

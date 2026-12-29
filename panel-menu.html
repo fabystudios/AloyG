@@ -99,6 +99,14 @@
       <ul id="lista"></ul>
       <p class="ayuda"><strong>Avisar novedad</strong> vuelve a mostrar el punto a todos, incluso a quienes ya habían entrado a esa sección. Se le apaga a cada persona cuando la abre. Los cambios se guardan en el momento.</p>
 
+      <div id="rifa" class="informe" hidden>
+        <div class="caja">
+          <h2>Resultado de la rifa</h2>
+          <p>Crea la copia pública que usa rifa-foto.html, solo con número, estado y primer nombre. Correos y DNI no se copian. Se hace una sola vez.</p>
+          <button id="rifa-publicar" class="btn" type="button">Publicar resultado</button>
+        </div>
+      </div>
+
       <div class="informe">
         <div class="sesion">
           <div><h2>Visitas al sitio</h2><p id="inf-hora"></p></div>
@@ -265,6 +273,27 @@
       });
       if (foco) { var n = ul.querySelector('[data-foco="' + foco + '"]'); if (n) n.focus(); }
     }
+
+    // ───────────── Copia pública de la rifa (se hace una vez; después el bloque no aparece más) ─────────────
+    var RESULTADO = db.doc('config/rifa_resultado');
+
+    $('rifa-publicar').onclick = function () {
+      $('rifa-publicar').disabled = true;
+      db.collection('rifa').get().then(function (q) {
+        var numeros = [];
+        q.forEach(function (d) {
+          var x = d.data();
+          numeros.push({ numero: Number(x.numero), state: x.state || 1, nombre: String(x.nombre || '').trim().split(/\s+/)[0] });
+        });
+        if (!numeros.length) throw new Error('No se encontraron números en la rifa.');
+        numeros.sort(function (a, b) { return a.numero - b.numero; });
+        return RESULTADO.set({ numeros: numeros }).then(function () {
+          $('rifa').hidden = true;
+          toast('Resultado publicado: ' + numeros.length + ' números');
+        });
+      }).catch(function (e) { toast(explicar(e), true); })
+        .then(function () { $('rifa-publicar').disabled = false; });
+    };
 
     // ───────────── Informe de visitas (Google Analytics Data API) ─────────────
     // Lee con la cuenta de quien está usando el panel. El permiso queda solo en memoria y vence en 1 hora.
@@ -437,6 +466,7 @@
             pintar();
             $('ingreso').hidden = true; $('panel').hidden = false;
           }, function (e) { cerrarPanel(); errorIngreso(explicar(e)); }));
+          RESULTADO.get().then(function (d) { $('rifa').hidden = d.exists; }).catch(function () { /* no afecta al panel */ });
           cortar.push(LOG.onSnapshot(function (s) {
             var x = s.data(); if (!x || !x.cuando) return;
             $('ultimo').textContent = 'Último cambio: ' + x.seccion + ', ' + fechaHora(x.cuando.toMillis()) + ', por ' + x.por;
