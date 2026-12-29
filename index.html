@@ -1419,7 +1419,7 @@ alto-mobile="95vh"
 <!-- ═══ Fin Visor de fotos ═══ -->
 <br><br>
 <!-- ═══ Portal de fotos: Pesebre Viviente ═══  (opciones: components/portal-galeria.README.md) -->
-<portal-galeria
+<!-- <portal-galeria
   tema="noche"
   titulo="Belén abrió sus puertas"
   subtitulo="Pesebre Viviente, 23 de diciembre"
@@ -1458,11 +1458,11 @@ alto-mobile="95vh"
     "20.jpg":"Una comunidad en fiesta",
     "21.webp":"Gracias a todos"
   }'>
-</portal-galeria>
+</portal-galeria> -->
 <!-- ═══ Fin Portal de fotos ═══ -->
 
 
-<br>
+<!-- <br> -->
 
 
 <!-- <video-gold-special
@@ -1503,7 +1503,7 @@ alto-mobile="95vh"
 <video-deck-gold
   base-path="./asantos/"
  
- sticker="sticker2.webp"
+  sticker="santos-mes.webp"
   sticker-alt="Santos de la semana, en tiempo de Adviento"
   sticker-position="top-left"
   sticker-offset-x="-8px" sticker-offset-y="-22px"
@@ -1523,6 +1523,13 @@ alto-mobile="95vh"
   background-mobile="img/mesa-santos_mob.webp"
   background-dim="0.2"
   background-radius="20px">
+
+
+
+ <video-card-gold fecha="29 de Diciembre" video="29dic_mob.mp4" poster="29dic_mob.webp"
+    badge="San Esteban" titulo="El Primer Mártir de la Iglesia"
+    video-desktop="https://youtu.be/CHkf4sYpL7E" poster-desktop="29dic_desk.webp"
+    ></video-card-gold> 
 
 
 
@@ -1727,6 +1734,24 @@ alto-mobile="95vh"
 <!-- TRAD  biblioteca 1   frame="./trad/biblia4.png" -->
 
  <div class="video-card-gold-container" style="justify-content: center; gap: 20px; ">
+<video-frame-navidad
+  frame="./trad/biblia4.png"
+
+  video-offset-y="2.5"
+      video-offset-x=".3"
+  video="./trad/mar27-12.mp4"
+  poster=""
+
+  loop
+  zoom
+
+  zoom-bg="./fondo.jpg"
+  zoom-float="./candy.png ./vela.png"
+  zoom-float-count="12"
+
+></video-frame-navidad>
+
+
 
 <video-frame-navidad
   frame="./trad/biblia4.png"
@@ -1738,7 +1763,7 @@ alto-mobile="95vh"
 
   loop
   zoom
-
+  hide-mobile
   zoom-bg="./fondo.jpg"
   zoom-float="./candy.png ./vela.png"
   zoom-float-count="12"
