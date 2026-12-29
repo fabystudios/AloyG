@@ -133,11 +133,11 @@ personaje-flash="18.9% 37%"
 | Atributo | Valores | Si no se pasa |
 |---|---|---|
 | `personaje` | imagen transparente, cortada recta abajo (el corte queda escondido en el borde) | sin personaje |
-| `personaje-lugar` | `derecha`, `izquierda` | `derecha` |
+| `personaje-lugar`, `personaje-lugar-mobile` | `derecha`, `izquierda` | `derecha`; en celular, igual que en computadora |
 | `personaje-ancho`, `personaje-ancho-mobile` | px | `250` / `112` |
 | `personaje-mueve` | `vaiven`, `asomar` (cada tanto se esconde y vuelve), `quieto` | `vaiven` |
 | `personaje-flash` | punto de donde sale la luz al disparar, `"horizontal% vertical%"` | sin luz |
-| `personaje-espejar` | lo da vuelta (ojo si tiene texto) | sin espejar |
+| `personaje-espejar`, `personaje-espejar-mobile` | lo da vuelta para que mire hacia adentro (si tiene texto, queda al revés); `off` lo evita | sin espejar |
 
 ### Efectos
 
@@ -158,6 +158,12 @@ personaje-flash="18.9% 37%"
 |---|---|---|
 | `controles` | `tachuela`: botones dorados en relieve, casi planos. En celular agrega las flechas a los lados del epígrafe | círculos transparentes; en celular se pasa deslizando |
 | `controles-color` | otro color para las tachuelas: `#9fd4ff` | dorado |
+
+### Plaquita del epígrafe
+
+`epigrafe-placa="oro"` pone una placa de bronce debajo del texto, para que se lea sobre cualquier fondo. Valores: `oro`, `plata`, `blanco` o un color claro. Sin el atributo, el texto va blanco con sombra.
+
+El visor reserva el lugar del epígrafe más largo, así ninguno pisa la foto.
 
 ### Borde de las fotos
 
@@ -229,13 +235,14 @@ wallpaper-velo="0.25"
 
 ### Ahorro en celulares modestos
 
-`brillo` y `polvo` son los efectos que más trabajan. En celulares y tablets se apagan solos si el equipo informa poca memoria, pocos núcleos o ahorro de datos, o si el visor mide poca fluidez dos veces seguidas. El resto queda igual.
+`brillo`, `polvo` y `revelado` son los efectos que más trabajan. En celulares y tablets se apagan solos (y además se quitan las sombras de lo que se mueve y quedan 3 destellos) si el equipo informa poca memoria, pocos núcleos o ahorro de datos, o si el visor mide poca fluidez dos veces seguidas. El resto queda igual.
 
 | `ahorro` | Qué hace |
 |---|---|
 | (sin poner) | automático |
-| `siempre` | esos dos efectos nunca se muestran |
-| `no` | se muestran siempre |
+| `mobile` | ahorra siempre en celulares y tablets; en computadora se ve todo |
+| `siempre` | ahorra en todos los equipos |
+| `no` | nunca ahorra |
 
 ### Combinaciones listas
 

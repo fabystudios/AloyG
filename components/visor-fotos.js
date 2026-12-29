@@ -66,8 +66,10 @@
   .lado.i{left:16px}.lado.d{right:16px}.lado[disabled]{opacity:0;pointer-events:none}
   .angosta .lado{display:none}
 
-  .abajo{position:absolute;z-index:4;left:0;right:0;bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom));pointer-events:none}
-  .pie{display:flex;justify-content:center;align-items:baseline;gap:12px;padding:0 20px 12px;min-height:36px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .abajo{position:absolute;z-index:4;left:0;right:0;bottom:0;padding-bottom:16px;pointer-events:none}
+  .llena .abajo{padding-bottom:max(16px,env(safe-area-inset-bottom))}      /* la franja del sistema solo cuenta en pantalla completa */
+  .pie{display:flex;justify-content:center;align-items:center;padding:4px 20px 8px;height:var(--pie,36px)}
+  .placa{display:flex;justify-content:center;align-items:baseline;gap:12px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   .pie b{font-weight:600;font-size:1.05rem;line-height:1.3;text-align:center}
   .pie span{flex:none;font-size:.9rem;opacity:.85;font-variant-numeric:tabular-nums}
   .peli{position:relative;height:60px;overflow:hidden;touch-action:none;cursor:ew-resize;pointer-events:auto;
@@ -97,7 +99,7 @@
 
   /* ── Opcionales ── */
   .tapiz{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s}
-  .tapiz.on{opacity:1}
+  .tapiz.on{opacity:1}.con-tapiz .aura{display:none}      /* con wallpaper no se ve: no se dibuja */
   .tapiz i{position:absolute;inset:calc(var(--des,0px)*-2);background:center/cover no-repeat;filter:blur(var(--des,0px))}
   .tapiz.repite i{background-size:auto;background-repeat:repeat}
   .tapiz::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--velo,.3)}
@@ -188,7 +190,10 @@
   .letrero:hover>span,.quieto-ef .letrero>span{animation-play-state:paused}
   @keyframes corre{to{transform:translateX(calc(var(--lu,600px)*-1))}}
 
-  .baja .peli{display:none}.baja.tachas.angosta .lado{bottom:12px}.baja .pie{padding-bottom:0}.baja.tachas.angosta .perso{display:none}
+  .baja .peli{display:none}.baja.tachas.angosta .perso{display:none}
+  /* Ahorro: sin sombras en lo que se mueve, menos destellos */
+  .leve .letrero>span,.leve .icono>div,.leve .icono img,.leve .perso img,.leve .chisp i,.leve .esq{filter:none!important}
+  .leve .chisp i:nth-child(n+4){display:none}
   /* Controles tachuela: dorados y casi planos, con canto y sombra */
   .tachas{--tc:#f0b93a}
   .tachas .b{color:#3d2400;background:linear-gradient(180deg,color-mix(in srgb,var(--tc),#fff 38%),var(--tc) 55%,color-mix(in srgb,var(--tc),#7a4a00 16%));
@@ -200,10 +205,15 @@
   .tachas .lado svg{width:28px;height:28px;stroke-width:3}
   .tachas:not(.angosta) .arriba .b{width:42px;height:42px}.tachas.angosta .arriba .b{width:40px;height:40px}
   /* en celular las flechas van a los lados del epígrafe, sin tapar la foto */
-  .tachas.angosta .lado{display:grid;top:auto;margin:0;width:44px;height:44px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px);z-index:6}
+  .tachas.angosta .lado{display:grid;top:auto;margin:0;width:44px;height:44px;bottom:calc(var(--film,76px) + var(--pie,56px)/2 - 20px);z-index:6}
   .tachas.angosta .lado.i{left:10px}.tachas.angosta .lado.d{right:10px}
-  .tachas.angosta .pie{padding:0 62px 12px;flex-wrap:wrap;gap:0 10px;align-content:center;min-height:56px}
-  .tachas.angosta .pie b{font-size:.95rem;line-height:1.2}.tachas.angosta .pie span{font-size:.85rem;line-height:1.2}
+  .tachas.angosta .pie{padding:4px 56px 8px}.angosta.con-placa .placa{padding:5px 8px 6px}
+  .angosta .placa{flex-wrap:wrap;gap:0 10px}
+  .tachas.angosta .pie b{font-size:.88rem;line-height:1.2}.tachas.angosta .pie span{font-size:.8rem;line-height:1.2}
+  /* Plaquita de bronce para el epígrafe */
+  .con-placa .placa{padding:5px 16px 6px;border-radius:7px;color:#3a2200;text-shadow:0 1px 0 rgba(255,255,255,.45);background:linear-gradient(180deg,color-mix(in srgb,var(--pl),#fff 42%),var(--pl) 52%,color-mix(in srgb,var(--pl),#7a4a00 14%));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1.5px color-mix(in srgb,var(--pl),#7a4a00 42%),0 4px 10px rgba(0,0,0,.5)}
+  .con-placa .pie span{opacity:1}
 
   /* Borde de cada foto: se dibuja sobre el filo, no cambia las medidas */
   .con-borde .foto{box-shadow:0 0 0 1px rgba(0,0,0,.45),0 18px 44px rgba(0,0,0,.45)}
@@ -310,9 +320,9 @@
 
   class VisorFotos extends HTMLElement {
     static get observedAttributes() { return ['titulo', 'base-path', 'fotos', 'miniaturas', 'epigrafes', 'segundos', 'autoplay', 'descargar', 'vista', 'inicio',
-      'alto', 'alto-desktop', 'alto-tablet', 'alto-mobile', 'controles', 'controles-color', 'ahorro', 'foto-borde', 'foto-borde-ancho', 'foto-borde-ancho-mobile', 'realce', 'nitidez', 'realce-excepto', 'letrero', 'letrero-efecto', 'letrero-velocidad', 'letrero-color', 'letrero-fuente', 'letrero-alto', 'letrero-alto-mobile', 'letrero-ajuste',
+      'epigrafe-placa', 'alto', 'alto-desktop', 'alto-tablet', 'alto-mobile', 'controles', 'controles-color', 'ahorro', 'foto-borde', 'foto-borde-ancho', 'foto-borde-ancho-mobile', 'realce', 'nitidez', 'realce-excepto', 'letrero', 'letrero-efecto', 'letrero-velocidad', 'letrero-color', 'letrero-fuente', 'letrero-alto', 'letrero-alto-mobile', 'letrero-ajuste',
       'marco', 'marco-color', 'marco-imagen', 'marco-corte', 'marco-modo', 'marco-solape', 'marco-lado', 'marco-esquina', 'destellos', 'marco-ancho', 'marco-ancho-mobile', 'esquinas', 'esquinas-ancho', 'esquinas-ancho-mobile', 'icono', 'icono-disparo', 'icono-flash', 'icono-mueve', 'icono-lugar', 'icono-ancho', 'icono-ancho-mobile', 'efectos',
-      'personaje', 'personaje-lugar', 'personaje-ancho', 'personaje-ancho-mobile', 'personaje-mueve', 'personaje-flash', 'personaje-espejar', 'movimiento', 'color-efectos',
+      'personaje', 'personaje-lugar', 'personaje-ancho', 'personaje-ancho-mobile', 'personaje-mueve', 'personaje-flash', 'personaje-espejar', 'personaje-lugar-mobile', 'personaje-espejar-mobile', 'movimiento', 'color-efectos',
       'wallpaper', 'wallpaper-mobile', 'wallpaper-modo', 'wallpaper-velo', 'wallpaper-desenfoque']; }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
 
@@ -373,7 +383,7 @@
         '<div class="todas"></div><div class="arriba"><h2></h2>' + (n > 1 ? B('play', 'Pasar solas', 'play', 'no-grilla') : '') + B('zoom', 'Acercar', 'mas', 'no-grilla') +
         (this.hasAttribute('descargar') && this._at('descargar') !== 'off' ? B('bajar', 'Descargar la foto', 'bajar', 'no-grilla') : '') +
         (n > 1 ? B('todas', 'Ver todas', 'todas') : '') + B('llena', 'Pantalla completa', 'llena') + '</div>' +
-        '<div class="abajo"><div class="pie" aria-live="polite"><b></b><span></span></div>' + (n > 1 ? '<div class="peli" aria-hidden="true"></div>' : '') + '</div><div class="tiempo"></div>';
+        '<div class="abajo"><div class="pie" aria-live="polite"><div class="placa"><b></b><span></span></div></div>' + (n > 1 ? '<div class="peli" aria-hidden="true"></div>' : '') + '</div><div class="tiempo"></div>';
       R.appendChild(this._vestir(c));
       var q = function (s) { return c.querySelector(s); };
       this._esc = q('.escena'); this._peli = q('.peli'); this._todas = q('.todas'); this._auras = c.querySelectorAll('.aura'); this._tiempo = q('.tiempo');
@@ -407,7 +417,7 @@
       this._ef = {}; EFECTOS.forEach((x) => { this._ef[x] = ef.indexOf(x) >= 0 || ef[0] === 'todos'; });
       var ah = this._at('ahorro'), nv = navigator, tactil = matchMedia('(pointer:coarse)').matches;
       // celular modesto según lo que informa: poca memoria, pocos núcleos o ahorro de datos
-      if (ah === 'siempre' || (ah !== 'no' && (this._leve || (tactil && (nv.deviceMemory <= 2 || nv.hardwareConcurrency <= 2 || (nv.connection && nv.connection.saveData)))))) this._ef.polvo = this._ef.brillo = false;
+      if (ah === 'siempre' || (ah === 'mobile' && (tactil || innerWidth < 769)) || (ah !== 'no' && (this._leve || (tactil && (nv.deviceMemory <= 2 || nv.hardwareConcurrency <= 2 || (nv.connection && nv.connection.saveData)))))) { this._ef.polvo = this._ef.brillo = this._ef.revelado = false; caja.classList.add('leve'); }
       this._vigilar = tactil && ah !== 'no' && (this._ef.polvo || this._ef.brillo);
       this._mov = this._at('movimiento') || 'plano'; this._disparada = this._i; this._estrenada = false; this._marco = null; this._ico = null; this._esq = [];
       var mi = this._ruta(this._at('marco-imagen')), ml = this._ruta(this._at('marco-lado')), me = this._ruta(this._at('marco-esquina')), conIm = this._conIm = !!(mi || ml);
@@ -443,13 +453,14 @@
         caja.appendChild(w); this._icoD = d;
       }
       if (this._at('controles') === 'tachuela') { c.classList.add('tachas'); if (this._at('controles-color')) c.style.setProperty('--tc', this._at('controles-color')); }
+      var epl = this._at('epigrafe-placa'); if (epl && epl !== 'no') { c.classList.add('con-placa'); c.style.setProperty('--pl', { oro: '#f0b93a', plata: '#c3cad2', blanco: '#f4f1ea' }[epl] || epl); }
       var fb = this._at('foto-borde');
       if (fb && fb !== 'no') {
         c.classList.add('con-borde'); c.style.setProperty('--fc', { blanco: '#fff', oro: 'linear-gradient(145deg,#fff3bd,#e3b23a 28%,#a87412 52%,#f8dc84 76%,#c08a1c)', plata: 'linear-gradient(145deg,#fff,#bcc5cf 30%,#7f8a96 52%,#f3f6f9 76%,#a4aeb9)' }[fb] || (fb.indexOf(',') > 0 && fb.indexOf('(') < 0 ? 'linear-gradient(145deg,' + fb + ')' : fb));
       }
       this._per = null; var pe = this._at('personaje');
       if (pe && pe !== 'no') {
-        var po = this._per = el('div', 'perso' + (this._at('personaje-lugar') === 'izquierda' ? ' izq' : '') + (this.hasAttribute('personaje-espejar') && this._at('personaje-espejar') !== 'off' ? ' espejo' : '')), mv = this._at('personaje-mueve') || 'vaiven';
+        var po = this._per = el('div', 'perso'), mv = this._at('personaje-mueve') || 'vaiven';
         var pm = el('div', 'mov ' + mv), ps = this._perS = el('div', 'salto'), pi = el('img'); pi.alt = ''; pi.draggable = false;
         pi.onload = () => { this._perOk = true; if (this._estrenada) po.classList.add('esta'); }; pi.onerror = () => { po.remove(); this._per = null; c.classList.remove('con-perso'); console.warn('[visor-fotos] no se pudo cargar el personaje ' + pi.src); };
         this._perOk = false; pi.src = this._ruta(pe); ps.appendChild(pi); pm.appendChild(ps); po.appendChild(pm); c.appendChild(po); c.classList.add('con-perso');
@@ -501,7 +512,7 @@
       if (t._u === u) return; t._u = u;
       var v = parseFloat(this._at('wallpaper-velo')); if (v > 1) v /= 100; if (v >= 0) t.style.setProperty('--velo', Math.min(1, v));
       t.style.setProperty('--des', (parseFloat(this._at('wallpaper-desenfoque')) || 0) + 'px'); t.classList.toggle('repite', this._at('wallpaper-modo') === 'repetir');
-      var im = new Image(); im.onload = function () { if (t._u === u) { t.firstChild.style.backgroundImage = 'url("' + im.src.replace(/"/g, '%22') + '")'; t.classList.add('on'); } };
+      var im = new Image(); im.onload = function () { if (t._u === u) { t.firstChild.style.backgroundImage = 'url("' + im.src.replace(/"/g, '%22') + '")'; t.classList.add('on'); setTimeout(function () { if (t._u === u) c.classList.add('con-tapiz'); }, 700); } };
       im.onerror = function () { console.warn('[visor-fotos] no se pudo cargar el wallpaper ' + u); }; im.src = u;
     }
     /* Alto total pedido (marco, esquinas, icono y letrero incluidos) según la ventana: celular < 769, tablet 769 a 1024, escritorio desde 1025 */
@@ -515,8 +526,12 @@
       var A = this.clientWidth || 1240, ang = A < 769, alt = this._altoPedido(), esc = alt ? tope(alt.px / (ang ? 720 : 820), .5, 1) : 1,      // si el alto pedido es chico, los adornos se achican con él
         px = (n, de, mo) => (parseFloat(this._at(n + (ang ? '-mobile' : ''))) || (ang && parseFloat(this._at(n)) * .6) || (ang ? mo : de)) * (/^foto-borde/.test(n) ? 1 : esc);
       var mw = this._marco ? (this._conIm ? px('marco-ancho', 46, 28) : this._at('marco') === 'filete' ? px('marco-ancho', 14, 11) : px('marco-ancho', 34, 18)) : 0, sol = this._conIm ? Math.min(mw, (parseFloat(this._at('marco-solape')) || 0) * (ang ? mw / (parseFloat(this._at('marco-ancho')) || 46) : 1)) : 0, ex = (mw - sol) * 2; if (mw) { this._marco.style.setProperty('--w', mw + 'px'); this._marco.style.setProperty('--sol', sol + 'px'); }
+      if (this._per) {
+        var dato = (n) => { var k = n + '-mobile'; return this.getAttribute(ang && this.hasAttribute(k) ? k : n); }, es = dato('personaje-espejar');
+        this._per.classList.toggle('izq', dato('personaje-lugar') === 'izquierda'); this._per.classList.toggle('espejo', es !== null && es !== 'off' && es !== 'no');
+      }
       if (this._card) this._card.style.setProperty('--fb', px('foto-borde-ancho', 3, 2) + 'px');
-      if (this._card) this._card.style.setProperty('--pw', px('personaje-ancho', 250, 112) + 'px');
+      if (this._card) this._card.style.setProperty('--pw', Math.min(px('personaje-ancho', 250, 112), ang ? 400 : A * .202) + 'px');      // en tablet no tapa el epígrafe
       this._esq.forEach((im) => {
         var w = px('esquinas-ancho', 116, 66), k = im._k, der = k === 1 || k === 2, ab = k > 1, q = -w * .34 + 'px'; this._caja.style.setProperty('--esq', w + 'px'); this._caja.classList.add('con-esq'); im.style.width = w + 'px';
         im.style.left = der ? '' : q; im.style.right = der ? q : ''; im.style.top = ab ? '' : q; im.style.bottom = ab ? q : ''; im.style.transform = (der ? 'scaleX(-1) ' : '') + (im._sola ? 'rotate(' + (ab ? 0 : -28) + 'deg)' : '');
@@ -582,7 +597,7 @@
       requestAnimationFrame(paso);
     }
     _aliviar() {
-      this._leve = true; this._ef.polvo = this._ef.brillo = false; this._motas = [];
+      this._leve = true; this._ef.polvo = this._ef.brillo = this._ef.revelado = false; this._caja.classList.add('leve'); this._motas = [];
       var l = this._marco && this._marco.querySelector('.luz'); if (l) { l.style.transition = 'opacity .8s'; l.style.opacity = 0; setTimeout(function () { l.remove(); }, 900); }
     }
     _tirarConfeti() {
@@ -644,12 +659,21 @@
     _pedirMedida() { if (this._pm) return; this._pm = requestAnimationFrame(() => { this._pm = 0; this._medir(); }); }
 
     /* ── Medidas y dibujo: todo depende de _pos (índice con decimales) ── */
+    /* Alto que necesita el epígrafe más largo, para que ninguno pise la foto */
+    _altoPie() {
+      var c = this._card, pie = c.querySelector('.pie'), k = [this._W0 = c.clientWidth, c.className].join(); if (this._pieK === k) return this._pieH;
+      var x = pie.cloneNode(true), b = x.querySelector('b'), s = x.querySelector('span'), p = x.firstChild, m = 0, n = this._f.length; x.removeAttribute('aria-live'); x.setAttribute('aria-hidden', 'true');
+      x.style.cssText = 'position:absolute;left:0;right:0;height:auto;visibility:hidden'; pie.parentNode.appendChild(x); s.textContent = n + ' de ' + n;
+      this._f.forEach(function (f) { b.textContent = f.titulo; m = Math.max(m, p.offsetHeight); }); x.remove();
+      this._pieK = k; return this._pieH = Math.max(m + 12, c.classList.contains('tachas') && c.classList.contains('angosta') ? 54 : 36);
+    }
     _medir() {
       this._vestirMedidas(); var c = this._card, W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
-      var ang = W < 769; if (c.classList.contains('angosta') !== ang) { c.classList.toggle('angosta', ang); H = c.clientHeight; this._tapizar(); }
+      var ang = (this._llena ? W : this.clientWidth) < 769; if (c.classList.contains('angosta') !== ang) { c.classList.toggle('angosta', ang); H = c.clientHeight; this._tapizar(); }
       var baja = H < 430; c.classList.toggle('baja', baja);      // con poco alto, la película le deja su lugar a la foto
       this._W = W; this._H = H;
-      var ar = ang ? 62 : 64, ab = (this._peli && !baja ? 78 : 20) + (ang ? (c.classList.contains('tachas') && !baja ? 68 : 44) : 36), bw = W * (ang ? .88 : .82), bh = Math.max(120, H - ar - ab), gap = ang ? 12 : 26, x = 0, antes = 0;
+      var ar = ang ? 62 : 64, film = (parseFloat(getComputedStyle(c.querySelector('.abajo')).paddingBottom) || 16) + (this._peli && !baja ? 60 : 0), pieH = this._altoPie(), ab = film + pieH + 4, bw = W * (ang ? .88 : .82), bh = Math.max(120, H - ar - ab), gap = ang ? 12 : 26, x = 0, antes = 0;
+      c.style.setProperty('--film', film + 'px'); c.style.setProperty('--pie', pieH + 'px');
       this._f.forEach((f, i) => {
         var w = Math.min(bw, bh * f.r), h = w / f.r, o = this._s[i], corr = w * .82;
         f.w = w; f.h = h; f.y = ar + (bh - h) / 2;
