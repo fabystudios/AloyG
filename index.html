@@ -33,6 +33,18 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
 //     botonFlotante: './navidad/pesebre-flot.png'
 </script>
 <script src="js/tema-navidad-precarga.js"></script> 
+
+<!-- AÑO NUEVO 2027: título del header + cartel colgante bajo "Últimas Novedades".
+     modo: 'prueba' = solo se ve con  ?ver=2027  ·  'auto' = se activa solo en "desde"  ·  'off' = apagado -->
+<script>
+  window.ANIO_NUEVO = {
+    modo:   'auto',
+    desde:  '2027-01-01T00:00:00-03:00',
+    hasta:  '2027-01-06T00:00:00-03:00',         // hasta el 5 de enero inclusive
+    titulo: './logos/logo-slg-2027-opt.webp'
+  };
+</script>
+<script src="js/anio-nuevo.js?v=1"></script>
   
   <!-- SEO Meta Tags -->
   <title>Parroquia San Luis Gonzaga - Villa Elisa, La Plata | Comunidad Católica</title>
@@ -177,7 +189,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=34"></script>
+  <script src="js/carga-componentes.js?v=35"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -1294,6 +1306,9 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
                    img-max-height="82px" img-max-height-mobile="58px"
 ></section-title>
 
+<!-- Cuelga del título de arriba. Aparece junto con el modo Año Nuevo (window.ANIO_NUEVO, en el head) -->
+<cartel-colgante img="./logos/logo-feliz-opt.webp" alt="Feliz Año Nuevo 2027" con-clase="anio-nuevo"></cartel-colgante>
+
 <!-- <video-deck-gold> -->
 
   <video-card-gold fecha="30 de Diciembre" video="./asantos/30dic_mob.mp4" poster="./asantos/30dic_mob.webp"
@@ -1700,6 +1715,23 @@ alto-mobile="95vh"
 
   video-offset-y="2.5"
       video-offset-x=".3"
+  video="./trad/trad30dic.mp4"
+  poster=""
+
+  loop
+  zoom
+
+  zoom-bg="./fondo.jpg"
+  zoom-float="./candy.png ./vela.png"
+  zoom-float-count="12"
+
+></video-frame-navidad>
+
+<video-frame-navidad
+  frame="./trad/biblia4.png"
+
+  video-offset-y="2.5"
+      video-offset-x=".3"
   video="./trad/mar-fatima.mp4"
   poster=""
 
@@ -1733,7 +1765,7 @@ alto-mobile="95vh"
 
 
 
-<video-frame-navidad
+<!-- <video-frame-navidad
   frame="./trad/biblia4.png"
 
   video-offset-y="2.5"
@@ -1748,7 +1780,7 @@ alto-mobile="95vh"
   zoom-float="./candy.png ./vela.png"
   zoom-float-count="12"
 
-></video-frame-navidad>
+></video-frame-navidad> -->
 
 <!-- <video-frame-navidad
   frame="./trad/biblia4.png"
