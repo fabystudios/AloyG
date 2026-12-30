@@ -54,9 +54,9 @@
     .entrada .btn { width:100%; min-height:54px; font-size:1.05rem; }
     .entrada a { display:inline-block; margin-top:22px; padding:6px 0; color:var(--violeta); }
     @media (min-width:769px) {
-      .entrada { grid-template:1fr / min(61vh, 45vw) 1fr; }
+      .entrada { grid-template:1fr / min(52.5vh, 45vw) 1fr; }
       .entrada figure { aspect-ratio:auto; max-height:none; height:100vh; border:0; border-right:6px solid var(--dorado); }
-      .entrada img { object-position:50% 50%; }
+      .entrada img { object-position:50% 0; }
       .entrada > div { align-self:center; margin:0; padding:40px clamp(40px, 7vw, 110px); max-width:680px; }
       .entrada .btn { width:auto; padding-inline:32px; }
       .entrada a { display:block; width:max-content; }
@@ -173,7 +173,7 @@
 </head>
 <body>
   <section id="ingreso" class="entrada">
-    <figure><img src="./img/panel-san-luis.webp" alt="San Luis Gonzaga con una cruz y lirios"></figure>
+    <figure><img src="./img/aloy.webp" alt="Imagen de San Luis Gonzaga con la cruz"></figure>
     <div>
       <h1>San Luis Gonzaga en números</h1>
       <p>Mirá cuántas personas visitan el sitio de la parroquia y qué les interesa.</p>
@@ -215,7 +215,7 @@
             <p>Acá vas a ver cuántas personas entran al sitio de la parroquia, qué miran y cómo llegan. Google te va a pedir permiso para mostrar los datos.</p>
             <button id="inf-ver" class="btn dorado" type="button">Ver informe</button>
           </div>
-          <img class="retrato" src="./img/panel-san-luis-retrato.webp" alt="">
+          <img class="retrato" src="./img/aloy-retrato.webp" alt="">
         </div>
         <div id="inf-controles" class="controles" hidden>
           <div class="solapas" role="group" aria-label="Período">
@@ -561,7 +561,8 @@
         var dif = act[0] - ant[0];
         txt.append(crear('p', dif === 0 ? 'La misma cantidad que en los ' + periodo + ' días anteriores.' : num(Math.abs(dif)) + (dif > 0 ? ' más' : ' menos') + ' que en los ' + periodo + ' días anteriores.'));
       } else if (!act[0]) txt.append(crear('p', 'La medición recién empieza. Los datos pueden tardar uno o dos días en aparecer.'));
-      var foto = crear('img', null, 'retrato'); foto.src = './img/panel-san-luis-retrato.webp'; foto.alt = '';
+      var foto = crear('img', null, 'retrato'); foto.src = './img/aloy-retrato.webp'; foto.alt = '';
+      
       portada.append(txt, foto);
 
       var dl = crear('dl', null, 'cifras');
