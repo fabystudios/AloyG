@@ -8,14 +8,14 @@
  *  - Sin publicidad: las señales de anuncios de Google quedan apagadas.
  *  - Clics del menú: se registran como  menu_avisos_con_punto / menu_avisos_sin_punto , etc.
  *    Llevan el dato en el nombre para verlos en Analytics (Informes → Eventos) sin configurar nada.
- *  - El aviso sale una sola vez. Se vuelve a abrir desde "Privacidad", en el pie de página.
+ *  - El aviso no sale solo: se abre desde "Privacidad", en el pie de página.
  */
 (function () {
   'use strict';
 
   var ID = 'G-GX6KWD2LR7';
   var DOMINIOS = ['sanluisgonzaga.ar', 'www.sanluisgonzaga.ar'];
-  var CLAVE = 'estadisticas';                 // "si" = aviso leído · "no" = no quiere que lo midan
+  var CLAVE = 'estadisticas';                 // "si" = permite medir · "no" = no quiere que lo midan
 
   function leer() { try { return localStorage.getItem(CLAVE); } catch (e) { return null; } }
   function guardar(v) { try { localStorage.setItem(CLAVE, v); } catch (e) { /* modo privado */ } }
@@ -60,7 +60,7 @@
     gtag('event', 'menu_' + a.dataset.badge.replace(/\W/g, '_') + (con ? '_con_punto' : '_sin_punto'));
   }, true);
 
-  function mostrarAviso(porPedido) {
+  function mostrarAviso() {
     if (document.getElementById('aviso-privacidad')) return;
     var caja = document.createElement('div');
     caja.id = 'aviso-privacidad';
@@ -77,12 +77,12 @@
       '</style>' +
       '<section role="region" aria-label="Aviso de privacidad">' +
       '<p>Usamos cookies de Google Analytics para saber cuántas personas visitan el sitio y qué secciones les sirven. No las usamos para publicidad.</p>' +
-      '<div><button class="si" type="button">Entendido</button><button class="no" type="button">No medir mis visitas</button></div>' +
+      '<div><button class="si" type="button">Permitir</button><button class="no" type="button">No medir mis visitas</button></div>' +
       '</section>';
     r.querySelector('.si').onclick = function () { guardar('si'); caja.remove(); medir(); };
     r.querySelector('.no').onclick = function () { guardar('no'); caja.remove(); noMedir(); };
     document.body.appendChild(caja);
-    if (porPedido) r.querySelector('.si').focus();
+    r.querySelector('.si').focus();
   }
 
   function enlacePie() {
@@ -92,14 +92,14 @@
     b.type = 'button';
     b.textContent = 'Privacidad';
     b.style.cssText = 'background:none;border:0;padding:4px 6px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer';
-    b.onclick = function () { mostrarAviso(true); };
+    b.onclick = function () { mostrarAviso(); };
     pie.appendChild(document.createTextNode(' '));
     pie.appendChild(b);
   }
 
   if (leer() === 'no') noMedir(); else medir();
 
-  function iniciar() { enlacePie(); if (!leer()) mostrarAviso(false); }
+  function iniciar() { enlacePie(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();
