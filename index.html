@@ -1177,6 +1177,8 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   tema="gala"
   efecto="luz"
   slides='[
+    {"mob": "30dic.mp4", "poster": "", "title": ""},
+    {"mob": "lamparitas.mp4", "poster": "", "title": ""},
     {"mob": "jesus.mp4", "poster": "", "title": ""},
     {"mob": "tren.mp4", "poster": "", "title": ""},
       
@@ -1341,11 +1343,12 @@ alto-mobile="95vh"
   efectos="destellos diafragma flash revelado brillo polvo inclinar confeti"
   base-path="./actividades/gallery/"
   miniaturas="mini/"
-  fotos="0.webp, 1-20.jpg, 21.webp"
+  fotos="1.webp, 0.webp, 2-20.jpg, 21.webp"
   segundos="4"
   epigrafes='{
-    "0.webp":"¡Jesús nació entre nosotros!",
+
     "1.webp":"¡Nació Jesús!",
+    "0.webp":"¡Jesús nació entre nosotros!",
     "2.webp":"María en Nazaret",
     "3.webp":"La Anunciación",
     "4.jpg":"La Anunciación",
@@ -9035,6 +9038,9 @@ id="MISAS"
   <!-- Componente de Feria -->
 
 
+  <!-- CARTEL AL PIE: escribí el texto en mensaje="…". Vacío = no se muestra. Opcional: hasta="2027-01-06" -->
+  <script src="components/aviso-cartel.js?v=1" defer></script>
+  <aviso-cartel mensaje=""></aviso-cartel>
 </body>
 
 </html>
