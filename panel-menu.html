@@ -162,6 +162,40 @@
     .acciones { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:8px; }
     .hasta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:.9rem; color:var(--gris); }
     .hasta input { min-height:44px; padding:6px 10px; border:1px solid #9d95b6; border-radius:12px; background:#fff; color:var(--tinta); }
+    /* ── Cartel ── */
+    #cartel h2 { font:600 1.5rem/1.2 var(--titulo); }
+    #cartel > p { color:var(--gris); margin:6px 0 18px; max-width:70ch; }
+    #cartel form { display:grid; gap:24px; }
+    #car-estado { padding:12px 16px; border-radius:12px; background:var(--suave); font-weight:500; }
+    #car-estado.on { background:#e2f3e8; color:#14522c; }
+    .campo > label, legend { display:block; font-weight:600; margin-bottom:8px; padding:0; }
+    .campo small { display:block; color:var(--gris); font-size:.88rem; margin-top:6px; }
+    textarea { width:100%; min-height:110px; resize:vertical; font:inherit; }
+    #car-titulo { width:100%; min-height:46px; }
+    textarea, #car-titulo, .fechas input { padding:10px 12px; border:1px solid #9d95b6; border-radius:12px; background:#fff; color:var(--tinta); }
+    fieldset { border:0; margin:0; padding:0; min-width:0; }
+    .posiciones { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:10px; }
+    .posiciones label { position:relative; cursor:pointer; text-align:center; font-size:.9rem; padding:12px 8px 10px; border:2px solid var(--linea); border-radius:14px; }
+    .posiciones input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .posiciones label:has(:checked) { border-color:var(--violeta); background:var(--suave); font-weight:600; }
+    .posiciones label:has(:focus-visible) { outline:3px solid var(--dorado); outline-offset:2px; }
+    .mini { display:flex; width:78px; height:50px; margin:0 auto 8px; padding:4px; border-radius:6px; background:#fff; border:1px solid #9d95b6; align-items:flex-end; justify-content:center; }
+    .mini::before { content:""; width:100%; height:12px; border-radius:3px; background:var(--violeta); }
+    .mini.arriba { align-items:flex-start; }
+    .mini.centro { align-items:center; background:#c9c3da; } .mini.centro::before { width:44px; height:22px; }
+    .mini.abajo-izquierda { justify-content:flex-start; } .mini.abajo-derecha { justify-content:flex-end; }
+    .mini.abajo-izquierda::before, .mini.abajo-derecha::before { width:32px; height:18px; }
+    .imagen { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+    .imagen > span { width:84px; height:84px; flex:none; display:grid; place-items:center; border-radius:50%; border:4px solid var(--dorado); overflow:hidden; background:var(--suave); color:var(--gris); font-size:.8rem; text-align:center; }
+    .imagen img { width:100%; height:100%; object-fit:cover; display:block; }
+    .imagen div { display:flex; flex-wrap:wrap; gap:8px; flex:1; min-width:200px; }
+    .fechas { display:flex; flex-wrap:wrap; gap:12px 20px; }
+    .fechas label { display:grid; gap:4px; font-size:.92rem; color:var(--gris); }
+    .fechas input { min-height:46px; }
+    .tilde { display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+    .tilde input { width:20px; height:20px; margin:2px 0 0; flex:none; accent-color:var(--violeta); }
+    .botones { display:flex; flex-wrap:wrap; gap:10px; }
+    @media (max-width:768px) { .botones .btn { flex:1 1 100%; } .posiciones { grid-template-columns:repeat(2, 1fr); } }
     #rifa { margin-top:18px; }
     #rifa p { margin-bottom:14px; }
     @media (max-width:768px) { #lista li { padding:16px; } }
@@ -189,7 +223,8 @@
         <img src="./logos/gfe-opt.webp" alt="">
         <h1>San Luis Gonzaga en números</h1>
         <div id="solapas" class="solapas" role="group" aria-label="Sección">
-          <button id="sol-menu" type="button">Puntos del menú</button>
+          <button id="sol-menu" type="button">Menú</button>
+          <button id="sol-cartel" type="button">Cartel</button>
           <button id="sol-informe" type="button">Estadísticas</button>
         </div>
         <button id="salir" class="btn suave" type="button">Salir</button>
@@ -206,6 +241,55 @@
           <p>Crea la copia pública que usa rifa-foto.html, solo con número, estado y primer nombre. Correos y DNI no se copian. Se hace una sola vez.</p>
           <button id="rifa-publicar" class="btn" type="button">Publicar resultado</button>
         </div>
+      </section>
+
+      <section id="cartel" hidden>
+        <h2>Cartel de aviso</h2>
+        <p>Un mensaje que aparece al entrar al sitio, con el botón "Entendido". Cada persona lo ve hasta que lo toca.</p>
+        <form id="car-form" class="bloque" novalidate>
+          <div id="car-estado" role="status"></div>
+          <div class="campo">
+            <label for="car-titulo">Título (opcional)</label>
+            <input id="car-titulo" type="text" maxlength="50" placeholder="Ej.: Feliz Año Nuevo" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="car-mensaje">Mensaje</label>
+            <textarea id="car-mensaje" maxlength="300" aria-describedby="car-cuenta"></textarea>
+            <small id="car-cuenta"></small>
+          </div>
+          <div class="campo" role="group" aria-labelledby="car-img-rotulo">
+            <label id="car-img-rotulo" for="car-img-subir">Imagen</label>
+            <div class="imagen">
+              <span><img id="car-img" src="./img/aloy-retrato.webp" alt="Imagen elegida para el cartel"><b id="car-img-no" hidden>Sin imagen</b></span>
+              <div>
+                <button id="car-img-subir" class="btn suave" type="button">Elegir otra foto</button>
+                <button id="car-img-slg" class="btn suave" type="button">Usar San Luis</button>
+                <button id="car-img-quitar" class="btn suave" type="button">Sin imagen</button>
+              </div>
+              <input id="car-img-archivo" type="file" accept="image/*" hidden>
+            </div>
+            <small>Se recorta en un círculo y se achica sola. Conviene una foto con el motivo en el centro.</small>
+          </div>
+          <fieldset>
+            <legend>Dónde aparece</legend>
+            <div id="car-posiciones" class="posiciones"></div>
+          </fieldset>
+          <fieldset class="campo">
+            <legend>Cuándo se muestra</legend>
+            <div class="fechas">
+              <label>Desde <input id="car-desde" type="date"></label>
+              <label>Hasta (inclusive) <input id="car-hasta" type="date"></label>
+            </div>
+            <small>Sin "desde", empieza ahora. Sin "hasta", queda hasta que lo quites.</small>
+          </fieldset>
+          <label id="car-repetir-caja" class="tilde"><input id="car-repetir" type="checkbox"> <span>Mostrarlo de nuevo a quienes ya tocaron "Entendido"</span></label>
+          <div class="botones">
+            <button id="car-publicar" class="btn" type="submit">Publicar cartel</button>
+            <button id="car-probar" class="btn suave" type="button">Ver cómo queda</button>
+            <button id="car-quitar" class="btn suave" type="button">Quitar cartel</button>
+          </div>
+        </form>
+        <aviso-cartel id="car-prueba" imagen="img/aloy-retrato.webp"></aviso-cartel>
       </section>
 
       <section id="informe" hidden>
@@ -244,6 +328,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="components/aviso-cartel.js?v=4"></script>
   <script>
   (function () {
     'use strict';
@@ -283,7 +368,7 @@
 
     function explicar(e) {
       switch (e && e.code) {
-        case 'permission-denied': return 'Firebase rechazó el permiso. Revisá que tu cuenta esté en "admins" con activo = true, y que las reglas publicadas sean las de firestore.rules.';
+        case 'permission-denied': return 'Firebase rechazó el permiso. Un administrador tiene que revisar tu cuenta en "admins" y las reglas publicadas en Firestore.';
         case 'unavailable': return 'No hay conexión con Firebase. Probá de nuevo en un momento.';
         case 'auth/unauthorized-domain': return 'Este dominio (' + location.hostname + ') no está autorizado. Agregalo en Firebase → Authentication → Settings → Authorized domains.';
         case 'auth/popup-blocked': return 'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes para este sitio.';
@@ -324,9 +409,13 @@
       return DOC.set(datos, { merge: true }).then(function () {
         toast(mensaje);
         // El correo no va en config/badges porque ese documento lo puede leer cualquiera
-        LOG.set({ por: usuario.email, seccion: s.nombre, cuando: firebase.firestore.FieldValue.serverTimestamp() })
-          .catch(function (e) { console.warn('[panel] no se guardó el registro', e); });
+        registrar(s.nombre);
       }).catch(function (e) { toast(explicar(e), true); pintar(); });
+    }
+
+    function registrar(seccion) {
+      LOG.set({ por: usuario.email, seccion: seccion, cuando: firebase.firestore.FieldValue.serverTimestamp() })
+        .catch(function (e) { console.warn('[panel] no se guardó el registro', e); });
     }
 
     function versionNueva() { return 'n' + Date.now(); }
@@ -389,6 +478,107 @@
       });
       if (foco) { var n = ul.querySelector('[data-foco="' + foco + '"]'); if (n) n.focus(); }
     }
+
+    var SAN_LUIS = './img/aloy-retrato.webp';
+
+    // ───────────── Cartel de aviso (lo muestra components/aviso-cartel.js) ─────────────
+    var CARTEL = db.doc('config/cartel');
+    var cartel = {}, tocado = false;   // tocado: hay cambios sin publicar en el formulario
+    var LUGARES = [['centro', 'En el centro'], ['arriba', 'Arriba'], ['abajo', 'Abajo'], ['abajo-izquierda', 'Abajo a la izquierda'], ['abajo-derecha', 'Abajo a la derecha']];
+
+    LUGARES.forEach(function (x) {
+      var l = document.createElement('label'), i = document.createElement('input'), m = document.createElement('span');
+      i.type = 'radio'; i.name = 'posicion'; i.value = x[0]; m.className = 'mini ' + x[0];
+      l.append(i, m, x[1]); $('car-posiciones').append(l);
+    });
+
+    // Imagen: '' = San Luis · 'no' = sin imagen · data:image/… = foto elegida.
+    // La foto va achicada dentro de config/cartel, así no hace falta usar Firebase Storage.
+    var imagen = '';
+    function ponerImagen(v, cambio) {
+      imagen = v;
+      $('car-img').hidden = v === 'no'; $('car-img-no').hidden = v !== 'no';
+      if (v !== 'no') $('car-img').src = v || SAN_LUIS;
+      $('car-img-slg').hidden = !v; $('car-img-quitar').hidden = v === 'no';
+      if (cambio) tocado = true;
+    }
+    function achicar(archivo) {
+      return new Promise(function (bien, mal) {
+        var url = URL.createObjectURL(archivo), i = new Image();
+        i.onload = function () {
+          var lado = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement('canvas'), x = c.getContext('2d');
+          c.width = c.height = 240;
+          x.fillStyle = '#fff'; x.fillRect(0, 0, 240, 240); x.imageSmoothingQuality = 'high';
+          x.drawImage(i, (i.naturalWidth - lado) / 2, (i.naturalHeight - lado) / 2, lado, lado, 0, 0, 240, 240);
+          URL.revokeObjectURL(url);
+          var d = c.toDataURL('image/webp', .82);
+          bien(/^data:image\/webp/.test(d) ? d : c.toDataURL('image/jpeg', .82));   // si el navegador no genera webp
+        };
+        i.onerror = function () { URL.revokeObjectURL(url); mal(new Error('No se pudo abrir esa foto. Probá con una JPG, PNG o WebP.')); };
+        i.src = url;
+      });
+    }
+    $('car-img-subir').onclick = function () { $('car-img-archivo').click(); };
+    $('car-img-slg').onclick = function () { ponerImagen('', true); };
+    $('car-img-quitar').onclick = function () { ponerImagen('no', true); };
+    $('car-img-archivo').onchange = function () {
+      var f = this.files[0]; this.value = '';
+      if (f) achicar(f).then(function (d) { ponerImagen(d, true); }).catch(function (e) { toast(e.message, true); });
+    };
+
+    function lugar() { return $('car-form').elements.posicion.value || 'abajo'; }
+    function contar() { $('car-cuenta').textContent = $('car-mensaje').value.length + ' de 300 letras. Cuanto más corto, más se lee.'; }
+
+    function pintarCartel() {
+      var c = cartel, h = hoy(), e = $('car-estado'), on = false, t = 'No hay ningún cartel publicado.';
+      if (c.activo) {
+        if (c.hasta && c.hasta < h) t = 'El cartel venció el ' + fechaCorta(c.hasta) + '. Ya no se muestra.';
+        else if (c.desde && c.desde > h) t = 'Programado: empieza a verse el ' + fechaCorta(c.desde) + (c.hasta ? ' y termina el ' + fechaCorta(c.hasta) : '') + '.';
+        else { on = true; t = 'Publicado: se está mostrando' + (c.hasta ? ' hasta el ' + fechaCorta(c.hasta) : ', sin fecha de fin') + '.'; }
+      }
+      e.textContent = t; e.className = on ? 'on' : '';
+      $('car-quitar').hidden = !c.activo;
+      $('car-repetir-caja').hidden = !c.activo;
+      if (tocado) return;              // no pisar lo que se está escribiendo
+      $('car-titulo').value = c.titulo || '';
+      ponerImagen(c.imagen || '');
+      $('car-mensaje').value = c.mensaje || '';
+      $('car-form').elements.posicion.value = c.posicion || 'abajo';
+      $('car-desde').value = c.desde || ''; $('car-hasta').value = c.hasta || '';
+      $('car-repetir').checked = false;
+      contar();
+    }
+
+    function limpiarCartel() { cartel = {}; tocado = false; pintarCartel(); $('car-prueba')._cerrar(); }
+
+    function guardarCartel(datos, aviso) {
+      ['car-publicar', 'car-quitar'].forEach(function (id) { $(id).disabled = true; });
+      return CARTEL.set(datos, { merge: true }).then(function () {
+        tocado = false; cartel = Object.assign({}, cartel, datos); pintarCartel();
+        toast(aviso); registrar('Cartel');
+      }).catch(function (e) { toast(explicar(e), true); })
+        .then(function () { ['car-publicar', 'car-quitar'].forEach(function (id) { $(id).disabled = false; }); });
+    }
+
+    $('car-form').oninput = function () { tocado = true; contar(); };
+    $('car-form').onsubmit = function (ev) {
+      ev.preventDefault();
+      var m = $('car-mensaje').value.trim(), tit = $('car-titulo').value.trim(), d = $('car-desde').value, h = $('car-hasta').value;
+      if (!m) { $('car-mensaje').focus(); return toast('Escribí el mensaje del cartel.', true); }
+      if ($('car-desde').validity.badInput || $('car-hasta').validity.badInput) return toast('Hay una fecha incompleta.', true);
+      if (h && h < hoy()) { $('car-hasta').focus(); return toast('La fecha "hasta" ya pasó.', true); }
+      if (d && h && d > h) { $('car-desde').focus(); return toast('"Desde" tiene que ser anterior a "hasta".', true); }
+      // Con otra versión, el cartel les vuelve a salir también a quienes ya tocaron "Entendido"
+      var version = !cartel.activo || !cartel.version || cartel.mensaje !== m || (cartel.titulo || '') !== tit || $('car-repetir').checked ? versionNueva() : cartel.version;
+      guardarCartel({ activo: true, titulo: tit, mensaje: m, imagen: imagen, posicion: lugar(), desde: d, hasta: h, version: version },
+        d > hoy() ? 'Cartel programado para el ' + fechaCorta(d) : 'Cartel publicado');
+    };
+    $('car-quitar').onclick = function () { guardarCartel({ activo: false }, 'Cartel quitado del sitio'); };
+    $('car-probar').onclick = function () {
+      var m = $('car-mensaje').value.trim();
+      if (!m) { $('car-mensaje').focus(); return toast('Escribí el mensaje para ver cómo queda.', true); }
+      $('car-prueba').probar({ titulo: $('car-titulo').value, mensaje: m, imagen: imagen, posicion: lugar() });
+    };
 
     // ───────────── Copia pública de la rifa (se hace una vez; después el bloque no aparece más) ─────────────
     var RESULTADO = db.doc('config/rifa_resultado');
@@ -637,8 +827,9 @@
     marcarPeriodo();
 
     function mostrar(cual) {
-      ['menu', 'informe'].forEach(function (x) { $(x).hidden = x !== cual; $('sol-' + x).setAttribute('aria-pressed', x === cual); });
+      ['menu', 'cartel', 'informe'].forEach(function (x) { $(x).hidden = x !== cual; $('sol-' + x).setAttribute('aria-pressed', x === cual); });
     }
+    $('sol-cartel').onclick = function () { mostrar('cartel'); };
     $('sol-menu').onclick = function () { mostrar('menu'); };
     $('sol-informe').onclick = function () { mostrar('informe'); };
 
@@ -647,11 +838,10 @@
       cortar.forEach(function (f) { f(); }); cortar = [];
       usuario = null; config = {};
       $('panel').hidden = true; $('ingreso').hidden = false; $('entrar').disabled = false;
-      $('rifa').hidden = true; $('ultimo').textContent = ''; ponerAvatar(null);
+      $('rifa').hidden = true; $('ultimo').textContent = ''; ponerAvatar(null); limpiarCartel();
     }
 
     // Foto de la cuenta de Google en la bienvenida. Sin foto, o si no carga, queda San Luis.
-    var SAN_LUIS = './img/aloy-retrato.webp';
     function ponerAvatar(url) {
       var img = $('avatar');
       img.onerror = function () { img.onerror = null; img.src = SAN_LUIS; };
@@ -661,8 +851,8 @@
     function abrirPanel(u) {
       usuario = u;
       return db.doc('admins/' + u.email).get().then(function (d) {
-        // admins/{correo}:  activo = true → panel completo  ·  activo = false + informes = true → solo estadísticas.
-        // Las reglas de Firestore exigen activo = true para escribir, así que "informes" no da ningún permiso más.
+        // admins/{correo}:  activo = true → panel completo  ·  activo = false + informes = true → solo estadísticas y cartel.
+        // Quien manda son las reglas de Firestore: con "informes" solo se puede escribir config/cartel, no los puntos ni la rifa.
         var datos = d.exists ? d.data() : {};
         var admin = datos.activo === true;
         if (!admin && datos.informes !== true) {
@@ -675,8 +865,10 @@
           var nombre = (u.displayName || '').trim().split(/\s+/)[0];
           ponerAvatar(u.photoURL);
           $('saludo').textContent = nombre ? 'Hola, ' + nombre : 'Hola';
-          $('solapas').hidden = !admin;
+          $('sol-menu').hidden = !admin;
           mostrar(admin ? 'menu' : 'informe');
+          cortar.push(CARTEL.onSnapshot(function (s) { cartel = (s.exists && s.data()) || {}; pintarCartel(); },
+            function (e) { toast(explicar(e), true); }));
           if (!admin) { $('ingreso').hidden = true; $('panel').hidden = false; return; }
           cortar.push(DOC.onSnapshot(function (s) {
             config = (s.exists && s.data().secciones) || {};
