@@ -67,7 +67,7 @@
 
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
-  <script src="./components/actividades-vitral.js?v=2" defer></script>
+  <script src="./components/actividades-vitral.js?v=3" defer></script>
   <script src="js/carga-componentes.js?v=35"></script>
   <script src="js/estadisticas.js?v=2" defer></script>
 
@@ -112,6 +112,7 @@
     .turnos { width: 100%; border-collapse: collapse; font-size: .95rem; background: rgba(4, 14, 42, .5); border-radius: 10px; overflow: hidden; }
     .turnos th, .turnos td { padding: 8px 10px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, .13); }
     .turnos th { color: #ffe6a0; font-weight: 600; }
+    .turnos em { color: #ffe6a0; }
     .turnos td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
     /* Sin JavaScript, la semana se lee como una lista común */
     semana-parroquial:not(:defined) ul { list-style: none; padding: 0; }
@@ -498,20 +499,20 @@
   <main>
 
     <!-- ═══ La semana: qué hay hoy y los próximos días ═══
-         Si cambia un horario, se cambia acá y en la tarjeta correspondiente de más abajo. -->
+         LOS DÍAS Y HORARIOS SE CAMBIAN DESDE panel-menu.html: solapa Actividades (y solapa Horarios para las misas).
+         Lo que está escrito acá y en las tarjetas es el respaldo, por si no hay conexión con Firebase. -->
     <section class="semana">
       <a class="volver" href="index.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al inicio</a>
       <h1>Cada día, una luz encendida</h1>
       <p class="bajada">Elegí un día y mirá qué hay en la parroquia.</p>
-      <semana-parroquial>
+      <semana-parroquial panel>
         <ul>
-          <li data-cuando="lun-vie 18:00; sab 17:00; dom 11:00, 19:00" data-href="#horas">Misa</li>
-          <li data-cuando="dom 09:30" data-lugar="Calle 408 entre Belgrano y 26" data-href="#horas">Misa en la Capilla Ntra. Sra. de Fátima</li>
-          <li data-cuando="sab#3 16:00" data-lugar="Calle 421 bis entre 21d y 22" data-href="#horas">Misa en la Ermita de Schoenstatt</li>
+          <li data-misa data-cuando="lun-vie 18:00; sab 17:00; dom 11:00, 19:00" data-href="#horas">Misa</li>
+          <li data-misa data-cuando="dom 09:30" data-lugar="Calle 408 entre Belgrano y 26" data-href="#horas">Misa en la Capilla Ntra. Sra. de Fátima</li>
+          <li data-misa data-cuando="sab#3 16:00" data-lugar="Calle 421 bis entre 21d y 22" data-href="#horas">Misa en la Ermita de Schoenstatt</li>
           <li data-cuando="jue 08:00-18:00" data-href="#adoracion">Adoración Eucarística</li>
           <li data-cuando="mar 16:00" data-lugar="Calle 52 y 9" data-href="#caritas">Cáritas Parroquial</li>
           <li data-cuando="sab#2 10:00-12:30" data-lugar="Calle 52 entre 8 y 9" data-href="#feria">Feria Americana de Cáritas</li>
-          <!-- VACACIONES: cuando vuelvan los scouts, borrar data-pausa acá y pausa="…" en su tarjeta (id="usca") -->
           <li data-pausa data-cuando="sab 14:00-18:00" data-href="#usca">Grupo Scout USCA</li>
           <li data-fecha="2027-01-03T19:00" data-href="#afligidos">Intención especial: enfermos y afligidos</li>
         </ul>
@@ -535,35 +536,26 @@
       <details slot="extra" class="ver-turnos">
         <summary>Ver los turnos</summary>
           <table class="turnos">
-            <thead>
-              <tr>
-                <th>Horario</th>
-                <th colspan="2">Adoradores de los jueves</th>
-              </tr>
-            </thead>
-                   <!-- <tr> <td>8:00 – 9:00</td>   <td class="ado-empty" colspan="2">Turno disponible</td> </tr> -->
+            <thead><tr><th>Horario</th><th>Adoradores de los jueves</th></tr></thead>
             <tbody>
-              <!-- <tr><td>8:00 – 9:00</td><td>Baldo y Karla Seixas</td><td>—</td></tr> -->
-              <tr> <td>8:00 – 9:00</td>   <td>Ana</td> <td>Martina</td>                </tr>
-              <tr> <td>9:00 – 10:00</td>  <td>María José Arauz</td> <td>—</td>   </tr>
-              <tr> <td>10:00 – 11:00</td> <td>Roberto S</td> <td>—</td>       </tr>                             
-             <tr> <td>11:00 – 12:00</td>  <td>Karla Xeijas</td> <td>—</td>        </tr>   
-              <tr> <td>11:15 – 12:00</td> <td>—</td> <td>María José</td>           </tr>
-              <tr> <td>12:00 – 13:00</td> <td>Emilse</td><td>—</td></tr>
-              <tr> <td>13:00 – 14:00</td>  <td>Noelia</td> <td>—</td>             </tr>
-              <tr> <td>14:00 – 15:00</td> <td>Baldo</td><td>—</td></tr>
-              <tr> <td>15:00 – 16:00</td> <td>Daniela S.</td><td>—</td> </tr>
-              <tr> <td>16:00 – 17:00</td> <td>Diana, Celestino</td> <td>Gisela</td> </tr>
-              <tr> <td>17:00 – 18:00</td> <td>Tato</td> <td>Glady</td>   </tr>
-              <tr> <td>17:30 – 18:00</td><td>—</td><td>Hernán</td></tr>
-              <!-- <tr> <td>9:00 – 10:00</td>  <td class="ado-empty" colspan="2">Turno disponible</td> </tr> -->
-
+              <tr><td>08:00 – 09:00</td><td>Ana, Martina</td></tr>
+              <tr><td>09:00 – 10:00</td><td>María José Arauz</td></tr>
+              <tr><td>10:00 – 11:00</td><td>Roberto S</td></tr>
+              <tr><td>11:00 – 12:00</td><td>Karla Xeijas</td></tr>
+              <tr><td>11:15 – 12:00</td><td>María José</td></tr>
+              <tr><td>12:00 – 13:00</td><td>Emilse</td></tr>
+              <tr><td>13:00 – 14:00</td><td>Noelia</td></tr>
+              <tr><td>14:00 – 15:00</td><td>Baldo</td></tr>
+              <tr><td>15:00 – 16:00</td><td>Daniela S.</td></tr>
+              <tr><td>16:00 – 17:00</td><td>Diana, Celestino, Gisela</td></tr>
+              <tr><td>17:00 – 18:00</td><td>Tato, Glady</td></tr>
+              <tr><td>17:30 – 18:00</td><td>Hernán</td></tr>
             </tbody>
           </table>
       </details>
     </actividad-vitral>
 
-    <!-- Misa con fecha: se cambia "fecha" acá y "data-fecha" en la semana. Al pasar, la tarjeta avisa sola. -->
+    <!-- Misa con fecha única. Al pasar, la tarjeta avisa sola. -->
     <actividad-vitral id="afligidos" tema="cielo" lado="der" fecha="2027-01-03T19:00"
       imagen="/img-cards/misa-foto.jpg" imagen-alt="Oración por los enfermos en el templo parroquial" foco="derecha"
       agenda="Misa por los enfermos y afligidos" lugar="Parroquia San Luis Gonzaga">
@@ -609,7 +601,6 @@
       <a slot="accion" href="https://maps.app.goo.gl/HEUbb5TpXXdb9ETR6" target="_blank" rel="noopener">Ver la entrada en el mapa</a>
     </actividad-vitral>
 
-    <!-- El horario de la feria está en dos lugares: acá ("cuando") y en la semana de arriba ("data-cuando") -->
     <actividad-vitral id="feria" tema="oro" lado="der" cuando="sab#2 10:00-12:30"
       imagen="./img/feria-vitral.webp" imagen-alt="Ilustración: una mujer elige un vestido floreado en la feria"
       agenda="Feria Americana de Cáritas" lugar="Parroquia San Luis Gonzaga, calle 52 entre 8 y 9">
@@ -623,7 +614,8 @@
       imagen="/img/usca-opt.webp" imagen-alt="Emblema del Grupo Scout San Francisco de Asís N.º 93, USCA" ajuste="medallon"
       agenda="Grupo Scout San Francisco de Asís (USCA)">
       <h3 slot="titulo">Grupo Scout San Francisco de Asís</h3>
-      <p>Cada sábado, los scouts de la USCA comparten la tarde. Hay cupos desde los 11 años. Ahora están de vacaciones: la fecha de vuelta se consulta en su Instagram.</p>
+      <p>Cada sábado, los scouts de la USCA comparten la tarde. Hay cupos desde los 11 años.</p>
+      <p data-en-pausa>Ahora están de receso. Las novedades se publican en su Instagram.</p>
       <a slot="accion" href="https://www.instagram.com/gruposfa93usca?igsh=cHg2M3pudHJoNjh3" target="_blank" rel="noopener">Conocelos en Instagram</a>
     </actividad-vitral>
 

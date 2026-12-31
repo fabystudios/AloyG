@@ -225,6 +225,33 @@
       .barra .solapas { gap:2px; } .barra .solapas button { padding:6px 7px; font-size:.9rem; }
       .lugar { padding:14px 12px; }
     }
+    /* ── Actividades ── */
+    #actividades h2 { font:600 1.5rem/1.2 var(--titulo); }
+    #actividades > p { color:var(--gris); margin:6px 0 18px; max-width:70ch; }
+    #act-form { display:grid; gap:18px; }
+    #act-form h4 { margin:0; font:600 1.1rem/1.3 var(--titulo); color:var(--violeta); }
+    #act-form small { color:var(--gris); font-size:.88rem; }
+    #act-lista, #act-especiales, #act-turnos { display:grid; gap:14px; margin:14px 0; }
+    #act-especiales:empty { margin:0 0 14px; display:block; }
+    #act-especiales .lugar .pie-lugar > button { visibility:visible !important; }
+    .fila-a > *, .fila-t > *, .dos > *, .tres > * { min-width:0; }
+    #act-form .lugar > .btn { justify-self:start; }
+    .dato select { width:100%; min-height:46px; padding:8px 12px; font:inherit; font-size:1rem; border:1px solid #9d95b6; border-radius:12px; background:#fff; color:var(--tinta); }
+    .fila-a, .fila-t, .dos, .tres { display:grid; gap:10px; align-items:end; }
+    .fila-a { grid-template-columns:1.3fr 1fr .8fr .9fr auto; }
+    .fila-t { grid-template-columns:150px 150px 1fr auto; }
+    .dos { grid-template-columns:repeat(2, minmax(0, 1fr)); } .tres { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    #act-previa { margin-top:24px; scroll-margin-top:12px; }
+    #act-previa h3 { font:600 1.25rem/1.25 var(--titulo); margin-bottom:12px; }
+    #act-semana { padding:26px 12px 18px; border-radius:20px; background:linear-gradient(180deg, #0b2560, #061334); }
+    @media (max-width:768px) {
+      .dos { grid-template-columns:minmax(0, 1fr); } .tres { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+      .fila-a, .fila-t { grid-template-columns:repeat(2, minmax(0, 1fr)); padding-bottom:14px; border-bottom:1px solid var(--linea); }
+      .fila-t .dato:nth-child(3), .fila-a .dato:nth-child(-n+2), .fila-a .chico, .fila-t .chico { grid-column:1 / -1; }
+      .fila-a .chico, .fila-t .chico { justify-self:end; }
+      #act-publicar { flex-basis:100%; }
+      .barra #solapas { flex-wrap:wrap; } .barra #solapas button { flex:1 1 30%; }
+    }
     #rifa { margin-top:18px; }
     #rifa p { margin-bottom:14px; }
     @media (max-width:768px) { #lista li { padding:16px; } }
@@ -255,6 +282,7 @@
           <button id="sol-menu" type="button">Menú</button>
           <button id="sol-cartel" type="button">Cartel</button>
           <button id="sol-horarios" type="button">Horarios</button>
+          <button id="sol-actividades" type="button">Actividades</button>
           <button id="sol-informe" type="button">Estadísticas</button>
         </div>
         <button id="salir" class="btn suave" type="button">Salir</button>
@@ -324,7 +352,7 @@
 
       <section id="horarios" hidden>
         <h2>Horarios e información</h2>
-        <p>Es la cinta que está debajo del carrusel, en el inicio del sitio. Los horarios de misa cambian también en la sección Misas.</p>
+        <p>Es la cinta que está debajo del carrusel, en el inicio del sitio. Los horarios de misa cambian también en la sección Misas y en la página Actividades.</p>
         <div id="hor-estado" class="estado-pub" role="status"></div>
         <form id="hor-form" novalidate hidden>
           <div class="bloque"><h3>Misas</h3>
@@ -341,6 +369,33 @@
           </div>
         </form>
         <div id="hor-previa" hidden><h3>Así queda en el sitio</h3><info-parroquia-marquee id="hor-prueba"></info-parroquia-marquee></div>
+      </section>
+
+      <section id="actividades" hidden>
+        <h2>Actividades</h2>
+        <p>Es la página Actividades del sitio: los siete días de arriba, las tarjetas y los turnos de adoración. Los horarios de misa se cambian en la solapa Horarios.</p>
+        <div id="act-estado" class="estado-pub" role="status"></div>
+        <form id="act-form" novalidate hidden>
+          <div class="bloque"><h3>Feriados y días especiales</h3><p>Solo cambian ese día. Después se borran solos.</p>
+            <div id="act-especiales"></div>
+            <button id="act-mas-especial" class="btn suave" type="button">Agregar día especial</button>
+          </div>
+          <div class="bloque"><h3>Días y horarios</h3><div id="act-lista"></div></div>
+          <div class="bloque"><h3>Turnos de adoración</h3><p>Los nombres los puede ver cualquiera que entre al sitio.</p>
+            <div class="datos"><label class="dato">Título de la lista<input id="act-ado-titulo" type="text" maxlength="60" placeholder="Ej.: Adoradores de enero"></label></div>
+            <div id="act-turnos"></div>
+            <div class="botones">
+              <button id="act-mas-turno" class="btn suave" type="button">Agregar turno</button>
+              <button id="act-vaciar" class="btn suave" type="button">Vaciar los nombres</button>
+            </div>
+          </div>
+          <div class="barra-pub">
+            <button id="act-publicar" class="btn" type="submit">Publicar actividades</button>
+            <button id="act-probar" class="btn suave" type="button">Ver la semana</button>
+            <button id="act-descartar" class="btn suave" type="button">Descartar cambios</button>
+          </div>
+        </form>
+        <div id="act-previa" hidden><h3>Así queda la semana en el sitio</h3><div id="act-semana"></div></div>
       </section>
 
       <section id="informe" hidden>
@@ -381,6 +436,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="components/aviso-cartel.js?v=4"></script>
   <script src="components/info-parroquia-marquee.js?v=2"></script>
+  <script src="components/actividades-vitral.js?v=3"></script>
   <script>
   (function () {
     'use strict';
@@ -763,10 +819,228 @@
       $('hor-publicar').disabled = true;
       INFO.set({ json: JSON.stringify(o), actualizado: ahora }).then(function () {
         infoTocado = false; recibirInfo(o, ahora);
-        toast('Horarios publicados en el sitio'); registrar('Horarios');
+        // La página Actividades lee estos textos: si no reconoce un día o una hora, no lo puede ubicar en la semana
+        var dudas = AV.misasDe(o).dudas;
+        if (dudas.length) toast('Publicado. Pero en la página Actividades no va a figurar "' + dudas[0] + '": escribilo como "Sábados" o "3° sábado del mes", y la hora como 18:00.', true);
+        else toast('Horarios publicados en el sitio');
+        registrar('Horarios');
       }).catch(function (e) { toast(explicar(e), true); estadoInfo(); });
     };
     window.addEventListener('beforeunload', function (e) { if (infoTocado) e.preventDefault(); });
+
+    // ───────────── Actividades (las muestra components/actividades-vitral.js en actividades.html) ─────────────
+    // Se guarda en config/actividades como { json, actualizado }. Las tarjetas salen de actividades.html: si se agrega
+    // una <actividad-vitral id="…">, aparece sola acá, y lo escrito en la página es el punto de partida.
+    var ACT = db.doc('config/actividades'), AV = window.ActividadesVitral;
+    var DIA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    var act = null, base = null, actTocado = false, actListo = false, piezasAct = null;
+
+    function tocarAct() { actTocado = true; estadoAct(); }
+    function entrada(rotulo, tipo, valor, largo, ejemplo) {
+      var l = elem('label', 'dato'), i = elem('input');
+      i.type = tipo; i.value = valor || ''; if (largo) i.maxLength = largo; if (ejemplo) i.placeholder = ejemplo;
+      l.append(rotulo, i); l.valor = function () { return i.value.trim(); }; l.entrada = i; return l;
+    }
+    function lista(rotulo, opciones, valor) {
+      var l = elem('label', 'dato'), s = elem('select');
+      opciones.forEach(function (o) { var x = elem('option', '', o[1]); x.value = o[0]; s.append(x); });
+      s.value = valor; l.append(rotulo, s); l.valor = function () { return s.value; }; l.entrada = s; return l;
+    }
+    function tilde(texto, si) {
+      var l = elem('label', 'tilde'), i = elem('input'); i.type = 'checkbox'; i.checked = !!si;
+      l.append(i, elem('span', '', texto)); l.valor = function () { return i.checked; }; l.entrada = i; return l;
+    }
+    function quitar(nodo, aviso) { return boton('Quitar', 'chico', aviso, function () { nodo.remove(); tocarAct(); }); }
+    function agregar(texto, caja, crear) {
+      return boton(texto, 'btn suave', null, function () { var f = crear(); caja.append(f); f.querySelector('input, select').focus(); tocarAct(); });
+    }
+    function leerFilas(caja) { return [].map.call(caja.children, function (f) { return f.leer(); }); }
+
+    function filaRegla(x) {
+      x = x || { nro: 0, dia: 6, desde: '', hasta: '' };
+      var f = elem('div', 'fila-a');
+      var n = lista('Cada cuánto', [[0, 'Todas las semanas'], [1, '1er (del mes)'], [2, '2do (del mes)'], [3, '3er (del mes)'], [4, '4to (del mes)'], [5, '5to (del mes)']], x.nro || 0);
+      var d = lista('Día', [1, 2, 3, 4, 5, 6, 0].map(function (k) { return [k, DIA[k]]; }), x.dia);
+      var a = entrada('Desde', 'time', x.desde), b = entrada('Hasta (opcional)', 'time', x.hasta);
+      f.append(n, d, a, b, quitar(f, 'Quitar este día'));
+      f.leer = function () { return { nro: +n.valor(), dia: +d.valor(), desde: a.valor(), hasta: b.valor() }; };
+      return f;
+    }
+    function fichaActividad(id, nombre, a) {
+      var s = elem('div', 'lugar'), h = elem('h4', '', nombre);
+      s.append(h);
+      if ('fecha' in a) {
+        var p = (a.fecha || '').split('T'), g = elem('div', 'dos'), d = entrada('Próxima fecha', 'date', p[0]), t = entrada('Hora', 'time', p[1]);
+        g.append(d, t);
+        s.append(g, elem('small', '', 'Cuando pasa la fecha, o si la dejás vacía, la página dice "Próxima fecha a confirmar".'));
+        s.leer = function () { return { nombre: nombre, fecha: d.valor() || t.valor() ? d.valor() + 'T' + t.valor() : '' }; };
+        return s;
+      }
+      var caja = elem('div', 'filas-h'), pa = a.pausa, si = tilde('En pausa (vacaciones, receso)', pa), det = elem('div', 'dos');
+      var tx = entrada('Qué se lee en la tarjeta', 'text', (pa && pa.texto) || 'Receso de verano', 40), v = entrada('Vuelve el (opcional)', 'date', pa && pa.vuelve);
+      (a.reglas || []).forEach(function (x) { caja.append(filaRegla(x)); });
+      det.append(tx, v); det.hidden = !pa;
+      si.entrada.onchange = function () { det.hidden = !si.valor(); };
+      s.append(caja, agregar('Agregar día', caja, function () { return filaRegla(); }), si, det);
+      s.leer = function () { return { nombre: nombre, reglas: leerFilas(caja), pausa: si.valor() ? { texto: tx.valor(), vuelve: v.valor() } : null }; };
+      return s;
+    }
+    function filaEspecial(x) {
+      x = x || { fecha: '', nota: '', misa: 'igual', horas: [], suspende: false };
+      var f = elem('div', 'lugar'), g = elem('div', 'dos'), hs = elem('div', 'tres');
+      var d = entrada('Fecha', 'date', x.fecha), n = entrada('Qué día es (opcional)', 'text', x.nota, 60, 'Ej.: Año Nuevo');
+      var m = lista('Misas de ese día', [['igual', 'Como siempre'], ['sin', 'No hay misa'], ['otro', 'Otro horario']], x.misa);
+      var ts = [0, 1, 2].map(function (k) { return entrada(k ? 'Otra (opcional)' : 'Hora de misa', 'time', (x.horas || [])[k]); });
+      var su = tilde('Ese día se suspenden las demás actividades', x.suspende), pie = elem('div', 'pie-lugar');
+      hs.append.apply(hs, ts); hs.hidden = x.misa !== 'otro';
+      m.entrada.onchange = function () { hs.hidden = m.valor() !== 'otro'; };
+      g.append(d, n); pie.append(quitar(f, 'Quitar este día especial')); f.append(g, m, hs, su, pie);
+      f.leer = function () {
+        return { fecha: d.valor(), nota: n.valor(), misa: m.valor(), horas: m.valor() === 'otro' ? ts.map(function (t) { return t.valor(); }).filter(Boolean).sort() : [], suspende: su.valor() };
+      };
+      return f;
+    }
+    function filaTurno(x) {
+      x = x || {};
+      var f = elem('div', 'fila-t'), a = entrada('Desde', 'time', x.desde), b = entrada('Hasta', 'time', x.hasta), n = entrada('Quiénes', 'text', x.nombres, 120, 'Vacío: turno disponible');
+      f.append(a, b, n, quitar(f, 'Quitar este turno')); f.nombres = n.entrada;
+      f.leer = function () { return { desde: a.valor(), hasta: b.valor(), nombres: n.valor() }; };
+      return f;
+    }
+
+    // Lo que dice hoy actividades.html
+    function leerPagina() {
+      return fetch('./actividades.html', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (t) {
+        var doc = new DOMParser().parseFromString(t, 'text/html'), o = { actividades: {}, especiales: [], adoradores: { titulo: '', turnos: [] }, lis: {} };
+        doc.querySelectorAll('actividad-vitral[id]').forEach(function (c) {
+          var a = { nombre: c.querySelector('[slot=titulo]').textContent.trim() };
+          if (c.hasAttribute('fecha')) a.fecha = c.getAttribute('fecha');
+          else {
+            a.reglas = [];
+            AV.leerCuando(c.getAttribute('cuando')).forEach(function (r) {
+              r.dias.forEach(function (d) { a.reglas.push({ nro: r.nro, dia: d, desde: AV.hhmm(r.desde), hasta: r.hasta ? AV.hhmm(r.hasta) : '' }); });
+            });
+            a.pausa = c.hasAttribute('pausa') ? { texto: c.getAttribute('pausa'), vuelve: c.getAttribute('vuelve') || '' } : null;
+          }
+          o.actividades[c.id] = a;
+        });
+        doc.querySelectorAll('semana-parroquial li').forEach(function (li) { if (!('misa' in li.dataset)) o.lis[(li.dataset.href || '').slice(1)] = { t: li.textContent.trim(), lugar: li.dataset.lugar || '' }; });
+        var tabla = doc.querySelector('table.turnos');
+        if (tabla) {
+          o.adoradores.titulo = tabla.querySelector('th:last-child').textContent.trim();
+          o.adoradores.turnos = [].map.call(tabla.querySelectorAll('tbody tr'), function (tr) {
+            var h = tr.cells[0].textContent.split('–'); return { desde: h[0].trim(), hasta: (h[1] || '').trim(), nombres: tr.cells[1].textContent.trim() };
+          });
+        }
+        return o;
+      });
+    }
+
+    function pintarAct() {
+      if (!base) return;
+      var g = act || {}, ids = Object.keys(base.actividades), ad = g.adoradores || base.adoradores;
+      piezasAct = {};
+      $('act-lista').replaceChildren.apply($('act-lista'), ids.map(function (id) {
+        var a = Object.assign({}, base.actividades[id], (g.actividades || {})[id], { nombre: base.actividades[id].nombre });
+        return (piezasAct[id] = fichaActividad(id, a.nombre, a));
+      }));
+      $('act-especiales').replaceChildren.apply($('act-especiales'), (g.especiales || []).filter(function (e) { return e.fecha >= hoy(); }).map(filaEspecial));
+      $('act-ado-titulo').value = ad.titulo || '';
+      $('act-turnos').replaceChildren.apply($('act-turnos'), (ad.turnos || []).map(filaTurno));
+      actTocado = false; $('act-previa').hidden = true; estadoAct();
+    }
+    function leerAct() {
+      var o = { actividades: {}, especiales: leerFilas($('act-especiales')).sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; }), adoradores: { titulo: $('act-ado-titulo').value.trim(), turnos: leerFilas($('act-turnos')) } };
+      Object.keys(piezasAct).forEach(function (id) { o.actividades[id] = piezasAct[id].leer(); });
+      return o;
+    }
+    function revisarAct(o) {
+      var ids = Object.keys(o.actividades), i, k, vistas = {};
+      for (i = 0; i < ids.length; i++) {
+        var a = o.actividades[ids[i]], q = '"' + a.nombre + '"';
+        if ('fecha' in a) { if (a.fecha && !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(a.fecha)) return 'En ' + q + ' falta la fecha o la hora.'; continue; }
+        if (!a.reglas.length && !a.pausa) return 'En ' + q + ' falta el día. Si por ahora no se hace, marcá "En pausa".';
+        for (k = 0; k < a.reglas.length; k++) {
+          if (!a.reglas[k].desde) return 'En ' + q + ' falta la hora de inicio.';
+          if (a.reglas[k].hasta && a.reglas[k].hasta <= a.reglas[k].desde) return 'En ' + q + ' la hora de fin tiene que ser después de la de inicio.';
+        }
+        if (a.pausa && !a.pausa.texto) return 'En ' + q + ' falta qué se lee mientras está en pausa.';
+        if (a.pausa && a.pausa.vuelve && a.pausa.vuelve <= hoy()) return 'En ' + q + ' la fecha de vuelta ya pasó. Si ya volvió, sacá la pausa.';
+      }
+      for (i = 0; i < o.especiales.length; i++) {
+        var e = o.especiales[i];
+        if (!e.fecha) return 'Hay un día especial sin fecha.';
+        if (vistas[e.fecha]) return 'El ' + fechaCorta(e.fecha) + ' está cargado dos veces en días especiales.';
+        vistas[e.fecha] = 1;
+        if (e.misa === 'otro' && !e.horas.length) return 'Falta la hora de misa del ' + fechaCorta(e.fecha) + '.';
+      }
+      for (i = 0; i < o.adoradores.turnos.length; i++) {
+        var t = o.adoradores.turnos[i];
+        if (!t.desde || !t.hasta) return 'En los turnos de adoración falta una hora.';
+        if (t.hasta <= t.desde) return 'En los turnos de adoración, el de las ' + t.desde + ' termina antes de empezar.';
+      }
+      return '';
+    }
+    function estadoAct() {
+      var e = $('act-estado');
+      e.textContent = !actListo ? 'Cargando los datos…' : actTocado ? 'Tenés cambios sin publicar.' : act && act._fecha ? 'Publicado el ' + fechaHora(act._fecha) + '.' : 'Es lo que muestra hoy el sitio.';
+      e.className = actListo && !actTocado ? 'estado-pub on' : 'estado-pub';
+      $('act-publicar').disabled = $('act-descartar').disabled = !actTocado;
+      $('act-form').hidden = !actListo;
+    }
+    function recibirAct(o, fecha) {
+      if (o) Object.defineProperty(o, '_fecha', { value: fecha || 0 });   // no se guarda en el JSON
+      var otro = actListo && actTocado && JSON.stringify(o) !== JSON.stringify(act);
+      act = o; actListo = true;
+      if (otro) toast('Otra persona publicó cambios recién. Para verlos, tocá "Descartar cambios".', true);
+      else if (!actTocado) pintarAct();
+    }
+    function escucharAct() {
+      var vivo = true, soltar = function () {};
+      leerPagina().then(function (o) {
+        if (!vivo) return;
+        base = o;
+        soltar = ACT.onSnapshot(function (s) {
+          var d = s.exists && s.data(), v = null;
+          if (d && d.json) try { v = JSON.parse(d.json); } catch (e) { /* queda lo de la página */ }
+          recibirAct(v, d && d.actualizado);
+        }, function (e) { toast(explicar(e), true); });
+      }).catch(function () { $('act-estado').textContent = 'No se pudo leer la página de Actividades. Recargá el panel.'; });
+      return function () { vivo = false; soltar(); };
+    }
+    function limpiarAct() { act = base = piezasAct = null; actTocado = actListo = false; estadoAct(); }
+
+    $('act-form').oninput = tocarAct;
+    $('act-mas-especial').onclick = function () { var f = filaEspecial(); $('act-especiales').append(f); f.querySelector('input').focus(); tocarAct(); };
+    $('act-mas-turno').onclick = function () { var f = filaTurno(); $('act-turnos').append(f); f.querySelector('input').focus(); tocarAct(); };
+    $('act-vaciar').onclick = function () { [].forEach.call($('act-turnos').children, function (f) { f.nombres.value = ''; }); tocarAct(); toast('Nombres vaciados. Si fue sin querer, tocá "Descartar cambios".'); };
+    $('act-descartar').onclick = pintarAct;
+    $('act-probar').onclick = function () {
+      var o = leerAct(), mal = revisarAct(o), ul = elem('ul'), s = elem('semana-parroquial');
+      if (mal) return toast(mal, true);
+      var li = function (t, datos) { var x = elem('li', '', t); Object.keys(datos).forEach(function (k) { if (datos[k] || datos[k] === '') x.dataset[k] = datos[k]; }); ul.append(x); };
+      AV.misasDe(info).items.forEach(function (m) { li(m.t, { misa: '', cuando: m.cuando, lugar: m.lugar || null }); });
+      Object.keys(o.actividades).forEach(function (id) {
+        var a = o.actividades[id], b = base.lis[id] || { t: a.nombre }, x = { lugar: b.lugar || null };
+        if ('fecha' in a) x.fecha = a.fecha; else x.cuando = AV.cuandoDe(a.reglas);
+        if (a.pausa) { x.pausa = ''; x.vuelve = a.pausa.vuelve || null; }
+        li(b.t, x);
+      });
+      AV.especiales(o.especiales);
+      s.append(ul); $('act-semana').replaceChildren(s);
+      $('act-previa').hidden = false; $('act-previa').scrollIntoView({ block: 'start' });
+    };
+    $('act-form').onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = leerAct(), mal = revisarAct(o), ahora = Date.now();
+      if (mal) return toast(mal, true);
+      $('act-publicar').disabled = true;
+      ACT.set({ json: JSON.stringify(o), actualizado: ahora }).then(function () {
+        actTocado = false; recibirAct(o, ahora);
+        toast('Actividades publicadas en el sitio'); registrar('Actividades');
+      }).catch(function (e) { toast(explicar(e), true); estadoAct(); });
+    };
+    window.addEventListener('beforeunload', function (e) { if (actTocado) e.preventDefault(); });
 
     // ───────────── Copia pública de la rifa (se hace una vez; después el bloque no aparece más) ─────────────
     var RESULTADO = db.doc('config/rifa_resultado');
@@ -1015,8 +1289,9 @@
     marcarPeriodo();
 
     function mostrar(cual) {
-      ['menu', 'cartel', 'horarios', 'informe'].forEach(function (x) { $(x).hidden = x !== cual; $('sol-' + x).setAttribute('aria-pressed', x === cual); });
+      ['menu', 'cartel', 'horarios', 'actividades', 'informe'].forEach(function (x) { $(x).hidden = x !== cual; $('sol-' + x).setAttribute('aria-pressed', x === cual); });
     }
+    $('sol-actividades').onclick = function () { mostrar('actividades'); };
     $('sol-horarios').onclick = function () { mostrar('horarios'); };
     $('sol-cartel').onclick = function () { mostrar('cartel'); };
     $('sol-menu').onclick = function () { mostrar('menu'); };
@@ -1027,7 +1302,7 @@
       cortar.forEach(function (f) { f(); }); cortar = [];
       usuario = null; config = {};
       $('panel').hidden = true; $('ingreso').hidden = false; $('entrar').disabled = false;
-      $('rifa').hidden = true; $('ultimo').textContent = ''; ponerAvatar(null); limpiarCartel(); limpiarInfo();
+      $('rifa').hidden = true; $('ultimo').textContent = ''; ponerAvatar(null); limpiarCartel(); limpiarInfo(); limpiarAct();
     }
 
     // Foto de la cuenta de Google en la bienvenida. Sin foto, o si no carga, queda San Luis.
@@ -1040,8 +1315,8 @@
     function abrirPanel(u) {
       usuario = u;
       return db.doc('admins/' + u.email).get().then(function (d) {
-        // admins/{correo}:  activo = true → panel completo  ·  activo = false + informes = true → solo estadísticas, cartel y horarios.
-        // Quien manda son las reglas de Firestore: con "informes" solo se puede escribir config/cartel y config/info_parroquia, no los puntos ni la rifa.
+        // admins/{correo}:  activo = true → panel completo  ·  activo = false + informes = true → solo estadísticas, cartel, horarios y actividades.
+        // Quien manda son las reglas de Firestore: con "informes" solo se puede escribir config/cartel, config/info_parroquia y config/actividades, no los puntos ni la rifa.
         var datos = d.exists ? d.data() : {};
         var admin = datos.activo === true;
         if (!admin && datos.informes !== true) {
@@ -1057,6 +1332,7 @@
           $('sol-menu').hidden = !admin;
           mostrar(admin ? 'menu' : 'informe');
           cortar.push(escucharInfo());
+          cortar.push(escucharAct());
           cortar.push(CARTEL.onSnapshot(function (s) { cartel = (s.exists && s.data()) || {}; pintarCartel(); },
             function (e) { toast(explicar(e), true); }));
           if (!admin) { $('ingreso').hidden = true; $('panel').hidden = false; return; }

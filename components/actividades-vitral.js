@@ -9,8 +9,15 @@
  *     "lun-vie 18:00; sab 17:00; dom 11:00, 19:00"    varios, separados con punto y coma
  *     Días: lun mar mie jue vie sab dom.  Todo se calcula en hora argentina.
  *     "sab#3 16:00"                                   una vez por mes: el TERCER sábado (#1 primero, #2 segundo…)
- *     En pausa (vacaciones): atributo  pausa="Receso de verano"  en la tarjeta y  data-pausa  en la semana.
- *     Sacando los dos vuelve todo solo. Mientras dura no se muestra cuenta regresiva ni "Agendar".
+ *     En pausa (vacaciones): pausa="Receso de verano" en la tarjeta y data-pausa en la semana. Con vuelve="2027-03-06"
+ *     (data-vuelve en la semana) termina sola ese día. Lo que tenga data-en-pausa se ve solo mientras dura.
+ *
+ *  ── DATOS DEL PANEL ─────────────────────────────────────────────────────────────────────────────────
+ *     <semana-parroquial panel> toma los datos que se publican en panel-menu.html:
+ *       config/actividades      días, pausas, próxima fecha, días especiales y adoradores (solapa Actividades)
+ *       config/info_parroquia   horarios de misa (solapa Horarios): reemplazan a los <li data-misa>
+ *     Se aplican por id: la actividad "feria" del panel es <actividad-vitral id="feria"> y el <li data-href="#feria">.
+ *     Lo escrito en el HTML es el respaldo: vale si el panel nunca se usó, o si no hay conexión ni copia guardada.
  *
  *  ── <semana-parroquial> ── los próximos 7 días, una ventana por día; la de hoy está encendida.
  *     <semana-parroquial>
@@ -74,6 +81,20 @@
     var m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)$/.exec((txt || '').trim());
     return m ? { dia: Date.UTC(+m[1], m[2] - 1, +m[3]), desde: minutos(m[4]), hasta: null } : null;
   }
+  function leerDia(txt) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(txt || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3]) : 0; }
+  // En pausa ese día: sin fecha de vuelta dura hasta que la saquen; con fecha, ese día ya vuelve
+  function enPausa(pausa, vuelve, dia) { return !!pausa && !(vuelve && dia >= vuelve); }
+
+  // Días especiales (feriados): { medianoche: { misa: 'igual' | 'sin' | 'otro', horas: [min], suspende, nota } }
+  var ESPECIAL = {};
+  function ponerEspeciales(lista) {
+    ESPECIAL = {};
+    (lista || []).forEach(function (e) {
+      var d = leerDia(e.fecha);
+      if (d) ESPECIAL[d] = { misa: e.misa || 'igual', horas: (e.horas || []).map(minutos), suspende: !!e.suspende, nota: e.nota || '' };
+    });
+  }
+
   // Todo lo que cae en un día (dia = medianoche)
   function delDia(reglas, fecha, dia) {
     if (fecha) return fecha.dia === dia ? [fecha] : [];
@@ -83,8 +104,9 @@
   // La que está en curso o la próxima
   function proxima(reglas, fecha) {
     var n = ahora(), hoy = inicioDia(n), min = n.getUTCHours() * 60 + n.getUTCMinutes();
-    var tope = fecha ? Math.max(0, (fecha.dia - hoy) / DIA_MS) : (reglas.some(function (r) { return r.nro; }) ? 98 : 7);
+    var tope = fecha ? Math.max(0, (fecha.dia - hoy) / DIA_MS) : (reglas.some(function (r) { return r.nro; }) ? 98 : 28);
     for (var i = fecha ? tope : 0; i <= tope; i++) {
+      if (!fecha && (ESPECIAL[hoy + i * DIA_MS] || {}).suspende) continue;
       var ev = delDia(reglas, fecha, hoy + i * DIA_MS);
       for (var j = 0; j < ev.length; j++) {
         var e = ev[j];
@@ -227,7 +249,7 @@
     '[aria-selected=true] .n{color:#ffd873}' +
     '.panel{max-width:760px;margin:clamp(14px,3vw,26px) auto 0;min-height:11.5rem;text-align:left}' +
     '.panel h2{margin:0 0 6px;font:400 clamp(1.4rem,4vw,1.9rem)/1.2 Marcellus,Georgia,serif;color:#ffe9ae;text-align:center}' +
-    '.panel ul{list-style:none;margin:0;padding:0}' +
+    '.nota{margin:0 0 8px;text-align:center;font-weight:600;color:#ffd873}.panel ul{list-style:none;margin:0;padding:0}' +
     '.panel li{border-top:1px solid rgba(255,216,115,.24)}.panel li:first-child{border-top:0}' +
     '.fila{display:grid;grid-template-columns:7.6em 1fr auto;gap:12px;align-items:center;padding:11px 8px;min-height:48px;color:#fff;text-decoration:none;border-radius:8px}' +
     'a.fila:hover{background:rgba(255,255,255,.08)}a.fila:focus-visible{outline:3px solid #ffd873}' +
@@ -243,9 +265,6 @@
     connectedCallback() {
       if (this.shadowRoot) return;
       var yo = this, r = this.attachShadow({ mode: 'open' });
-      this._ev = [].map.call(this.querySelectorAll('li:not([data-pausa])'), function (li) {
-        return { t: li.textContent.trim(), href: li.dataset.href, lugar: li.dataset.lugar, reglas: leerCuando(li.dataset.cuando), fecha: leerFecha(li.dataset.fecha) };
-      });
       r.innerHTML = '<style>' + CSS_SEMANA + '</style><div class="dias" role="tablist" aria-label="Próximos siete días"></div><div class="panel" role="tabpanel" id="p" tabindex="-1"></div>';
       this._sel = 0;
       r.querySelector('.dias').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) yo._elegir(+b.dataset.i); });
@@ -255,12 +274,19 @@
         e.preventDefault(); yo._elegir((yo._sel + d + 7) % 7);
         r.querySelectorAll('button')[yo._sel].focus();
       });
-      this._pintar();
+      this.refrescar();
       this._reloj = setInterval(function () {      // cambia sola a la medianoche y al empezar cada actividad
         if (inicioDia(ahora()) !== yo._hoy) { yo._sel = 0; yo._pintar(); } else yo._panel(true);
       }, 60000);
     }
     disconnectedCallback() { clearInterval(this._reloj); }
+    refrescar() {                                  // vuelve a leer los <li>
+      this._ev = [].map.call(this.querySelectorAll('li'), function (li) {
+        var d = li.dataset;
+        return { t: li.textContent.trim(), href: d.href, lugar: d.lugar, misa: 'misa' in d, pausa: 'pausa' in d, vuelve: leerDia(d.vuelve), reglas: leerCuando(d.cuando), fecha: leerFecha(d.fecha) };
+      });
+      if (this.shadowRoot) this._pintar();
+    }
     _pintar() {
       var hoy = this._hoy = inicioDia(ahora()), s = '';
       for (var i = 0; i < 7; i++) {
@@ -278,15 +304,21 @@
     }
     _panel(siCambia) {
       var n = ahora(), min = n.getUTCHours() * 60 + n.getUTCMinutes(), i = this._sel, dia = this._hoy + i * DIA_MS, d = new Date(dia), filas = [];
-      this._ev.forEach(function (e) { delDia(e.reglas, e.fecha, dia).forEach(function (x) { filas.push({ e: e, x: x }); }); });
+      var esp = ESPECIAL[dia] || { misa: 'igual' };
+      this._ev.forEach(function (e) {
+        if (enPausa(e.pausa, e.vuelve, dia) || (e.misa && esp.misa !== 'igual') || (esp.suspende && !e.misa && !e.fecha)) return;
+        delDia(e.reglas, e.fecha, dia).forEach(function (x) { filas.push({ e: e, x: x }); });
+      });
+      if (esp.misa === 'otro') esp.horas.forEach(function (h) { filas.push({ e: { t: 'Misa', href: '#horas' }, x: { desde: h, hasta: null } }); });
       filas.sort(function (a, b) { return a.x.desde - b.x.desde; });
-      var html = '<h2>' + NOMBRE[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MES[d.getUTCMonth()] + '</h2>';
+      var html = '<h2>' + NOMBRE[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MES[d.getUTCMonth()] + '</h2>' + (esp.nota ? '<p class="nota">' + esc(esp.nota) + '</p>' : '');
+      if (esp.misa === 'sin') html += '<p class="nota">Este día no hay misa.</p>';
       html += filas.length ? '<ul>' + filas.map(function (f, k) {
         var x = f.x, vivo = i === 0 && x.hasta && min >= x.desde && min < x.hasta, ya = i === 0 && !vivo && min >= x.desde;
         var tag = f.e.href ? 'a href="' + esc(f.e.href) + '"' : 'div';
         return '<li style="--k:' + k + '"><' + tag + ' class="fila' + (ya ? ' paso' : '') + '"><span class="h">' + hhmm(x.desde) + (x.hasta ? ' a ' + hhmm(x.hasta) : '') + '</span>' +
           '<span class="t">' + esc(f.e.t) + (f.e.lugar ? '<span class="l">' + esc(f.e.lugar) + '</span>' : '') + '</span>' + (vivo ? '<span class="e">Ahora</span>' : '') + '</' + tag.split(' ')[0] + '></li>';
-      }).join('') + '</ul>' : '<p class="vacio">No hay actividades fijas para este día.</p>';
+      }).join('') + '</ul>' : (esp.misa === 'sin' ? '' : '<p class="vacio">No hay actividades fijas para este día.</p>');
       if (siCambia && html === this._html) return;
       this._html = html;
       this.shadowRoot.querySelector('.panel').innerHTML = html;
@@ -346,18 +378,16 @@
       if (this.shadowRoot) return;
       var yo = this, r = this.attachShadow({ mode: 'open' }), at = function (n, d) { return yo.getAttribute(n) || d || ''; };
       var tema = TEMAS[at('tema')] ? at('tema') : 'oro', t = TEMAS[tema];
-      this._reglas = leerCuando(at('cuando')); this._fecha = leerFecha(at('fecha'));
-      var horario = textoHorario(this._reglas, this._fecha);
       r.innerHTML = '<style>' + CSS_CARD + '</style><article class="card' + (at('lado') === 'der' ? ' der' : '') + '" style="--a:' + t.a + ';--b:' + t.b + '"><div class="luz"></div>' +
         '<div class="marco">' + ventanaGrande({ tema: tema, ajuste: at('ajuste', 'foto'), imagen: at('imagen'), alt: at('imagen-alt'), foco: at('foco') }) +
         (at('video') ? '<button class="play" type="button">' + ICO.play + 'Ver video</button>' : '') + '</div>' +
         '<div><p class="estado"></p><slot name="titulo"></slot>' +
-        (horario ? '<p class="dato horario">' + ICO.reloj + '<span>' + horario + '</span></p>' : '') +
+        '<p class="dato horario">' + ICO.reloj + '<span></span></p>' +
         (at('lugar') ? '<p class="dato">' + ICO.lugar + '<span>' + esc(at('lugar')) + '</span></p>' : '') +
         '<div class="txt"><slot></slot></div><div class="acc"><slot name="accion"></slot>' +
         (at('agenda') ? '<a class="btn agenda" target="_blank" rel="noopener">' + ICO.agenda + 'Agendar</a>' : '') + '</div><slot name="extra"></slot></div></article>' +
         (at('video') ? '<dialog aria-label="Video"><button class="cerrar" type="button" aria-label="Cerrar video">×</button><video controls playsinline preload="none"></video></dialog>' : '');
-      this._estado(); this._reloj = setInterval(function () { yo._estado(); }, 60000);
+      this.refrescar(); this._reloj = setInterval(function () { yo._estado(); }, 60000);
 
       // La imagen se pide al acercarse; los vidrios se encienden al entrar en pantalla
       var im = r.querySelector('.img'), card = r.querySelector('.card');
@@ -378,17 +408,131 @@
       }
     }
     disconnectedCallback() { clearInterval(this._reloj); }
+    refrescar() {                                  // vuelve a leer cuando, fecha, pausa y vuelve
+      this._reglas = leerCuando(this.getAttribute('cuando')); this._fecha = leerFecha(this.getAttribute('fecha'));
+      this._vuelve = leerDia(this.getAttribute('vuelve'));
+      if (this.shadowRoot) this._estado();
+    }
     _estado() {
-      var pausa = this.getAttribute('pausa'), r = this.shadowRoot, p = pausa ? null : proxima(this._reglas, this._fecha), c = r.querySelector('.card');
-      var txt = pausa || textoEstado(p, !!this._fecha), e = r.querySelector('.estado');
+      var r = this.shadowRoot, unica = this.hasAttribute('fecha'), pausa = this.getAttribute('pausa'), c = r.querySelector('.card');
+      if (!enPausa(pausa, this._vuelve, inicioDia(ahora()))) pausa = '';
+      var p = pausa ? null : proxima(this._reglas, this._fecha), v = new Date(this._vuelve);
+      var txt = pausa ? pausa + (this._vuelve ? ', vuelve el ' + v.getUTCDate() + ' de ' + MES[v.getUTCMonth()] : '') : textoEstado(p, unica), e = r.querySelector('.estado');
       if (e.textContent !== txt) e.textContent = txt;
       c.classList.toggle('hoy', !!p && p.en === 0); c.classList.toggle('vivo', !!p && p.ahora);
-      var h = r.querySelector('.horario'); if (h && this._fecha) h.style.display = p ? '' : 'none';
+      var h = r.querySelector('.horario'), ht = unica && !p ? '' : textoHorario(this._reglas, this._fecha);
+      h.style.display = ht ? '' : 'none'; h.querySelector('span').textContent = ht;
+      this.querySelectorAll('[data-en-pausa]').forEach(function (x) { x.hidden = !pausa; });
       var a = r.querySelector('.agenda');
       if (a) { var u = pausa ? '' : enlaceAgenda(this.getAttribute('agenda'), this.getAttribute('lugar'), this._reglas, this._fecha); a.hidden = !u; if (u) a.href = u; }
     }
   }
 
+  /* ───────────────────────── Datos del panel ───────────────────────── */
+  // "Lunes a Viernes", "Sábados y domingos", "3° Sábado del mes", "Todos los días" → "lun-vie", … · '' si no se entiende
+  function entenderDias(txt) {
+    var s = sinTilde(txt || ''), D = '(lun|mar|mie|jue|vie|sab|dom)[a-z]*';
+    if (/todos los dias|diari/.test(s)) return ['lun-dom'];
+    if (/ultim/.test(s)) return [];
+    var g = new RegExp(D + '\\s*(?:a|al|hasta|-)\\s*' + D).exec(s);
+    if (g) return [g[1] + '-' + g[2]];
+    var ord = /\b(primer|segund|tercer|cuart|quint)/.exec(s), n = /([1-5])\s*(?:°|º|er|ro|do|to)/.exec(s);
+    var nro = n ? n[1] : ord ? ['primer', 'segund', 'tercer', 'cuart', 'quint'].indexOf(ord[1]) + 1 : '';
+    return (s.match(new RegExp('\\b' + D, 'g')) || []).map(function (d) { return d.slice(0, 3) + (nro ? '#' + nro : ''); });
+  }
+  // "11:00 hs y 19:00 hs" → "11:00, 19:00" · "de 10 a 12" → "10:00-12:00"
+  function entenderHoras(txt) {
+    var una = function (t) { var m = /(\d{1,2})(?:[:.](\d\d))?/.exec(t); return m && +m[1] < 24 && +(m[2] || 0) < 60 ? hhmm(+m[1] * 60 + +(m[2] || 0)) : ''; };
+    return sinTilde(txt || '').split(/,|;|\/|\by\b/).map(function (t) {
+      var p = t.split(/\ba\b|-|hasta/).map(una).filter(Boolean);
+      return p.length > 1 && p[1] > p[0] ? p[0] + '-' + p[1] : p[0] || '';
+    }).filter(Boolean);
+  }
+  // Horarios de la solapa Horarios → lo que va en la semana, más lo que no se pudo entender
+  function misasDe(info) {
+    var out = { items: [], dudas: [] };
+    ((info && info.misas) || []).forEach(function (m) {
+      var tramos = [];
+      (m.horarios || []).forEach(function (h) {
+        var d = entenderDias(h.dias), t = entenderHoras(h.hora);
+        if (!d.length || !t.length) return out.dudas.push(h.dias + ' ' + h.hora);
+        d.forEach(function (x) { tramos.push(x + ' ' + t.join(', ')); });
+      });
+      if (tramos.length) out.items.push({ t: /san luis gonzaga/i.test(m.titulo) ? 'Misa' : m.titulo, lugar: m.direccion || '', cuando: tramos.join('; ') });
+    });
+    return out;
+  }
+  function cuandoDe(reglas) {
+    return (reglas || []).map(function (x) { return DIAS[x.dia] + (x.nro ? '#' + x.nro : '') + ' ' + x.desde + (x.hasta ? '-' + x.hasta : ''); }).join('; ');
+  }
+  function poner(el, n, v) { if (v || v === 0) el.setAttribute(n, v); else el.removeAttribute(n); }
+
+  function aplicar(semana, act, info) {
+    var ul = semana.querySelector('ul');
+    var misas = misasDe(info).items;
+    if (misas.length) {
+      semana.querySelectorAll('li[data-misa]').forEach(function (li) { li.remove(); });
+      misas.reverse().forEach(function (m) {
+        var li = document.createElement('li');
+        li.textContent = m.t; li.dataset.misa = ''; li.dataset.cuando = m.cuando; li.dataset.href = '#horas';
+        if (m.lugar) li.dataset.lugar = m.lugar;
+        ul.prepend(li);
+      });
+    }
+    if (act) {
+      Object.keys(act.actividades || {}).forEach(function (id) {
+        var a = act.actividades[id], c = document.getElementById(id), li = [].filter.call(ul.children, function (x) { return x.dataset.href === '#' + id; })[0];
+        var pausa = a.pausa ? a.pausa.texto || 'En pausa' : '', vuelve = a.pausa ? a.pausa.vuelve : '';
+        [[c, ''], [li, 'data-']].forEach(function (par) {
+          var el = par[0], p = par[1];
+          if (!el) return;
+          if ('fecha' in a) el.setAttribute(p + 'fecha', a.fecha || ''); else poner(el, p + 'cuando', cuandoDe(a.reglas));
+          poner(el, p + 'pausa', pausa); poner(el, p + 'vuelve', vuelve);
+        });
+      });
+      ponerEspeciales(act.especiales);
+      var tabla = document.querySelector('table.turnos'), ad = act.adoradores;
+      if (tabla && ad && ad.turnos) {
+        tabla.innerHTML = '<thead><tr><th>Horario</th><th>' + esc(ad.titulo || 'Adoradores') + '</th></tr></thead><tbody>' +
+          ad.turnos.map(function (x) { return '<tr><td>' + esc(x.desde) + ' – ' + esc(x.hasta) + '</td><td>' + (x.nombres ? esc(x.nombres) : '<em>Turno disponible</em>') + '</td></tr>'; }).join('') + '</tbody>';
+        tabla.closest('details').hidden = !ad.turnos.length;
+      }
+    }
+    [semana].concat([].slice.call(document.querySelectorAll('actividad-vitral'))).forEach(function (e) { if (e.refrescar) e.refrescar(); });
+  }
+
+  function pedir(doc) {
+    var corte = new AbortController(), reloj = setTimeout(function () { corte.abort(); }, 8000);
+    return fetch('https://firestore.googleapis.com/v1/projects/aloy-726/databases/(default)/documents/config/' + doc, { cache: 'no-store', signal: corte.signal })
+      .then(function (r) {
+        if (r.status === 404) return null;                 // esa solapa todavía no se usó
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json().then(function (d) { return (d.fields && d.fields.json && d.fields.json.stringValue) || null; });
+      }).finally(function () { clearTimeout(reloj); });
+  }
+  function conectar(semana) {
+    var COPIA = 'actividades_copia', viejo = '';
+    var usar = function (txt) {
+      try { var c = JSON.parse(txt); aplicar(semana, c.act && JSON.parse(c.act), c.info && JSON.parse(c.info)); viejo = txt; }
+      catch (e) { console.warn('[actividades-vitral] datos del panel ilegibles, queda lo escrito en la página:', e.message); }
+    };
+    try { var guardado = localStorage.getItem(COPIA); if (guardado) usar(guardado); } catch (e) { /* modo privado */ }
+    var previo = {}; try { previo = JSON.parse(viejo || '{}'); } catch (e) { /* sin copia */ }
+    // Si uno de los dos falla, se conserva lo último que se supo de ese
+    var leer = function (doc, antes) { return pedir(doc).catch(function (e) { console.warn('[actividades-vitral] ' + doc + ' sin conexión:', e.message); return antes || null; }); };
+    Promise.all([leer('actividades', previo.act), leer('info_parroquia', previo.info)]).then(function (x) {
+      var txt = JSON.stringify({ act: x[0], info: x[1] });
+      if (txt === viejo || (!x[0] && !x[1])) return;
+      usar(txt);
+      try { localStorage.setItem(COPIA, txt); } catch (e) { /* modo privado */ }
+    });
+  }
+
+  // Lo usa panel-menu.html
+  window.ActividadesVitral = { leerCuando: leerCuando, cuandoDe: cuandoDe, misasDe: misasDe, especiales: ponerEspeciales, hhmm: hhmm };
+
+  var principal = document.querySelector('semana-parroquial[panel]');
+  if (principal) conectar(principal);
   customElements.define('semana-parroquial', SemanaParroquial);
   customElements.define('actividad-vitral', ActividadVitral);
 })();
