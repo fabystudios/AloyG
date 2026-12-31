@@ -430,15 +430,22 @@
 
   /* ───────────────────────── Datos del panel ───────────────────────── */
   // "Lunes a Viernes", "Sábados y domingos", "3° Sábado del mes", "Todos los días" → "lun-vie", … · '' si no se entiende
+  // Se lee de izquierda a derecha, así valen también "Lunes a viernes y domingos" y "1° y 3° sábado del mes"
   function entenderDias(txt) {
-    var s = sinTilde(txt || ''), D = '(lun|mar|mie|jue|vie|sab|dom)[a-z]*';
+    var s = sinTilde(txt || ''), D = '\\b(?:lun(?:es)?|mar(?:tes)?|mie(?:rcoles)?|jue(?:ves)?|vie(?:rnes)?|sab(?:ados?)?|dom(?:ingos?)?)\\b';
+    if (/ultim|except|salvo|menos/.test(s)) return [];        // no se puede representar: mejor avisar que publicar mal
     if (/todos los dias|diari/.test(s)) return ['lun-dom'];
-    if (/ultim/.test(s)) return [];
-    var g = new RegExp(D + '\\s*(?:a|al|hasta|-)\\s*' + D).exec(s);
-    if (g) return [g[1] + '-' + g[2]];
-    var ord = /\b(primer|segund|tercer|cuart|quint)/.exec(s), n = /([1-5])\s*(?:°|º|er|ro|do|to)/.exec(s);
-    var nro = n ? n[1] : ord ? ['primer', 'segund', 'tercer', 'cuart', 'quint'].indexOf(ord[1]) + 1 : '';
-    return (s.match(new RegExp('\\b' + D, 'g')) || []).map(function (d) { return d.slice(0, 3) + (nro ? '#' + nro : ''); });
+    var ORD = ['primer', 'segund', 'tercer', 'cuart', 'quint'], out = [], juntando = [], vale = [], m;
+    var re = new RegExp('([1-5])\\s*(?:°|º|er|ro|do|to)|\\b(primer|segund|tercer|cuart|quint)|(' + D + ')(?:\\s*(?:a|al|hasta|-)\\s*(' + D + '))?', 'g');
+    while ((m = re.exec(s))) {
+      if (m[1] || m[2]) { juntando.push(m[1] || ORD.indexOf(m[2]) + 1); continue; }
+      if (juntando.length) { vale = juntando; juntando = []; }
+      var d = m[3].slice(0, 3);
+      if (m[4]) out.push(d + '-' + m[4].slice(0, 3));
+      else if (vale.length) vale.forEach(function (n) { out.push(d + '#' + n); });
+      else out.push(d);
+    }
+    return out;
   }
   // "11:00 hs y 19:00 hs" → "11:00, 19:00" · "de 10 a 12" → "10:00-12:00"
   function entenderHoras(txt) {

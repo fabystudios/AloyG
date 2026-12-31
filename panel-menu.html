@@ -436,7 +436,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="components/aviso-cartel.js?v=4"></script>
   <script src="components/info-parroquia-marquee.js?v=2"></script>
-  <script src="components/actividades-vitral.js?v=3"></script>
+  <script src="components/actividades-vitral.js?v=4"></script>
   <script>
   (function () {
     'use strict';
@@ -889,7 +889,7 @@
       x = x || { fecha: '', nota: '', misa: 'igual', horas: [], suspende: false };
       var f = elem('div', 'lugar'), g = elem('div', 'dos'), hs = elem('div', 'tres');
       var d = entrada('Fecha', 'date', x.fecha), n = entrada('Qué día es (opcional)', 'text', x.nota, 60, 'Ej.: Año Nuevo');
-      var m = lista('Misas de ese día', [['igual', 'Como siempre'], ['sin', 'No hay misa'], ['otro', 'Otro horario']], x.misa);
+      var m = lista('Misas de ese día (vale para la parroquia y las capillas)', [['igual', 'Como siempre'], ['sin', 'No hay misa'], ['otro', 'Otro horario']], x.misa);
       var ts = [0, 1, 2].map(function (k) { return entrada(k ? 'Otra (opcional)' : 'Hora de misa', 'time', (x.horas || [])[k]); });
       var su = tilde('Ese día se suspenden las demás actividades', x.suspende), pie = elem('div', 'pie-lugar');
       hs.append.apply(hs, ts); hs.hidden = x.misa !== 'otro';
