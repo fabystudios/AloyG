@@ -207,7 +207,7 @@
 </head>
 <body>
   <section id="ingreso" class="entrada">
-    <figure><img src="./img/aloy.webp" alt="Imagen de San Luis Gonzaga con la cruz"></figure>
+    <figure><img src="./img/aloy.webp?v=2" alt="Imagen de San Luis Gonzaga con la cruz"></figure>
     <div>
       <h1>San Luis Gonzaga en números</h1>
       <p>Mirá cuántas personas visitan el sitio de la parroquia y qué les interesa.</p>
@@ -260,7 +260,7 @@
           <div class="campo" role="group" aria-labelledby="car-img-rotulo">
             <label id="car-img-rotulo" for="car-img-subir">Imagen</label>
             <div class="imagen">
-              <span><img id="car-img" src="./img/aloy-retrato.webp" alt="Imagen elegida para el cartel"><b id="car-img-no" hidden>Sin imagen</b></span>
+              <span><img id="car-img" src="./img/aloy-retrato.webp?v=2" alt="Imagen elegida para el cartel"><b id="car-img-no" hidden>Sin imagen</b></span>
               <div>
                 <button id="car-img-subir" class="btn suave" type="button">Elegir otra foto</button>
                 <button id="car-img-slg" class="btn suave" type="button">Usar San Luis</button>
@@ -289,7 +289,7 @@
             <button id="car-quitar" class="btn suave" type="button">Quitar cartel</button>
           </div>
         </form>
-        <aviso-cartel id="car-prueba" imagen="img/aloy-retrato.webp"></aviso-cartel>
+        <aviso-cartel id="car-prueba" imagen="img/aloy-retrato.webp?v=2"></aviso-cartel>
       </section>
 
       <section id="informe" hidden>
@@ -299,7 +299,7 @@
             <p>Acá vas a ver cuántas personas entran al sitio de la parroquia, qué miran y cómo llegan. Google te va a pedir permiso para mostrar los datos.</p>
             <button id="inf-ver" class="btn dorado" type="button">Ver informe</button>
           </div>
-          <img id="avatar" class="retrato" src="./img/aloy-retrato.webp" alt="" referrerpolicy="no-referrer">
+          <img id="avatar" class="retrato" src="./img/aloy-retrato.webp?v=2" alt="" referrerpolicy="no-referrer">
         </div>
         <div id="inf-controles" class="controles" hidden>
           <div class="solapas" role="group" aria-label="Período">
@@ -479,7 +479,7 @@
       if (foco) { var n = ul.querySelector('[data-foco="' + foco + '"]'); if (n) n.focus(); }
     }
 
-    var SAN_LUIS = './img/aloy-retrato.webp';
+    var SAN_LUIS = './img/aloy-retrato.webp?v=2';
 
     // ───────────── Cartel de aviso (lo muestra components/aviso-cartel.js) ─────────────
     var CARTEL = db.doc('config/cartel');
@@ -751,7 +751,7 @@
         var dif = act[0] - ant[0];
         txt.append(crear('p', dif === 0 ? 'La misma cantidad que en los ' + periodo + ' días anteriores.' : num(Math.abs(dif)) + (dif > 0 ? ' más' : ' menos') + ' que en los ' + periodo + ' días anteriores.'));
       } else if (!act[0]) txt.append(crear('p', 'La medición recién empieza. Los datos pueden tardar uno o dos días en aparecer.'));
-      var foto = crear('img', null, 'retrato'); foto.src = './img/aloy-retrato.webp'; foto.alt = '';
+      var foto = crear('img', null, 'retrato'); foto.src = './img/aloy-retrato.webp?v=2'; foto.alt = '';
       
       portada.append(txt, foto);
 
