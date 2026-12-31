@@ -30,6 +30,14 @@
     <priority>0.8</priority>
   </url>
 
+  <!-- Actividades -->
+  <url>
+    <loc>https://sanluisgonzaga.ar/actividades.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- Avisos -->
   <url>
     <loc>https://sanluisgonzaga.ar/avisos.html</loc>

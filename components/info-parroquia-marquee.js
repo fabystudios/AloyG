@@ -8,9 +8,17 @@
  *   <info-parroquia-marquee data='{"nombre":"..."}'></info-parroquia-marquee>
  *
  * Atributos:
+ *   panel      sin valor: toma los datos que se publican desde panel-menu.html, solapa Horarios
+ *              (Firestore, documento config/info_parroquia). Con src al lado como respaldo:
+ *                <info-parroquia-marquee panel src="parroquia-info.json"></info-parroquia-marquee>
+ *              src se usa si el panel nunca se usó o si no hay conexión y el navegador no tiene copia.
  *   src        URL de un JSON con los datos
  *   data       JSON inline (tiene prioridad sobre src)
  *   velocidad  segundos que tarda la marquesina en dar una vuelta (default 32)
+ *
+ * Otros lugares de la página con los mismos horarios de misa:
+ *   <div data-misas-de="Fátima"> … filas .misas-row con .misas-row-day y .misas-row-time … </div>
+ *   Se completan con el lugar cuyo título contiene ese texto. Si no hay ninguno, quedan como están.
  *
  * Variables CSS opcionales (desde afuera): --ipm-navy, --ipm-gold, --ipm-cream, --ipm-wine
  *
@@ -133,6 +141,39 @@
     if (text != null && text !== '') el.textContent = text;
     return el;
   }
+  const URL_PANEL = 'https://firestore.googleapis.com/v1/projects/aloy-726/databases/(default)/documents/config/info_parroquia';
+  const COPIA = 'info_parroquia_copia';
+
+  // Datos del panel: texto JSON, null si el panel nunca se usó. Si falla la conexión, lanza error.
+  async function pedirPanel() {
+    const corte = new AbortController();
+    const reloj = setTimeout(() => corte.abort(), 8000);
+    try {
+      const res = await fetch(URL_PANEL, { cache: 'no-store', signal: corte.signal });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const doc = await res.json();
+      return (doc.fields && doc.fields.json && doc.fields.json.stringValue) || null;
+    } finally { clearTimeout(reloj); }
+  }
+
+  // Repite los horarios de misa en los bloques marcados con data-misas-de
+  function repetirMisas(misas) {
+    document.querySelectorAll('[data-misas-de]').forEach((caja) => {
+      const clave = caja.getAttribute('data-misas-de').toLowerCase();
+      const m = misas.find((x) => x.titulo.toLowerCase().includes(clave));
+      const filas = [...caja.querySelectorAll('.misas-row')];
+      if (!m || !m.horarios.length || !filas.length) return;
+      m.horarios.forEach((r, i) => {
+        let f = filas[i];
+        if (!f) { f = filas[0].cloneNode(true); (filas[i - 1] || caja.querySelectorAll('.misas-row')[i - 1]).after(f); }
+        f.querySelector('.misas-row-day').textContent = r.dias;
+        f.querySelector('.misas-row-time').textContent = r.hora;
+      });
+      filas.slice(m.horarios.length).forEach((f) => f.remove());
+    });
+  }
+
   const str = (v) => (typeof v === 'string' ? v.trim() : '');
 
   class InfoParroquiaMarquee extends HTMLElement {
@@ -158,6 +199,7 @@
       const token = ++this._token;
       const inline = this.getAttribute('data');
       const src = this.getAttribute('src');
+      if (!inline && this.hasAttribute('panel')) return this._loadPanel(token, src);
       let json = null;
       try {
         if (inline) json = JSON.parse(inline);
@@ -172,6 +214,35 @@
       if (token !== this._token) return; // llegó una carga más nueva
       this._model = json && typeof json === 'object' ? json : null;
       this._render();
+    }
+
+    async _loadPanel(token, src) {
+      let copia = null;
+      try { copia = localStorage.getItem(COPIA); } catch (e) { /* modo privado */ }
+      let visto = null;
+      const mostrar = (texto) => {
+        if (token !== this._token || !texto || texto === visto) return;
+        try { this._model = JSON.parse(texto); } catch (e) { return; }
+        visto = texto;
+        this._render();
+      };
+      const respaldo = async () => {
+        if (copia) return copia;
+        try { const r = await fetch(src, { cache: 'no-cache' }); return r.ok ? await r.text() : null; } catch (e) { return null; }
+      };
+      // Si el panel tarda, a los 1,2 s se muestra lo último conocido y se corrige cuando llega
+      const demora = setTimeout(async () => { const t = await respaldo(); if (!visto) mostrar(t); }, 1200);
+      try {
+        const texto = await pedirPanel();
+        if (texto) {
+          mostrar(texto);
+          try { localStorage.setItem(COPIA, texto); } catch (e) { /* modo privado */ }
+        } else { copia = null; mostrar(await respaldo()); }
+      } catch (err) {
+        console.warn('[info-parroquia-marquee] sin conexión con el panel, uso lo último conocido:', err.message);
+        mostrar(await respaldo());
+      }
+      clearTimeout(demora);
     }
 
     _applySpeed() {
@@ -231,6 +302,8 @@
             .filter((r) => r.dias || r.hora)
         }))
         .filter((m) => m.titulo || m.horarios.length);
+
+      if (this.hasAttribute('panel')) repetirMisas(misas);
 
       // --- Marquesina (dos copias idénticas para un loop sin saltos) ---
       const items = this._tickerItems(d, horarios, consulta, misas);

@@ -196,6 +196,35 @@
     .tilde input { width:20px; height:20px; margin:2px 0 0; flex:none; accent-color:var(--violeta); }
     .botones { display:flex; flex-wrap:wrap; gap:10px; }
     @media (max-width:768px) { .botones .btn { flex:1 1 100%; } .posiciones { grid-template-columns:repeat(2, 1fr); } }
+    /* ── Horarios ── */
+    #horarios h2 { font:600 1.5rem/1.2 var(--titulo); }
+    #horarios > p { color:var(--gris); margin:6px 0 18px; max-width:70ch; }
+    #hor-form { display:grid; gap:18px; }
+    .estado-pub { padding:12px 16px; border-radius:12px; background:var(--suave); font-weight:500; margin-bottom:18px; }
+    .estado-pub.on { background:#e2f3e8; color:#14522c; }
+    .datos { display:grid; gap:14px; margin-top:14px; }
+    .dato { display:grid; gap:4px; font-size:.92rem; color:var(--gris); min-width:0; }
+    .dato input { width:100%; min-height:46px; padding:8px 12px; font-size:1rem; border:1px solid #9d95b6; border-radius:12px; background:#fff; color:var(--tinta); }
+    .lista-h, .filas-h, #hor-misas { display:grid; gap:12px; }
+    .lista-h > .btn { justify-self:start; }
+    .fila-h { display:grid; grid-template-columns:1fr 1fr auto auto; gap:8px 10px; align-items:end; }
+    .chico { min-height:46px; min-width:46px; padding:6px 12px; border:1px solid var(--linea); border-radius:12px; background:#fff; color:var(--violeta); cursor:pointer; }
+    .chico:hover { background:var(--suave); }
+    .fila-h:first-child > .chico[aria-label^=Subir], .lugar:first-child .pie-lugar > :first-child { visibility:hidden; }
+    .lugar { display:grid; gap:14px; padding:18px; border:1px solid var(--linea); border-radius:16px; background:#faf9fd; }
+    .pie-lugar { display:flex; justify-content:flex-end; gap:8px; }
+    #hor-misas { margin:14px 0; }
+    #hor-previa { margin-top:24px; scroll-margin-top:12px; }
+    #hor-previa h3 { font:600 1.25rem/1.25 var(--titulo); margin-bottom:12px; }
+    #hor-prueba { border-radius:16px; overflow:hidden; }
+    .barra-pub { position:sticky; bottom:0; z-index:3; display:flex; flex-wrap:wrap; gap:10px; padding:12px 0; background:var(--fondo); }
+    @media (max-width:768px) {
+      .fila-h { grid-template-columns:1fr auto; padding-bottom:12px; border-bottom:1px solid var(--linea); }
+      .fila-h .dato { grid-column:1 / -1; } .fila-h .chico { justify-self:end; min-width:64px; }
+      .barra-pub .btn { flex:1 1 40%; padding-inline:10px; } #hor-publicar { flex-basis:100%; }
+      .barra .solapas { gap:2px; } .barra .solapas button { padding:6px 7px; font-size:.9rem; }
+      .lugar { padding:14px 12px; }
+    }
     #rifa { margin-top:18px; }
     #rifa p { margin-bottom:14px; }
     @media (max-width:768px) { #lista li { padding:16px; } }
@@ -225,6 +254,7 @@
         <div id="solapas" class="solapas" role="group" aria-label="Sección">
           <button id="sol-menu" type="button">Menú</button>
           <button id="sol-cartel" type="button">Cartel</button>
+          <button id="sol-horarios" type="button">Horarios</button>
           <button id="sol-informe" type="button">Estadísticas</button>
         </div>
         <button id="salir" class="btn suave" type="button">Salir</button>
@@ -292,6 +322,27 @@
         <aviso-cartel id="car-prueba" imagen="img/aloy-retrato.webp?v=2"></aviso-cartel>
       </section>
 
+      <section id="horarios" hidden>
+        <h2>Horarios e información</h2>
+        <p>Es la cinta que está debajo del carrusel, en el inicio del sitio. Los horarios de misa cambian también en la sección Misas.</p>
+        <div id="hor-estado" class="estado-pub" role="status"></div>
+        <form id="hor-form" novalidate hidden>
+          <div class="bloque"><h3>Misas</h3>
+            <div id="hor-misas"></div>
+            <button id="hor-lugar" class="btn suave" type="button">Agregar lugar</button>
+          </div>
+          <div class="bloque"><h3>Secretaría</h3><div id="hor-secretaria" class="datos"></div></div>
+          <div class="bloque"><h3>Consultas por WhatsApp</h3><div id="hor-consulta" class="datos"></div></div>
+          <div class="bloque"><h3>Parroquia</h3><div id="hor-parroquia" class="datos"></div></div>
+          <div class="barra-pub">
+            <button id="hor-publicar" class="btn" type="submit">Publicar horarios</button>
+            <button id="hor-probar" class="btn suave" type="button">Ver cómo queda</button>
+            <button id="hor-descartar" class="btn suave" type="button">Descartar cambios</button>
+          </div>
+        </form>
+        <div id="hor-previa" hidden><h3>Así queda en el sitio</h3><info-parroquia-marquee id="hor-prueba"></info-parroquia-marquee></div>
+      </section>
+
       <section id="informe" hidden>
         <div id="inf-inicio" class="portada">
           <div>
@@ -329,6 +380,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="components/aviso-cartel.js?v=4"></script>
+  <script src="components/info-parroquia-marquee.js?v=2"></script>
   <script>
   (function () {
     'use strict';
@@ -363,7 +415,7 @@
       var d = new Date();
       return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     }
-    function fechaHora(ms) { return new Date(ms).toLocaleString('es-AR', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }); }
+    function fechaHora(ms) { return new Date(ms).toLocaleString('es-AR', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit', hour12:false }); }
     function fechaCorta(iso) { var p = iso.split('-'); return +p[2] + '/' + +p[1] + '/' + p[0]; }
 
     function explicar(e) {
@@ -580,6 +632,142 @@
       $('car-prueba').probar({ titulo: $('car-titulo').value, mensaje: m, imagen: imagen, posicion: lugar() });
     };
 
+    // ───────────── Horarios e información (los muestra components/info-parroquia-marquee.js) ─────────────
+    // Se guarda en config/info_parroquia como { json, actualizado }. Si nunca se guardó, se parte de parroquia-info.json.
+    var INFO = db.doc('config/info_parroquia');
+    var info = null, infoTocado = false, infoListo = false;
+
+    function copiar(o) { return JSON.parse(JSON.stringify(o)); }
+    function elem(tag, clase, texto) { var e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
+    function campo(rotulo, valor, largo, ejemplo) {
+      var l = elem('label', 'dato'), i = elem('input');
+      i.type = 'text'; i.value = valor || ''; i.maxLength = largo; if (ejemplo) i.placeholder = ejemplo;
+      l.append(rotulo, i); l.entrada = i; return l;
+    }
+    function boton(texto, clase, aviso, accion) {
+      var b = elem('button', clase, texto); b.type = 'button'; if (aviso) b.setAttribute('aria-label', aviso);
+      b.onclick = accion; return b;
+    }
+    function tocarInfo() { infoTocado = true; estadoInfo(); }
+
+    // Subir una fila o un lugar un puesto
+    function subir(nodo) { var a = nodo.previousElementSibling; if (a) { nodo.parentNode.insertBefore(nodo, a); tocarInfo(); } }
+
+    function filaHorario(h) {
+      var f = elem('div', 'fila-h'), d = campo('Días', h && h.dias, 60, 'Ej.: Lunes a Viernes'), t = campo('Horario', h && h.hora, 60, 'Ej.: 18:00 hs');
+      f.append(d, t,
+        boton('↑', 'chico', 'Subir este horario', function () { subir(f); this.focus(); }),
+        boton('Quitar', 'chico', 'Quitar este horario', function () { f.remove(); tocarInfo(); }));
+      f.leer = function () { return { dias: d.entrada.value.trim(), hora: t.entrada.value.trim() }; };
+      return f;
+    }
+    function listaHorarios(hs) {
+      var caja = elem('div', 'lista-h'), filas = elem('div', 'filas-h');
+      (hs || []).forEach(function (h) { filas.append(filaHorario(h)); });
+      caja.append(filas, boton('Agregar horario', 'btn suave', null, function () {
+        var f = filaHorario(); filas.append(f); f.querySelector('input').focus(); tocarInfo();
+      }));
+      caja.leer = function () { return [].map.call(filas.children, function (f) { return f.leer(); }).filter(function (h) { return h.dias || h.hora; }); };
+      return caja;
+    }
+    function lugarMisa(m) {
+      var s = elem('div', 'lugar'), t = campo('Lugar', m && m.titulo, 80, 'Ej.: Misa Capilla Ntra. Sra. de Fátima'), d = campo('Dirección (opcional)', m && m.direccion, 100), hs = listaHorarios(m ? m.horarios : [{}]);
+      var pie = elem('div', 'pie-lugar');
+      pie.append(boton('Subir lugar', 'chico', null, function () { subir(s); this.focus(); }),
+        boton('Quitar lugar', 'chico', null, function () { s.remove(); tocarInfo(); }));
+      s.append(t, d, hs, pie);
+      s.foco = t.entrada;
+      s.leer = function () { var o = { titulo: t.entrada.value.trim(), horarios: hs.leer() }, dir = d.entrada.value.trim(); if (dir) o.direccion = dir; return o; };
+      return s;
+    }
+
+    var piezas = null;
+    function pintarInfo() {
+      var d = info || {}, c = d.consulta || {};
+      piezas = {
+        nombre: campo('Nombre', d.nombre, 80), direccion: campo('Dirección', d.direccion, 120),
+        titulo: campo('Título', d.titulo_horarios, 80), horarios: listaHorarios(d.horarios),
+        texto: campo('Texto', c.texto, 120), telefono: campo('Número de WhatsApp (con código de área, sin 0 ni 15)', c.telefono, 25, 'Ej.: 221 594-7600'),
+        mensaje: campo('Mensaje que se escribe solo al abrir el chat', c.mensaje, 200), boton: campo('Texto del botón', c.boton, 40)
+      };
+      $('hor-parroquia').replaceChildren(piezas.nombre, piezas.direccion);
+      $('hor-secretaria').replaceChildren(piezas.titulo, piezas.horarios);
+      $('hor-consulta').replaceChildren(piezas.texto, piezas.telefono, piezas.mensaje, piezas.boton);
+      $('hor-misas').replaceChildren.apply($('hor-misas'), (d.misas || []).map(lugarMisa));
+      infoTocado = false; $('hor-previa').hidden = true; estadoInfo();
+    }
+
+    // Conserva los datos que el formulario no muestra (por ejemplo "marquesina")
+    function leerInfo() {
+      var o = copiar(info || {}), v = function (k) { return piezas[k].entrada.value.trim(); };
+      o.nombre = v('nombre'); o.direccion = v('direccion'); o.titulo_horarios = v('titulo'); o.horarios = piezas.horarios.leer();
+      o.consulta = Object.assign({}, o.consulta, { texto: v('texto'), telefono: v('telefono'), mensaje: v('mensaje'), boton: v('boton') });
+      // El enlace del botón sale siempre del número que se ve, así no pueden quedar distintos
+      var n = v('telefono').replace(/\D/g, '');
+      o.consulta.whatsapp = !n ? '' : n.length === 10 ? '549' + n : n;
+      o.misas = [].map.call($('hor-misas').children, function (l) { return l.leer(); }).filter(function (m) { return m.titulo || m.direccion || m.horarios.length; });
+      return o;
+    }
+
+    function revisarInfo(o) {
+      var n = o.consulta.telefono.replace(/\D/g, '');
+      if (!o.nombre) return 'Falta el nombre de la parroquia.';
+      if (n && n.length !== 10 && !(n.length === 13 && n.indexOf('549') === 0)) return 'Revisá el número de WhatsApp: tienen que ser 10 cifras, con el código de área y sin 0 ni 15.';
+      var incompleto = function (h) { return !h.dias || !h.hora; };
+      if (o.horarios.some(incompleto)) return 'En Secretaría hay un horario incompleto: faltan los días o la hora.';
+      for (var i = 0; i < o.misas.length; i++) {
+        if (!o.misas[i].titulo) return 'Hay un lugar de misa sin nombre.';
+        if (!o.misas[i].horarios.length) return 'Falta el horario de "' + o.misas[i].titulo + '". Si ya no hay misa ahí, quitá el lugar.';
+        if (o.misas[i].horarios.some(incompleto)) return 'En "' + o.misas[i].titulo + '" hay un horario incompleto.';
+      }
+      return '';
+    }
+
+    function estadoInfo() {
+      var e = $('hor-estado');
+      e.textContent = !infoListo ? 'Cargando los datos…' : infoTocado ? 'Tenés cambios sin publicar.' : info && info._fecha ? 'Publicado el ' + fechaHora(info._fecha) + '.' : 'Es lo que muestra hoy el sitio.';
+      e.className = infoListo && !infoTocado ? 'estado-pub on' : 'estado-pub';
+      $('hor-publicar').disabled = $('hor-descartar').disabled = !infoTocado;
+      $('hor-form').hidden = !infoListo;
+    }
+
+    function recibirInfo(o, fecha) {
+      Object.defineProperty(o, '_fecha', { value: fecha || 0, writable: true });   // no se guarda en el JSON
+      var otro = infoListo && infoTocado && JSON.stringify(o) !== JSON.stringify(info);
+      info = o; infoListo = true;
+      if (otro) toast('Otra persona publicó cambios recién. Para verlos, tocá "Descartar cambios".', true);
+      else if (!infoTocado) pintarInfo();
+    }
+    function escucharInfo() {
+      return INFO.onSnapshot(function (s) {
+        var d = s.exists && s.data();
+        if (d && d.json) { try { return recibirInfo(JSON.parse(d.json), d.actualizado); } catch (e) { /* sigue con el archivo */ } }
+        fetch('./parroquia-info.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+          .then(function (o) { recibirInfo(o); }).catch(function () { toast('No se pudieron leer los horarios. Recargá la página.', true); });
+      }, function (e) { toast(explicar(e), true); });
+    }
+    function limpiarInfo() { info = null; infoTocado = infoListo = false; estadoInfo(); }
+
+    $('hor-form').oninput = tocarInfo;
+    $('hor-lugar').onclick = function () { var l = lugarMisa(); $('hor-misas').append(l); l.foco.focus(); tocarInfo(); };
+    $('hor-descartar').onclick = pintarInfo;
+    $('hor-probar').onclick = function () {
+      $('hor-previa').hidden = false;
+      $('hor-prueba').setAttribute('data', JSON.stringify(leerInfo()));
+      $('hor-previa').scrollIntoView({ block: 'start' });
+    };
+    $('hor-form').onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = leerInfo(), mal = revisarInfo(o), ahora = Date.now();
+      if (mal) return toast(mal, true);
+      $('hor-publicar').disabled = true;
+      INFO.set({ json: JSON.stringify(o), actualizado: ahora }).then(function () {
+        infoTocado = false; recibirInfo(o, ahora);
+        toast('Horarios publicados en el sitio'); registrar('Horarios');
+      }).catch(function (e) { toast(explicar(e), true); estadoInfo(); });
+    };
+    window.addEventListener('beforeunload', function (e) { if (infoTocado) e.preventDefault(); });
+
     // ───────────── Copia pública de la rifa (se hace una vez; después el bloque no aparece más) ─────────────
     var RESULTADO = db.doc('config/rifa_resultado');
 
@@ -682,7 +870,7 @@
       return Object.keys(o).map(function (n) { return [n, o[n]]; }).sort(function (a, b) { return b[1] - a[1]; });
     }
 
-    var PAGINAS = { '/': 'Inicio', '/index.html': 'Inicio', '/avisos.html': 'Avisos', '/homilias.html': 'Homilías', '/noticias.html': 'Noticias', '/rifa-foto.html': 'Resultado de la rifa' };
+    var PAGINAS = { '/': 'Inicio', '/index.html': 'Inicio', '/avisos.html': 'Consejos', '/actividades.html': 'Actividades', '/homilias.html': 'Homilías', '/noticias.html': 'Noticias', '/rifa-foto.html': 'Resultado de la rifa' };
     var EQUIPOS = { mobile: 'Celular', desktop: 'Computadora', tablet: 'Tablet', 'smart tv': 'Televisor' };
     function origen(s) {
       if (s === '(direct)') return 'Entraron directo';
@@ -827,8 +1015,9 @@
     marcarPeriodo();
 
     function mostrar(cual) {
-      ['menu', 'cartel', 'informe'].forEach(function (x) { $(x).hidden = x !== cual; $('sol-' + x).setAttribute('aria-pressed', x === cual); });
+      ['menu', 'cartel', 'horarios', 'informe'].forEach(function (x) { $(x).hidden = x !== cual; $('sol-' + x).setAttribute('aria-pressed', x === cual); });
     }
+    $('sol-horarios').onclick = function () { mostrar('horarios'); };
     $('sol-cartel').onclick = function () { mostrar('cartel'); };
     $('sol-menu').onclick = function () { mostrar('menu'); };
     $('sol-informe').onclick = function () { mostrar('informe'); };
@@ -838,7 +1027,7 @@
       cortar.forEach(function (f) { f(); }); cortar = [];
       usuario = null; config = {};
       $('panel').hidden = true; $('ingreso').hidden = false; $('entrar').disabled = false;
-      $('rifa').hidden = true; $('ultimo').textContent = ''; ponerAvatar(null); limpiarCartel();
+      $('rifa').hidden = true; $('ultimo').textContent = ''; ponerAvatar(null); limpiarCartel(); limpiarInfo();
     }
 
     // Foto de la cuenta de Google en la bienvenida. Sin foto, o si no carga, queda San Luis.
@@ -851,8 +1040,8 @@
     function abrirPanel(u) {
       usuario = u;
       return db.doc('admins/' + u.email).get().then(function (d) {
-        // admins/{correo}:  activo = true → panel completo  ·  activo = false + informes = true → solo estadísticas y cartel.
-        // Quien manda son las reglas de Firestore: con "informes" solo se puede escribir config/cartel, no los puntos ni la rifa.
+        // admins/{correo}:  activo = true → panel completo  ·  activo = false + informes = true → solo estadísticas, cartel y horarios.
+        // Quien manda son las reglas de Firestore: con "informes" solo se puede escribir config/cartel y config/info_parroquia, no los puntos ni la rifa.
         var datos = d.exists ? d.data() : {};
         var admin = datos.activo === true;
         if (!admin && datos.informes !== true) {
@@ -867,6 +1056,7 @@
           $('saludo').textContent = nombre ? 'Hola, ' + nombre : 'Hola';
           $('sol-menu').hidden = !admin;
           mostrar(admin ? 'menu' : 'informe');
+          cortar.push(escucharInfo());
           cortar.push(CARTEL.onSnapshot(function (s) { cartel = (s.exists && s.data()) || {}; pintarCartel(); },
             function (e) { toast(explicar(e), true); }));
           if (!admin) { $('ingreso').hidden = true; $('panel').hidden = false; return; }

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<!-- NAVIDAD (para volver a activarlo): agregar en <html> las mismas clases que en index.html -->
+<html lang="es-AR" class="footer-paneles">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  window.TEMA_NAVIDAD = {
+    logo:    './logos/mistle.png',
+    titulo: './logos/lenci-marca-navi2.webp',
+    footerLogo:      './logos/cristal-marca-opt.webp',
+    footerLogoWidth: '260px',     // opcional
+    botonFlotante: './logos/flot-lenci-opt.webp'
+  };
+  //  logo:   './logos/logo-navi2.webp',     titulo: './logos/lenci-marca-navi.webp',
+// luces   logo:   './logos/pino-logo.webp',  titulo: './logos/pino-titulo.webp',
+//     botonFlotante: './navidad/pesebre-flot.png'
+</script>
+<script src="js/tema-navidad-precarga.js"></script> 
+
+<!-- AÑO NUEVO 2027: título del header + cartel colgante bajo "Últimas Novedades".
+     modo: 'prueba' = solo se ve con  ?ver=2027  ·  'auto' = se activa solo en "desde"  ·  'off' = apagado -->
+<script>
+  window.ANIO_NUEVO = {
+    modo:   'auto',
+    desde:  '2027-01-01T00:00:00-03:00',
+    hasta:  '2027-01-06T00:00:00-03:00',         // hasta el 5 de enero inclusive
+    titulo: './logos/logo-slg-2027-opt.webp'
+  };
+</script>
+<script src="js/anio-nuevo.js?v=1"></script>
+
+  <title>Actividades | Parroquia San Luis Gonzaga, Villa Elisa</title>
+  <meta name="description" content="Qué pasa cada día en la Parroquia San Luis Gonzaga de Villa Elisa: misas, adoración eucarística, Cáritas y grupo scout, con días y horarios.">
+  <meta name="author" content="Parroquia San Luis Gonzaga">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://sanluisgonzaga.ar/actividades.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sanluisgonzaga.ar/actividades.html">
+  <meta property="og:title" content="Actividades | Parroquia San Luis Gonzaga">
+  <meta property="og:description" content="Misas, adoración, Cáritas y scouts: qué pasa cada día en la parroquia.">
+  <meta property="og:image" content="https://sanluisgonzaga.ar/preview.webp?v=4">
+  <meta property="og:site_name" content="Parroquia San Luis Gonzaga">
+  <meta property="og:locale" content="es_AR">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Roboto:wght@400;700&family=Inter:wght@400;600;800;900&family=Playfair+Display:wght@600&family=Poppins:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght@24,400;24,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.cdnfonts.com/css/amarillo" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link href="css/agency.css" rel="stylesheet">
+  <link href="css/new_styles.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/navbar-3d.css">
+  <link rel="stylesheet" href="css/tema-navidad.css">
+
+  <script src="js/tema-navidad.js?v=2" defer></script>
+  <script src="./components/section-title.js?v=4" defer></script>
+  <script src="./components/actividades-vitral.js?v=2" defer></script>
+  <script src="js/carga-componentes.js?v=35"></script>
+  <script src="js/estadisticas.js?v=2" defer></script>
+
+  <style>
+    :root { --pub-gap: clamp(2rem, 5vw, 4rem); }
+
+    /* "Volver" del menú. En el celular el menú está plegado: ahí se ve, además, el botón de la portada */
+    .navbar-nav .nav-link.nav-volver { border-color: #ffd873 !important; }
+    @media (min-width: 992px) { .semana .volver { display: none !important; } }
+
+    /* Portada: la semana en siete ventanas */
+    .semana {
+      position: relative; isolation: isolate;
+      padding: clamp(2.2rem, 5vw, 4rem) 14px clamp(1.6rem, 4vw, 3rem);
+      text-align: center; color: #fff;
+      background: radial-gradient(70% 60% at 50% 40%, #1b469c 0%, transparent 72%), linear-gradient(180deg, #0b2560, #061334);
+    }
+    .semana .volver { display: flex; width: fit-content; align-items: center; gap: 9px; min-height: 44px; margin: -1rem 0 1.2rem max(0px, calc(50% - 560px)); padding: 0 18px; border: 1px solid rgba(255, 216, 115, .65); border-radius: 99px; font: 600 1rem/1 Poppins, Arial, sans-serif; color: #fff; text-decoration: none; transition: background .2s, color .2s; }
+    .semana .volver:hover { background: #ffd873; color: #071538; }
+    .semana .volver:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .semana h1 { margin: 0 auto .3em; max-width: 18ch; font: 400 clamp(2.1rem, 6vw, 3.9rem)/1.08 Marcellus, Georgia, serif; text-transform: none; text-wrap: balance; }
+    .semana .bajada { margin: 0 auto clamp(1.6rem, 4vw, 2.6rem); max-width: 46ch; font: 400 1.06rem/1.55 Poppins, Arial, sans-serif; color: #d5e1fb; }
+    .semana .nota { margin: 1rem auto 0; font: 400 .9rem/1.5 Poppins, Arial, sans-serif; color: #c3d3f5; }
+
+    main > section-title, main > retro-tv-player, main > glassmorphism-video, .marco-yt { display: block; margin: var(--pub-gap) auto; }
+    main section-title > .section-header { margin-block: 0 !important; }
+    .intro { max-width: 54ch; margin: calc(var(--pub-gap) * -.45) auto var(--pub-gap); padding: 0 18px; text-align: center; font: 400 1.08rem/1.6 Poppins, Arial, sans-serif; color: #33415f; }
+    actividad-vitral { width: min(95vw, 1120px); margin-block: var(--pub-gap); }
+    .marco-yt { display: flex; justify-content: center; }
+    .recuerdo { margin: var(--pub-gap) auto 10px; padding: 0 18px; text-align: center; text-transform: none; font: 400 clamp(1.6rem, 4vw, 2.2rem)/1.2 Marcellus, Georgia, serif; color: #0d2f6e; }
+    section-title + .recuerdo { margin-top: calc(var(--pub-gap) * -.35); }
+    .recuerdo + .intro { margin-top: 0; margin-bottom: 24px; }
+    .recuerdo + .intro + .marco-yt { margin-top: 0; }
+    .video-recuerdo { width: min(95vw, 860px); aspect-ratio: 16 / 9; margin: 0 auto var(--pub-gap); overflow: hidden; border-radius: 16px; background: #0a1f50; box-shadow: 0 0 0 2px #d4af37, 0 24px 44px -20px rgba(4, 16, 52, .7); }
+    .video-recuerdo iframe { display: block; width: 100%; height: 100%; border: 0; }
+    #encuentro, #horas { scroll-margin-top: 24px; }
+
+    /* Turnos de adoración, plegados dentro de la tarjeta */
+    .ver-turnos { margin-top: 18px; font-family: Poppins, Arial, sans-serif; color: #fff; }
+    .ver-turnos summary { display: list-item; width: fit-content; padding: 12px 0; font-weight: 600; color: #ffe6a0; cursor: pointer; }
+    .ver-turnos summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .turnos { width: 100%; border-collapse: collapse; font-size: .95rem; background: rgba(4, 14, 42, .5); border-radius: 10px; overflow: hidden; }
+    .turnos th, .turnos td { padding: 8px 10px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, .13); }
+    .turnos th { color: #ffe6a0; font-weight: 600; }
+    .turnos td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    /* Sin JavaScript, la semana se lee como una lista común */
+    semana-parroquial:not(:defined) ul { list-style: none; padding: 0; }
+    actividad-vitral:not(:defined) { display: block; padding: 24px; border-radius: 20px; background: #0a1f50; color: #fff; }
+  </style>
+</head>
+
+<body id="inicio">
+
+  <a href="#inicio" class="btn-floating"><img src="./logos/logo14s.webp" alt="Volver arriba"></a>
+  <style>
+    .btn-floating { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: opacity .3s ease, visibility .3s ease; }
+    .btn-floating.is-visible { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+  </style>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var btn = document.querySelector('.btn-floating'), portada = document.querySelector('.semana');
+      if (!('IntersectionObserver' in window)) { btn.classList.add('is-visible'); return; }
+      new IntersectionObserver(function (es) {
+        btn.classList.toggle('is-visible', !es[0].isIntersecting && es[0].boundingClientRect.top < 0);
+      }).observe(portada);
+    });
+  </script>
+
+  <section class="cabecera" style="background: linear-gradient(135deg, #0d47a1, #1565c0, #1976d2); 
+  width: 100%; max-width: 95%; margin: 0 auto; border: 1px solid rgba(212,175,55,0.4); 
+  border-radius: 0 0 12px 12px; box-shadow: 0 4px 30px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.1);">
+    <div class="container" style="width: 100%; max-width: 100%; padding: 0;">
+      <nav class="navbar navbar-expand-lg navbar-dark" style="width: 100%; background: rgba(255,255,255,0.06); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(212,175,55,0.3); position: relative;">
+        <!-- Efecto brillo glassmorphism -->
+        <div class="glass-shine-overlay"></div>
+<!-- logo GFE -->
+        <div class="container d-flex align-items-center" style="width: 100%;">
+          <!-- Logo y Título -->
+          <a class="navbar-brand d-flex align-items-center gap-2" href="index.html" style="gap: 0.5rem;">
+            <img src="./logos/gfe-opt.webp" alt="Logo San Luis Gonzaga" height="80" class="me-2 logo" style="display: block; filter: drop-shadow(4px 5px 6px rgba(0, 0, 0, 0.45));">
+ <!-- filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)) borde negroenellogo?-->
+            <div class="titulo-ppal d-flex flex-column justify-content-center" style="padding-top:0.8em">
+              <span class="linea1 text-center" style="font-family: 'amarillo', 'Arial Rounded MT Bold', Arial, 
+          sans-serif; font-size: 0.9em; line-height: 1.3; display:block;
+          text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">SanLuisGonzaga</span> 
+                <!-- logo ppal -->
+              <span class="linea2 fs-7 d-md-none text-center"
+                style="font-family:'Poppins',Arial,sans-serif; font-weight:400; font-size: 0.62rem;
+          letter-spacing: .09em; text-transform: uppercase; padding-top: .3em; margin-top:0;
+          color: rgba(186,230,253,0.85) !important; display:flex; align-items:center;
+          justify-content:center; gap:.3em; text-shadow: 1px 1px 2px rgba(0,0,0,.4);">
+                <i class="material-icons" style="font-size:11px; line-height:1;">place</i>
+                Villa Elisa · La Plata, Argentina
+              </span>
+              <!-- <style>
+          @media (max-width: 600px) {
+            .linea1 {
+              margin: 0!important;
+              padding: 0px!important;
+              font-size: 0.9rem !important;
+              text-align: center !important;
+              display: block;
+            }
+          }
+          </style> -->
+            </div>
+          </a>
+          <!-- Botón Hamburguesa -->
+          <button class="navbar-toggler position-relative" type="button"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+            <span id="badge-hamburguesa" class="badge-dot hidden"></span>
+          </button>
+
+          <!-- <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button> -->
+          <!-- Botón Newsletter solo mobile -->
+
+          <!-- Campanita 3D solo en mobile -->
+          <!-- <a href="index.html#notis" id="btnBell" class="btn-bell d-lg-none position-relative">
+  <i class="material-icons align-middle">notifications</i>
+  <span id="badgeBell" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"></span>
+</a> -->
+
+
+          <!-- Opciones de Navegación -->
+          <style>
+            /* ============================================================
+               MENÚ PRINCIPAL — ESTILO "PÍLDORA" CON EFECTOS
+               Cada opción es una cápsula con tipografía Poppins, borde
+               dorado sutil y, al pasar el mouse: se eleva, brilla con
+               degradado dorado y un destello ("shine") cruza la píldora.
+               ============================================================ */
+            .navbar-nav {
+              gap: .4rem;
+              row-gap: .5rem;
+            }
+
+            .navbar-nav .nav-link {
+              display: flex !important;
+              align-items: center;
+              gap: var(--icon-gap);
+              line-height: 1;
+              padding: .5rem 1rem;
+              color: #ffffff !important;
+              font-family: 'Poppins', 'Arial Rounded MT Bold', Arial, sans-serif;
+              font-weight: 500;
+              letter-spacing: .015em;
+
+              /* Forma de píldora */
+              border-radius: 999px;
+              background: rgba(255,255,255,0.05);
+              border: 1px solid rgba(56,189,248,0.32);
+
+              position: relative;
+              overflow: hidden;
+              isolation: isolate;
+              transition: background .35s ease, border-color .35s ease,
+                          transform .3s ease, box-shadow .35s ease, color .3s ease;
+            }
+
+            /* Destello que cruza la píldora al hacer hover */
+            .navbar-nav .nav-link::before {
+              content: "";
+              position: absolute;
+              inset: 0;
+              z-index: -1;
+              background: linear-gradient(120deg,
+                            transparent 0%,
+                            rgba(56,189,248,0.35) 45%,
+                            rgba(255,255,255,0.6) 50%,
+                            rgba(56,189,248,0.35) 55%,
+                            transparent 100%);
+              background-size: 250% 100%;
+              background-position: 150% 0;
+              opacity: 0;
+              transition: opacity .3s ease;
+            }
+
+            .navbar-nav .nav-link:hover,
+            .navbar-nav .nav-link:focus-visible {
+              color: #04222e !important;
+              background: linear-gradient(135deg, #bff0ff, #38bdf8 55%, #0ea5c7);
+              border-color: rgba(56,189,248,0.9);
+              transform: translateY(-2px);
+              box-shadow: 0 6px 16px rgba(56,189,248,0.35),
+                          0 0 0 1px rgba(56,189,248,0.5) inset;
+            }
+
+            .navbar-nav .nav-link:hover::before {
+              opacity: 1;
+              animation: pill-shine .9s ease forwards;
+            }
+
+            @keyframes pill-shine {
+              from { background-position: 150% 0; }
+              to   { background-position: -50% 0; }
+            }
+
+            .navbar-nav .nav-link:active {
+              transform: translateY(0) scale(.97);
+            }
+
+            .navbar-nav .nav-link i,
+            .navbar-nav .nav-link .material-icons,
+            .navbar-nav .nav-link .material-symbols-rounded,
+            .navbar-nav .nav-link .fas {
+              font-size: 20px;
+              line-height: 1;
+              display: inline-flex;
+              align-items: center;
+              transition: transform .3s ease;
+            }
+
+            .navbar-nav .nav-link:hover i,
+            .navbar-nav .nav-link:hover .material-icons,
+            .navbar-nav .nav-link:hover .material-symbols-rounded,
+            .navbar-nav .nav-link:hover .fas {
+              transform: scale(1.15) rotate(-4deg);
+            }
+
+            .navbar-nav .nav-link span.text-label {
+              font-size: .85em;
+              display: inline-block;
+              line-height: 1;
+              position: relative;
+              top: 1px;
+              /* micro‑ajuste visual */
+            }
+
+            .badge-dot {
+              position: absolute;
+              top: 6px;
+              right: 6px;
+              width: 10px;
+              height: 10px;
+              background: #ff1744;
+              border-radius: 50%;
+              box-shadow: 0 0 0 2px #1565c0;
+              animation: badge-pulse 1.6s ease-in-out infinite;
+            }
+
+            @keyframes badge-pulse {
+              0%, 100% { box-shadow: 0 0 0 2px #1565c0, 0 0 0 0 rgba(255,23,68,.6); }
+              50%      { box-shadow: 0 0 0 2px #1565c0, 0 0 6px 3px rgba(255,23,68,0); }
+            }
+
+            .badge-dot.hidden {
+              display: none;
+            }
+
+            @media (max-width: 991.98px) {
+              .navbar-nav .nav-link {
+                margin-bottom: .3rem;
+              }
+            }
+          </style>
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="nav-options-wrap d-flex flex-column ms-lg-auto" style="width: fit-content;">
+              <ul class="navbar-nav" style="--icon-gap:4px;">
+                <li class="nav-item">
+                  <a class="nav-link nav-volver" href="index.html">
+                    <i class="material-icons">arrow_back</i>
+                    <span class="text-label">Volver</span>
+                  </a>
+                </li>
+
+                <li class="nav-item">
+                  <a class="nav-link position-relative" href="./homilias.html" id="homilias-link" data-badge="homilias"
+                    data-version="v22">
+                    <span class="material-symbols-rounded">menu_book</span>
+                    <span class="text-label">Homilias</span>
+                    <span id="badge-homilias" class="badge-dot hidden" aria-hidden="true"></span>
+                  </a>
+                </li>
+
+                <li class="nav-item">
+                  <a class="nav-link position-relative" href="avisos.html" id="avisos-link" data-badge="avisos"
+                    data-version="v3">
+                    <i class="material-icons">announcement</i>
+                    <span class="text-label">Consejos</span>
+                    <span id="badge-avisos" class="badge-dot hidden" aria-hidden="true"></span>
+                  </a>
+                </li>
+
+                <li class="nav-item">
+                  <a class="nav-link position-relative" href="index.html#RETIROS" data-badge="retiro">
+                    <i class="material-icons">spa</i>
+                    <span class="text-label">Retiro</span>
+                  </a>
+                </li>
+
+                <!-- <li class="nav-item">
+                  <a class="nav-link" href="index.html#misas">
+                    <i class="material-icons">schedule</i>
+                    <span class="text-label">Misas</span>
+                  </a>
+                </li> -->
+
+                <li class="nav-item">
+                  <a class="nav-link position-relative" href="noticias.html" id="noticias-link" data-badge="noticias"
+                    data-version="v17">
+                    <i class="fas fa-newspaper"></i>
+                    <span class="text-label">Noticias</span>
+                    <span id="badge-noticias" class="badge-dot hidden" aria-hidden="true"></span>
+                  </a>
+                </li>
+
+                <li class="nav-item">
+                  <a class="nav-link position-relative" href="index.html#educacion" data-badge="educacion">
+                    <i class="material-icons">school</i>
+                    <span class="text-label">Educación</span>
+                  </a>
+                </li>
+
+                <li class="nav-item">
+                  <a class="nav-link position-relative" href="index.html#contacto" data-badge="contacto">
+                    <i class="material-icons">contact_mail</i>
+                    <span class="text-label">Contacto</span>
+                  </a>
+                </li>
+
+                <li class="nav-item">
+                  <a class="nav-link position-relative" href="index.html#nosotros" data-badge="nosotros">
+                    <i class="material-icons">people</i>
+                    <span class="text-label">Nosotros</span>
+                  </a>
+                </li>
+
+              </ul>
+
+              <!-- Subtítulo de ubicación, SOLO en escritorio (cuando el menú
+                   se muestra en línea, no colapsado a hamburguesa). Centrado
+                   respecto al ancho real que ocupan las opciones, gracias a
+                   que el contenedor padre tiene width: fit-content. -->
+              <span class="menu-subtitle d-none d-lg-flex text-center"
+                style="font-family:'Poppins',Arial,sans-serif; font-weight:400; font-size: 0.68rem;
+          letter-spacing: .12em; text-transform: uppercase; margin-top: .5em;
+          color: rgba(186,230,253,0.85) !important; align-items:center; justify-content:center; gap:.35em;
+          text-shadow: 1px 1px 2px rgba(0,0,0,.4);">
+                <i class="material-icons" style="font-size:13px; line-height:1;">place</i>
+                Villa Elisa · La Plata, Argentina
+              </span>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+    <!-- <script src="js/tema-navidad-precarga.js"></script>   -->
+  </section>
+
+  <style>
+    @media (max-width: 600px) {
+      .navbar-brand .logo {
+        height: 50px !important;
+        max-height: 50px !important;
+      }
+    }
+    /* Desde 768px (donde la 2ª línea de dirección se oculta por d-md-none)
+       el bloque de título tiene 1 sola línea: el padding-top de 0.8em pensado
+       para el bloque de 2 líneas en mobile lo descentra respecto del logo.
+       Se anula solo en este rango — mobile queda intacto. */
+    @media (min-width: 768px) {
+      .navbar-brand .titulo-ppal {
+        padding-top: 0 !important;
+      }
+    }
+  </style>
+  <!-- PUNTOS ROJOS DEL MENÚ: se manejan desde panel-menu.html (no hace falta tocar este archivo).
+       Para que una opción pueda tener punto alcanza con ponerle data-badge="clave".
+       data-version es solo el respaldo de las secciones nunca tocadas desde el panel. -->
+  <script src="js/badges-menu.js?v=1" defer></script>
+
+  <style>
+    @media (max-width: 768px) {
+      .navbar-brand .logo {
+        height: 50px !important;
+        max-height: 50px !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .navbar-brand {
+        gap: 0.3rem !important;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .linea2 {
+        display: none !important;
+      }
+    }
+
+    @keyframes glass-shine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .glass-shine-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.06) 30%,
+        rgba(255, 255, 255, 0.15) 38%,
+        rgba(255, 255, 255, 0.25) 40%,
+        rgba(255, 255, 255, 0.15) 42%,
+        rgba(255, 255, 255, 0.06) 50%,
+        transparent 60%
+      );
+      animation: glass-shine 6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .cabecera {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      position: relative;
+      overflow: visible;
+    }
+  </style>
+
+  <main>
+
+    <!-- ═══ La semana: qué hay hoy y los próximos días ═══
+         Si cambia un horario, se cambia acá y en la tarjeta correspondiente de más abajo. -->
+    <section class="semana">
+      <a class="volver" href="index.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al inicio</a>
+      <h1>Cada día, una luz encendida</h1>
+      <p class="bajada">Elegí un día y mirá qué hay en la parroquia.</p>
+      <semana-parroquial>
+        <ul>
+          <li data-cuando="lun-vie 18:00; sab 17:00; dom 11:00, 19:00" data-href="#horas">Misa</li>
+          <li data-cuando="dom 09:30" data-lugar="Calle 408 entre Belgrano y 26" data-href="#horas">Misa en la Capilla Ntra. Sra. de Fátima</li>
+          <li data-cuando="sab#3 16:00" data-lugar="Calle 421 bis entre 21d y 22" data-href="#horas">Misa en la Ermita de Schoenstatt</li>
+          <li data-cuando="jue 08:00-18:00" data-href="#adoracion">Adoración Eucarística</li>
+          <li data-cuando="mar 16:00" data-lugar="Calle 52 y 9" data-href="#caritas">Cáritas Parroquial</li>
+          <li data-cuando="sab#2 10:00-12:30" data-lugar="Calle 52 entre 8 y 9" data-href="#feria">Feria Americana de Cáritas</li>
+          <!-- VACACIONES: cuando vuelvan los scouts, borrar data-pausa acá y pausa="…" en su tarjeta (id="usca") -->
+          <li data-pausa data-cuando="sab 14:00-18:00" data-href="#usca">Grupo Scout USCA</li>
+          <li data-fecha="2027-01-03T19:00" data-href="#afligidos">Intención especial: enfermos y afligidos</li>
+        </ul>
+      </semana-parroquial>
+      <p class="nota">En feriados y fiestas los horarios pueden cambiar.</p>
+    </section>
+
+    <!-- ═══ 1 · Antes "Actividades Regulares" ═══ -->
+    <section-title id="semanales" text="Nos Encontramos Cada Semana" theme="3d"
+                   effect="gala"
+                   img="./img/crucifijo-opt.webp" img-idle="float" img-effect="wiggle" img-max-height="58px" img-mobile="off"></section-title>
+    <p class="intro">Un rato de silencio, una misa compartida, una palabra que acompaña. Vení como estés.</p>
+
+    <actividad-vitral id="adoracion" tema="oro" cuando="jue 08:00-18:00"
+      imagen="./img/jueves-foto-opt.webp" imagen-alt="Custodia con el Santísimo entre velas y lirios" foco="arriba"
+      video="./video/ado.mp4" agenda="Adoración Eucarística" lugar="Parroquia San Luis Gonzaga">
+      <h3 slot="titulo">Adoración Eucarística</h3>
+      <p>Hacé una pausa, entrá en silencio y encontrate con Jesús presente en la Eucaristía. Podés anotarte en una franja horaria y acompañarnos en esta misión.</p>
+      <a slot="accion" target="_blank" rel="noopener"
+         href="https://wa.me/5492215947600?text=Hola%2C%20quisiera%20anotarme%20como%20adorador%20los%20jueves.">Anotarme como adorador</a>
+      <details slot="extra" class="ver-turnos">
+        <summary>Ver los turnos</summary>
+          <table class="turnos">
+            <thead>
+              <tr>
+                <th>Horario</th>
+                <th colspan="2">Adoradores de los jueves</th>
+              </tr>
+            </thead>
+                   <!-- <tr> <td>8:00 – 9:00</td>   <td class="ado-empty" colspan="2">Turno disponible</td> </tr> -->
+            <tbody>
+              <!-- <tr><td>8:00 – 9:00</td><td>Baldo y Karla Seixas</td><td>—</td></tr> -->
+              <tr> <td>8:00 – 9:00</td>   <td>Ana</td> <td>Martina</td>                </tr>
+              <tr> <td>9:00 – 10:00</td>  <td>María José Arauz</td> <td>—</td>   </tr>
+              <tr> <td>10:00 – 11:00</td> <td>Roberto S</td> <td>—</td>       </tr>                             
+             <tr> <td>11:00 – 12:00</td>  <td>Karla Xeijas</td> <td>—</td>        </tr>   
+              <tr> <td>11:15 – 12:00</td> <td>—</td> <td>María José</td>           </tr>
+              <tr> <td>12:00 – 13:00</td> <td>Emilse</td><td>—</td></tr>
+              <tr> <td>13:00 – 14:00</td>  <td>Noelia</td> <td>—</td>             </tr>
+              <tr> <td>14:00 – 15:00</td> <td>Baldo</td><td>—</td></tr>
+              <tr> <td>15:00 – 16:00</td> <td>Daniela S.</td><td>—</td> </tr>
+              <tr> <td>16:00 – 17:00</td> <td>Diana, Celestino</td> <td>Gisela</td> </tr>
+              <tr> <td>17:00 – 18:00</td> <td>Tato</td> <td>Glady</td>   </tr>
+              <tr> <td>17:30 – 18:00</td><td>—</td><td>Hernán</td></tr>
+              <!-- <tr> <td>9:00 – 10:00</td>  <td class="ado-empty" colspan="2">Turno disponible</td> </tr> -->
+
+            </tbody>
+          </table>
+      </details>
+    </actividad-vitral>
+
+    <!-- Misa con fecha: se cambia "fecha" acá y "data-fecha" en la semana. Al pasar, la tarjeta avisa sola. -->
+    <actividad-vitral id="afligidos" tema="cielo" lado="der" fecha="2027-01-03T19:00"
+      imagen="/img-cards/misa-foto.jpg" imagen-alt="Oración por los enfermos en el templo parroquial" foco="derecha"
+      agenda="Misa por los enfermos y afligidos" lugar="Parroquia San Luis Gonzaga">
+      <h3 slot="titulo">Misa por los enfermos y afligidos</h3>
+      <p>«El Señor sostiene a los que caen y levanta a los que están agobiados.» Salmo 145,14</p>
+      <p>Vení a rezar por vos o por alguien que lo necesite.</p>
+    </actividad-vitral>
+
+    <div id="horas"></div>
+    <glassmorphism-video
+      size="large"
+      src="./video/horario.mp4"
+      title="Horarios de Misa"
+      gradient="#ff9800, #ffc107"
+      icon="church"
+      poster="./img/poster_horarios-opt.webp"
+      info-url="./homilias.html"
+      autoplay
+      loop
+    ></glassmorphism-video>
+
+    <div id="encuentro"></div>
+    <retro-tv-player
+      anchor-id="video-encuentro"
+      src-desktop="./video/enc_desk_audio.mp4"
+      src-mobile="./video/enc_mob_audio.mp4"
+      title="✨ Encuentro en la Palabra"
+      color="#c8a84b"
+      autoplay>
+    </retro-tv-player>
+
+    <!-- ═══ 2 · Antes "Vida y Actividades Sociales" ═══ -->
+    <section-title id="ACTIVIDADES" text="Comunidad en Acción" theme="3d"
+                   effect="gala"
+                   img="./img/bande-opt.webp" img-idle="float" img-effect="wiggle" img-max-height="50px" img-mobile="off"></section-title>
+    <p class="intro">La fe también se hace con las manos: ayudando al que lo necesita y creciendo con los más jóvenes.</p>
+
+    <actividad-vitral id="caritas" tema="rubi" cuando="mar 16:00"
+      imagen="/img/caritas.jpg" imagen-alt="Logo de Cáritas Argentina" ajuste="disco"
+      agenda="Cáritas Parroquial" lugar="Calle 52 y 9, Villa Elisa">
+      <h3 slot="titulo">Cáritas Parroquial</h3>
+      <p>Ayuda y asistencia a los más necesitados. La entrada es por calle 52 y 9.</p>
+      <a slot="accion" href="https://maps.app.goo.gl/HEUbb5TpXXdb9ETR6" target="_blank" rel="noopener">Ver la entrada en el mapa</a>
+    </actividad-vitral>
+
+    <!-- El horario de la feria está en dos lugares: acá ("cuando") y en la semana de arriba ("data-cuando") -->
+    <actividad-vitral id="feria" tema="oro" lado="der" cuando="sab#2 10:00-12:30"
+      imagen="./img/feria-vitral.webp" imagen-alt="Ilustración: una mujer elige un vestido floreado en la feria"
+      agenda="Feria Americana de Cáritas" lugar="Parroquia San Luis Gonzaga, calle 52 entre 8 y 9">
+      <h3 slot="titulo">Feria Americana de Cáritas</h3>
+      <p>Ropa, calzado, carteras y accesorios para mujeres, hombres y niños. Lo que comprás ayuda a la Cáritas parroquial. No se suspende por lluvia.</p>
+      <a slot="accion" target="_blank" rel="noopener"
+         href="https://www.google.com/maps/search/?api=1&amp;query=Parroquia%20San%20Luis%20Gonzaga%2C%20Calle%2052%2C%20Villa%20Elisa">Cómo llegar</a>
+    </actividad-vitral>
+
+    <actividad-vitral id="usca" tema="esmeralda" cuando="sab 14:00-18:00" pausa="Receso de verano"
+      imagen="/img/usca-opt.webp" imagen-alt="Emblema del Grupo Scout San Francisco de Asís N.º 93, USCA" ajuste="medallon"
+      agenda="Grupo Scout San Francisco de Asís (USCA)">
+      <h3 slot="titulo">Grupo Scout San Francisco de Asís</h3>
+      <p>Cada sábado, los scouts de la USCA comparten la tarde. Hay cupos desde los 11 años. Ahora están de vacaciones: la fecha de vuelta se consulta en su Instagram.</p>
+      <a slot="accion" href="https://www.instagram.com/gruposfa93usca?igsh=cHg2M3pudHJoNjh3" target="_blank" rel="noopener">Conocelos en Instagram</a>
+    </actividad-vitral>
+
+    <!-- ═══ 3 · Recuerdos: lo más nuevo arriba. Para sumar uno: copiar un bloque <h3 class="recuerdo"> + <p> + video ═══ -->
+    <section-title id="recuerdos" text="Recuerdos Compartidos" theme="3d"
+                   effect="gala" icon="photo_camera" icon-mobile="off"></section-title>
+    <h3 class="recuerdo">Día del Niño 2026</h3>
+    <p class="intro">Así vivimos la última celebración con los más chicos de la comunidad.</p>
+
+    <div class="marco-yt">
+<video-showcase-yt
+  video="https://www.youtube.com/embed/lrFwPfBOfYA"
+  sound-control
+  sound-position="right"
+  frame-image="/video/star-opt.webp"
+  frame-speed="30"
+  frame-size="10"
+  effect-image="./video/candy2-opt.webp"
+  effect-mode="none"
+  confetti-button
+  confetti-button-label="🎉 Festejar"
+  effect-intensity="45"
+  width="1080px">
+</video-showcase-yt>
+    </div>
+
+    <h3 class="recuerdo">Día del Niño 2025</h3>
+    <p class="intro">El domingo 17 de agosto celebramos la alegría, la inocencia y la esperanza de los más pequeños, con juegos, sonrisas y bendiciones.</p>
+    <div class="video-recuerdo">
+      <iframe loading="lazy" src="https://www.youtube.com/embed/SEUXl24mHkY?rel=0" title="Video del Día del Niño 2025"
+        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+
+  </main>
+
+  <footer id="footer" class="footer text-light py-5 text-center" style="background: linear-gradient(135deg, #0d47a1, #1565c0, #1a237e); border-top: 1px solid rgba(212,175,55,0.5); border-bottom: 1px solid rgba(212,175,55,0.3); box-shadow: 0 -4px 30px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.08); position: relative; overflow: hidden;">
+    <!-- Efecto brillo glassmorphism -->
+    <div class="glass-shine-overlay"></div>
+    <div class="container" style="position: relative; z-index: 1;">
+      <a href="index.html#RETIROS" class="footer-logo-link">
+        <img loading="lazy" decoding="async" src="./img/IsoTipo-2-SanLuisGonzaga-Amarillo.png" alt="Isotipo Parroquia San Luis Gonzaga" style="max-width: 320px">
+         <!-- <img src="./logos/titulo-brillonavi.png" alt="Isotipo Parroquia San Luis Gonzaga" style="max-width: 320px"> -->
+
+      </a>
+
+
+      <br><br>
+      <div class="row justify-content-center">
+
+        <!-- Información -->
+        <div class="col-md-4 mb-4 mb-md-0">
+          <h5 class="footer-title">Parroquia San Luis Gonzaga</h5>
+          <p class="footer-text">Villa Elisa, Argentina</p>
+        </div>
+        <!-- Enlaces -->
+        <div class="col-md-4 mb-4 mb-md-0">
+          <h5 class="footer-title">Enlaces Rápidos</h5>
+          <ul class="footer-links">
+            <li><a href="#inicio" class="footer-link">Inicio</a></li>
+            <li><a href="index.html#misas" class="footer-link">Horarios de Misas</a></li>
+            <li><a href="index.html#contacto" class="footer-link">Contacto</a></li>
+          </ul>
+        </div>
+        <!-- Redes Sociales -->
+        <div class="col-md-4">
+          <h5 class="footer-title">Síguenos</h5>
+          <div class="footer-social-icons d-flex flex-column align-items-center">
+            <a href="https://www.facebook.com/profile.php?id=100089942000666" target="_blank" class="social-link mb-2">
+              <i class="fab fa-facebook-f"></i>
+              <span>Facebook Parroquial</span>
+            </a>
+            <a href="https://www.instagram.com/parroquiasanluisgonzaga_?igsh=MWs4cTgyMGJnZnI0OA==" target="_blank"
+              class="social-link mb-2">
+              <i class="fab fa-instagram"></i>
+              <span>Instagram Parroquial</span>
+            </a>
+            <a href="https://www.instagram.com/colegiosanfranciscodeasis.ve?igsh=ZTV2bzZyNWpkYWI2" target="_blank"
+              class="social-link mb-2">
+              <i class="fab fa-instagram"></i>
+              <span>Instagram Colegio</span>
+            </a>
+            <a href="https://www.instagram.com/gruposfa93usca?igsh=cHg2M3pudHJoNjh3" target="_blank"
+              class="social-link mb-2">
+              <i class="fab fa-instagram"></i>
+              <span>Instagram Scout</span>
+            </a>
+
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-4">
+        <p class="footer-copyright">&copy; 2025/2026 Parroquia San Luis Gonzaga - Todos los Derechos Reservados.</p>
+      </div>
+      <div class="footer-icon">
+        <a href="#inicio">
+          <img loading="lazy" decoding="async" src="/img/icono-opt.webp" alt="Distintivo" class="footer-logo">
+        </a>
+      </div>
+
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const menu = document.getElementById('navbarNav');
+      const toggler = document.querySelector('.navbar-toggler');
+      if (!menu || !toggler) return;
+
+      // Helpers que funcionan con o sin Bootstrap cargado
+      function getBs() {
+        return (typeof bootstrap !== 'undefined' && bootstrap.Collapse)
+          ? bootstrap.Collapse.getOrCreateInstance(menu, { toggle: false })
+          : null;
+      }
+      function isOpen() { return menu.classList.contains('show'); }
+      function show() {
+        const bs = getBs();
+        if (bs) { bs.show(); }
+        else {
+          menu.classList.remove('collapsing');
+          menu.classList.add('collapse', 'show');
+        }
+        toggler.setAttribute('aria-expanded', 'true');
+      }
+      function hide() {
+        const bs = getBs();
+        if (bs) { bs.hide(); }
+        else {
+          menu.classList.remove('show');
+          menu.classList.add('collapse');
+        }
+        toggler.setAttribute('aria-expanded', 'false');
+      }
+      function toggle() { isOpen() ? hide() : show(); }
+
+      // Toggle al tocar el botón
+      toggler.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle();
+      });
+
+      // Cerrar al tocar un link del menú
+      document.querySelectorAll('#navbarNav .nav-link').forEach(link => {
+        link.addEventListener('click', hide);
+      });
+
+      // Cerrar al tocar fuera del menú
+      document.addEventListener('click', (ev) => {
+        if (!isOpen()) return;
+        if (menu.contains(ev.target) || toggler.contains(ev.target)) return;
+        hide();
+      });
+    });
+  </script>
+</body>
+
+</html>
