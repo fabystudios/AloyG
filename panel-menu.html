@@ -215,7 +215,7 @@
             <p>Acá vas a ver cuántas personas entran al sitio de la parroquia, qué miran y cómo llegan. Google te va a pedir permiso para mostrar los datos.</p>
             <button id="inf-ver" class="btn dorado" type="button">Ver informe</button>
           </div>
-          <img class="retrato" src="./img/aloy-retrato.webp" alt="">
+          <img id="avatar" class="retrato" src="./img/aloy-retrato.webp" alt="" referrerpolicy="no-referrer">
         </div>
         <div id="inf-controles" class="controles" hidden>
           <div class="solapas" role="group" aria-label="Período">
@@ -647,7 +647,15 @@
       cortar.forEach(function (f) { f(); }); cortar = [];
       usuario = null; config = {};
       $('panel').hidden = true; $('ingreso').hidden = false; $('entrar').disabled = false;
-      $('rifa').hidden = true; $('ultimo').textContent = '';
+      $('rifa').hidden = true; $('ultimo').textContent = ''; ponerAvatar(null);
+    }
+
+    // Foto de la cuenta de Google en la bienvenida. Sin foto, o si no carga, queda San Luis.
+    var SAN_LUIS = './img/aloy-retrato.webp';
+    function ponerAvatar(url) {
+      var img = $('avatar');
+      img.onerror = function () { img.onerror = null; img.src = SAN_LUIS; };
+      img.src = url ? url.replace(/=s\d+(-c)?$/, '=s420-c') : SAN_LUIS;   // Google la manda de 96 px: se pide más grande
     }
 
     function abrirPanel(u) {
@@ -665,6 +673,7 @@
           if (usuario !== u) return;
           $('quien').textContent = u.email;
           var nombre = (u.displayName || '').trim().split(/\s+/)[0];
+          ponerAvatar(u.photoURL);
           $('saludo').textContent = nombre ? 'Hola, ' + nombre : 'Hola';
           $('solapas').hidden = !admin;
           mostrar(admin ? 'menu' : 'informe');
