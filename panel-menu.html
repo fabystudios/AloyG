@@ -317,7 +317,7 @@
           </div>
           <div data-de="actividades" hidden>
             <div><h2>Actividades</h2>
-            <p>Es la página Actividades del sitio: los siete días de arriba, las tarjetas y los turnos de adoración. Los horarios de misa se cambian en la solapa Horarios.</p></div>
+            <p>Es la página Actividades del sitio: los siete días de arriba, las tarjetas y los turnos de adoración. Los horarios y lugares de misa de todas las semanas se cambian en la solapa Horarios; acá van solo los de días especiales.</p></div>
           </div>
           <div data-de="informe" hidden>
             <div id="inf-presenta"><h2>Estadísticas del sitio</h2>
@@ -462,7 +462,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="components/aviso-cartel.js?v=4"></script>
   <script src="components/info-parroquia-marquee.js?v=2"></script>
-  <script src="components/actividades-vitral.js?v=5"></script>
+  <script src="components/actividades-vitral.js?v=6"></script>
   <script>
   (function () {
     'use strict';
@@ -895,12 +895,13 @@
     }
     function fichaActividad(id, nombre, a) {
       var s = elem('div', 'lugar'), h = elem('h4', '', nombre);
-      s.append(h);
+      var lu = entrada('Lugar', 'text', a.lugar, 100, 'Ej.: Parroquia San Luis Gonzaga');
+      s.append(h, lu);
       if ('fecha' in a) {
         var p = (a.fecha || '').split('T'), g = elem('div', 'dos'), d = entrada('Próxima fecha', 'date', p[0]), t = entrada('Hora', 'time', p[1]);
         g.append(d, t);
         s.append(g, elem('small', '', 'Cuando pasa la fecha, o si la dejás vacía, la página dice "Próxima fecha a confirmar".'));
-        s.leer = function () { return { nombre: nombre, fecha: d.valor() || t.valor() ? d.valor() + 'T' + t.valor() : '' }; };
+        s.leer = function () { return { nombre: nombre, lugar: lu.valor(), fecha: d.valor() || t.valor() ? d.valor() + 'T' + t.valor() : '' }; };
         return s;
       }
       var caja = elem('div', 'filas-h'), pa = a.pausa, si = tilde('En pausa (vacaciones, receso)', pa), det = elem('div', 'dos');
@@ -909,7 +910,7 @@
       det.append(tx, v); det.hidden = !pa;
       si.entrada.onchange = function () { det.hidden = !si.valor(); };
       s.append(caja, agregar('Agregar día', caja, function () { return filaRegla(); }), si, det);
-      s.leer = function () { return { nombre: nombre, reglas: leerFilas(caja), pausa: si.valor() ? { texto: tx.valor(), vuelve: v.valor() } : null }; };
+      s.leer = function () { return { nombre: nombre, lugar: lu.valor(), reglas: leerFilas(caja), pausa: si.valor() ? { texto: tx.valor(), vuelve: v.valor() } : null }; };
       return s;
     }
     function filaEspecial(x) {
@@ -959,7 +960,7 @@
       return fetch('./actividades.html', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (t) {
         var doc = new DOMParser().parseFromString(t, 'text/html'), o = { actividades: {}, especiales: [], adoradores: { titulo: '', turnos: [] }, lis: {} };
         doc.querySelectorAll('actividad-vitral[id]').forEach(function (c) {
-          var a = { nombre: c.querySelector('[slot=titulo]').textContent.trim() };
+          var a = { nombre: c.querySelector('[slot=titulo]').textContent.trim(), lugar: c.getAttribute('lugar') || '' };
           if (c.hasAttribute('fecha')) a.fecha = c.getAttribute('fecha');
           else {
             a.reglas = [];
@@ -1067,7 +1068,7 @@
       var li = function (t, datos) { var x = elem('li', '', t); Object.keys(datos).forEach(function (k) { if (datos[k] || datos[k] === '') x.dataset[k] = datos[k]; }); ul.append(x); };
       AV.misasDe(info).items.forEach(function (m) { li(m.t, { misa: '', cuando: m.cuando, lugar: m.lugar || null }); });
       Object.keys(o.actividades).forEach(function (id) {
-        var a = o.actividades[id], b = base.lis[id] || { t: a.nombre }, x = { lugar: b.lugar || null };
+        var a = o.actividades[id], b = base.lis[id] || { t: a.nombre }, x = { lugar: a.lugar || null };
         if ('fecha' in a) x.fecha = a.fecha; else x.cuando = AV.cuandoDe(a.reglas);
         if (a.pausa) { x.pausa = ''; x.vuelve = a.pausa.vuelve || null; }
         li(b.t, x);

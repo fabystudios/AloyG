@@ -85,6 +85,14 @@
   // En pausa ese día: sin fecha de vuelta dura hasta que la saquen; con fecha, ese día ya vuelve
   function enPausa(pausa, vuelve, dia) { return !!pausa && !(vuelve && dia >= vuelve); }
 
+  // Todas las misas se ven igual: "Misa" y debajo el lugar, con su dirección si la tiene.
+  // "Misas Parroquia San Luis Gonzaga" → "Parroquia San Luis Gonzaga" · "Misa Capilla …" → "Capilla …"
+  function lugarMisa(titulo, dir) {
+    var l = String(titulo || '').trim().replace(/^misas?\b\s*(?:(?:de|en)\s+(?:la\s+|el\s+)?)?/i, '') || 'Parroquia San Luis Gonzaga';
+    l = l.charAt(0).toUpperCase() + l.slice(1);
+    return dir ? l + ', ' + dir.charAt(0).toLowerCase() + dir.slice(1) : l;
+  }
+
   // Días especiales (feriados): { medianoche: { misa: 'igual' | 'sin' | 'otro', misas: [{ desde, t, lugar }], suspende, nota } }
   // En el panel cada misa lleva su lugar: misas: [{ hora, lugar, dir }]. Lo cargado antes de eso trae solo horas: ["11:00"]
   var ESPECIAL = {};
@@ -93,8 +101,7 @@
     (lista || []).forEach(function (e) {
       var d = leerDia(e.fecha);
       if (d) ESPECIAL[d] = { misa: e.misa || 'igual', misas: (e.misas || (e.horas || []).map(function (h) { return { hora: h }; })).map(function (m) {
-        var sede = !m.lugar || /san luis gonzaga/i.test(m.lugar);
-        return { desde: minutos(m.hora), t: sede ? 'Misa' : m.lugar, lugar: sede ? (m.lugar ? 'Parroquia San Luis Gonzaga' : '') : m.dir || '' };
+        return { desde: minutos(m.hora), t: 'Misa', lugar: m.lugar ? lugarMisa(m.lugar, m.dir) : '' };
       }), suspende: !!e.suspende, nota: e.nota || '' };
     });
   }
@@ -387,7 +394,7 @@
         (at('video') ? '<button class="play" type="button">' + ICO.play + 'Ver video</button>' : '') + '</div>' +
         '<div><p class="estado"></p><slot name="titulo"></slot>' +
         '<p class="dato horario">' + ICO.reloj + '<span></span></p>' +
-        (at('lugar') ? '<p class="dato">' + ICO.lugar + '<span>' + esc(at('lugar')) + '</span></p>' : '') +
+        '<p class="dato donde">' + ICO.lugar + '<span></span></p>' +
         '<div class="txt"><slot></slot></div><div class="acc"><slot name="accion"></slot>' +
         (at('agenda') ? '<a class="btn agenda" target="_blank" rel="noopener">' + ICO.agenda + 'Agendar</a>' : '') + '</div><slot name="extra"></slot></div></article>' +
         (at('video') ? '<dialog aria-label="Video"><button class="cerrar" type="button" aria-label="Cerrar video">×</button><video controls playsinline preload="none"></video></dialog>' : '');
@@ -426,6 +433,8 @@
       c.classList.toggle('hoy', !!p && p.en === 0); c.classList.toggle('vivo', !!p && p.ahora);
       var h = r.querySelector('.horario'), ht = unica && !p ? '' : textoHorario(this._reglas, this._fecha);
       h.style.display = ht ? '' : 'none'; h.querySelector('span').textContent = ht;
+      var l = this.getAttribute('lugar') || '', dl = r.querySelector('.donde');
+      dl.style.display = l ? '' : 'none'; dl.querySelector('span').textContent = l;
       this.querySelectorAll('[data-en-pausa]').forEach(function (x) { x.hidden = !pausa; });
       var a = r.querySelector('.agenda');
       if (a) { var u = pausa ? '' : enlaceAgenda(this.getAttribute('agenda'), this.getAttribute('lugar'), this._reglas, this._fecha); a.hidden = !u; if (u) a.href = u; }
@@ -469,7 +478,7 @@
         if (!d.length || !t.length) return out.dudas.push(h.dias + ' ' + h.hora);
         d.forEach(function (x) { tramos.push(x + ' ' + t.join(', ')); });
       });
-      if (tramos.length) out.items.push({ t: /san luis gonzaga/i.test(m.titulo) ? 'Misa' : m.titulo, lugar: m.direccion || '', cuando: tramos.join('; ') });
+      if (tramos.length) out.items.push({ t: 'Misa', lugar: lugarMisa(m.titulo, m.direccion), cuando: tramos.join('; ') });
     });
     return out;
   }
@@ -498,6 +507,7 @@
           var el = par[0], p = par[1];
           if (!el) return;
           if ('fecha' in a) el.setAttribute(p + 'fecha', a.fecha || ''); else poner(el, p + 'cuando', cuandoDe(a.reglas));
+          if ('lugar' in a) poner(el, p + 'lugar', a.lugar);      // lo guardado antes de tener lugar no lo toca
           poner(el, p + 'pausa', pausa); poner(el, p + 'vuelve', vuelve);
         });
       });
