@@ -141,17 +141,22 @@
     .vacio { margin-top:14px; color:var(--gris); }
 
     /* ── Puntos rojos del menú ── */
-    /* ── Saludo ── */
-    .saludo { display:flex; align-items:center; gap:16px; margin-bottom:22px; padding-bottom:20px; border-bottom:1px solid var(--linea); }
-    .saludo .retrato { width:76px; height:76px; border-width:4px; flex:none; }
-    .saludo p { font:600 clamp(1.7rem, 4.5vw, 2.4rem)/1.1 var(--titulo); color:var(--violeta); overflow-wrap:anywhere; min-width:0; }
-    #informe > h2 { font:600 1.5rem/1.2 var(--titulo); }
-    #informe > p { color:var(--gris); margin:6px 0 18px; max-width:70ch; }
-    #inf-inicio p { margin-bottom:14px; }
-    @media (max-width:768px) { .saludo { gap:12px; margin-bottom:18px; padding-bottom:16px; } .saludo .retrato { width:60px; height:60px; border-width:3px; } }
+    /* ── Un color por solapa: cambia la portada, la solapa elegida y los botones ── */
+    #panel[data-solapa=menu]        { --violeta:#a01a3c; --violeta-osc:#6b0c25; --suave:#f9e8ec; --claro:#ffe3e9; }
+    #panel[data-solapa=cartel]      { --violeta:#1557a8; --violeta-osc:#0b3369; --suave:#e4eefa; --claro:#dcebff; }
+    #panel[data-solapa=horarios]    { --violeta:#17694c; --violeta-osc:#0c4030; --suave:#e1f2ea; --claro:#d8f5e7; }
+    #panel[data-solapa=actividades] { --violeta:#a3470c; --violeta-osc:#6b2c05; --suave:#fbece0; --claro:#ffe8d6; }
+    main > .portada { margin-bottom:22px; transition:background .25s; }
+    .portada #saludo { margin:0; max-width:none; color:#fff; font:600 clamp(2rem, 6vw, 3.4rem)/1.05 var(--titulo); overflow-wrap:anywhere; }
+    .portada [data-de] { margin-top:14px; }
+    .portada [data-de] p { margin-top:6px; max-width:62ch; color:var(--claro, #e9e2fb); }
+    .portada [data-de] p strong { color:#fff; }
+    .portada #inf-inicio .btn { min-height:58px; padding:14px 40px; font-size:1.15rem; }
+    .con-datos #saludo { font-size:clamp(1.4rem, 3.5vw, 1.9rem); }
+    .barra-pub .dorado, .botones .dorado { min-height:52px; }
+    @media (max-width:768px) { .portada #inf-inicio .btn { width:100%; } .portada > div { min-width:0; } }
+    @media (max-width:420px) { .portada { grid-template-columns:minmax(0, 1fr); } .portada .retrato { order:-1; } }
 
-    #menu h2 { font:600 1.5rem/1.2 var(--titulo); }
-    #menu > p { color:var(--gris); margin:6px 0 18px; max-width:70ch; }
     #lista { background:#fff; border:1px solid var(--linea); border-radius:20px; overflow:hidden; }
     #lista li { padding:18px 24px; display:grid; grid-template-columns:1fr auto; gap:4px 16px; align-items:center; }
     #lista li + li { border-top:1px solid var(--linea); }
@@ -170,8 +175,6 @@
     .hasta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:.9rem; color:var(--gris); }
     .hasta input { min-height:44px; padding:6px 10px; border:1px solid #9d95b6; border-radius:12px; background:#fff; color:var(--tinta); }
     /* ── Cartel ── */
-    #cartel h2 { font:600 1.5rem/1.2 var(--titulo); }
-    #cartel > p { color:var(--gris); margin:6px 0 18px; max-width:70ch; }
     #cartel form { display:grid; gap:24px; }
     #car-estado { padding:12px 16px; border-radius:12px; background:var(--suave); font-weight:500; }
     #car-estado.on { background:#e2f3e8; color:#14522c; }
@@ -204,8 +207,6 @@
     .botones { display:flex; flex-wrap:wrap; gap:10px; }
     @media (max-width:768px) { .botones .btn { flex:1 1 100%; } .posiciones { grid-template-columns:repeat(2, 1fr); } }
     /* ── Horarios ── */
-    #horarios h2 { font:600 1.5rem/1.2 var(--titulo); }
-    #horarios > p { color:var(--gris); margin:6px 0 18px; max-width:70ch; }
     #hor-form { display:grid; gap:18px; }
     .estado-pub { padding:12px 16px; border-radius:12px; background:var(--suave); font-weight:500; margin-bottom:18px; }
     .estado-pub.on { background:#e2f3e8; color:#14522c; }
@@ -233,8 +234,6 @@
       .lugar { padding:14px 12px; }
     }
     /* ── Actividades ── */
-    #actividades h2 { font:600 1.5rem/1.2 var(--titulo); }
-    #actividades > p { color:var(--gris); margin:6px 0 18px; max-width:70ch; }
     #act-form { display:grid; gap:18px; }
     #act-form h4 { margin:0; font:600 1.1rem/1.3 var(--titulo); color:var(--violeta); }
     #act-form small { color:var(--gris); font-size:.88rem; }
@@ -247,6 +246,8 @@
     .fila-a, .fila-t, .dos, .tres { display:grid; gap:10px; align-items:end; }
     .fila-a { grid-template-columns:1.3fr 1fr .8fr .9fr auto; }
     .fila-t { grid-template-columns:150px 150px 1fr auto; }
+    .misas-dia { display:grid; gap:12px; justify-items:start; } .misas-dia .filas-h { width:100%; }
+    .fila-m { display:grid; grid-template-columns:150px 1fr auto; gap:10px; align-items:end; } .fila-m > * { min-width:0; }
     .dos { grid-template-columns:repeat(2, minmax(0, 1fr)); } .tres { grid-template-columns:repeat(3, minmax(0, 1fr)); }
     #act-previa { margin-top:24px; scroll-margin-top:12px; }
     #act-previa h3 { font:600 1.25rem/1.25 var(--titulo); margin-bottom:12px; }
@@ -256,6 +257,7 @@
       .fila-a, .fila-t { grid-template-columns:repeat(2, minmax(0, 1fr)); padding-bottom:14px; border-bottom:1px solid var(--linea); }
       .fila-t .dato:nth-child(3), .fila-a .dato:nth-child(-n+2), .fila-a .chico, .fila-t .chico { grid-column:1 / -1; }
       .fila-a .chico, .fila-t .chico { justify-self:end; }
+      .fila-m { grid-template-columns:1fr auto; padding-bottom:12px; border-bottom:1px solid var(--linea); } .fila-m .dato:nth-child(2) { grid-column:1 / -1; order:-1; }
       #act-publicar { flex-basis:100%; }
       .barra #solapas { flex-wrap:wrap; } .barra #solapas button { flex:1 1 30%; }
     }
@@ -297,15 +299,40 @@
     </header>
 
     <main class="ancho">
-      <!-- Saludo: arriba de todas las solapas. Cada sección sigue con su título y su descripción -->
-      <div class="saludo">
+      <!-- Portada: saludo + presentación de la solapa. El color sale de #panel[data-solapa] -->
+      <div class="portada">
+        <div>
+          <p id="saludo"></p>
+          <div data-de="menu" hidden>
+            <div><h2>Puntos del menú</h2>
+            <p><strong>Avisar novedad</strong> vuelve a mostrar el punto rojo a todos, incluso a quienes ya habían entrado a esa sección. Se le apaga a cada persona cuando la abre. Los cambios se guardan en el momento.</p></div>
+          </div>
+          <div data-de="cartel" hidden>
+            <div><h2>Cartel de aviso</h2>
+            <p>Un mensaje que aparece al entrar al sitio, con el botón "Entendido". Cada persona lo ve hasta que lo toca.</p></div>
+          </div>
+          <div data-de="horarios" hidden>
+            <div><h2>Horarios e información</h2>
+            <p>Es la cinta que está debajo del carrusel, en el inicio del sitio. Los horarios de misa cambian también en la sección Misas y en la página Actividades.</p></div>
+          </div>
+          <div data-de="actividades" hidden>
+            <div><h2>Actividades</h2>
+            <p>Es la página Actividades del sitio: los siete días de arriba, las tarjetas y los turnos de adoración. Los horarios de misa se cambian en la solapa Horarios.</p></div>
+          </div>
+          <div data-de="informe" hidden>
+            <div id="inf-presenta"><h2>Estadísticas del sitio</h2>
+            <p>Cuántas personas entran al sitio de la parroquia, qué miran y cómo llegan.</p></div>
+            <div id="inf-inicio">
+              <p>Google te va a pedir permiso para mostrar los datos.</p>
+              <button id="inf-ver" class="btn dorado" type="button">Ver informe</button>
+            </div>
+            <div id="inf-resumen" hidden></div>
+          </div>
+        </div>
         <img id="avatar" class="retrato" src="./img/aloy-retrato.webp?v=2" alt="" referrerpolicy="no-referrer">
-        <p id="saludo"></p>
       </div>
 
       <section id="menu">
-        <h2>Puntos del menú</h2>
-        <p><strong>Avisar novedad</strong> vuelve a mostrar el punto rojo a todos, incluso a quienes ya habían entrado a esa sección. Se le apaga a cada persona cuando la abre. Los cambios se guardan en el momento.</p>
         <ul id="lista"></ul>
         <div id="rifa" class="bloque" hidden>
           <h3>Resultado de la rifa</h3>
@@ -315,8 +342,6 @@
       </section>
 
       <section id="cartel" hidden>
-        <h2>Cartel de aviso</h2>
-        <p>Un mensaje que aparece al entrar al sitio, con el botón "Entendido". Cada persona lo ve hasta que lo toca.</p>
         <form id="car-form" class="bloque" novalidate>
           <div id="car-estado" role="status"></div>
           <div class="campo">
@@ -355,7 +380,7 @@
           </fieldset>
           <label id="car-repetir-caja" class="tilde"><input id="car-repetir" type="checkbox"> <span>Mostrarlo de nuevo a quienes ya tocaron "Entendido"</span></label>
           <div class="botones">
-            <button id="car-publicar" class="btn" type="submit">Publicar cartel</button>
+            <button id="car-publicar" class="btn dorado" type="submit">Publicar cartel</button>
             <button id="car-probar" class="btn suave" type="button">Ver cómo queda</button>
             <button id="car-quitar" class="btn suave" type="button">Quitar cartel</button>
           </div>
@@ -364,8 +389,6 @@
       </section>
 
       <section id="horarios" hidden>
-        <h2>Horarios e información</h2>
-        <p>Es la cinta que está debajo del carrusel, en el inicio del sitio. Los horarios de misa cambian también en la sección Misas y en la página Actividades.</p>
         <div id="hor-estado" class="estado-pub" role="status"></div>
         <form id="hor-form" novalidate hidden>
           <div class="bloque"><h3>Misas</h3>
@@ -376,7 +399,7 @@
           <div class="bloque"><h3>Consultas por WhatsApp</h3><div id="hor-consulta" class="datos"></div></div>
           <div class="bloque"><h3>Parroquia</h3><div id="hor-parroquia" class="datos"></div></div>
           <div class="barra-pub">
-            <button id="hor-publicar" class="btn" type="submit">Publicar horarios</button>
+            <button id="hor-publicar" class="btn dorado" type="submit">Publicar horarios</button>
             <button id="hor-probar" class="btn suave" type="button">Ver cómo queda</button>
             <button id="hor-descartar" class="btn suave" type="button">Descartar cambios</button>
           </div>
@@ -385,8 +408,6 @@
       </section>
 
       <section id="actividades" hidden>
-        <h2>Actividades</h2>
-        <p>Es la página Actividades del sitio: los siete días de arriba, las tarjetas y los turnos de adoración. Los horarios de misa se cambian en la solapa Horarios.</p>
         <div id="act-estado" class="estado-pub" role="status"></div>
         <form id="act-form" novalidate hidden>
           <div class="bloque"><h3>Feriados y días especiales</h3><p>Solo cambian ese día. Después se borran solos.</p>
@@ -403,7 +424,7 @@
             </div>
           </div>
           <div class="barra-pub">
-            <button id="act-publicar" class="btn" type="submit">Publicar actividades</button>
+            <button id="act-publicar" class="btn dorado" type="submit">Publicar actividades</button>
             <button id="act-probar" class="btn suave" type="button">Ver la semana</button>
             <button id="act-descartar" class="btn suave" type="button">Descartar cambios</button>
           </div>
@@ -412,12 +433,6 @@
       </section>
 
       <section id="informe" hidden>
-        <h2>Estadísticas del sitio</h2>
-        <p>Cuántas personas entran al sitio de la parroquia, qué miran y cómo llegan.</p>
-        <div id="inf-inicio" class="bloque">
-          <p>Google te va a pedir permiso para mostrar los datos.</p>
-          <button id="inf-ver" class="btn dorado" type="button">Ver informe</button>
-        </div>
         <div id="inf-controles" class="controles" hidden>
           <div class="solapas" role="group" aria-label="Período">
             <button id="per-7" type="button">7 días</button>
@@ -447,7 +462,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="components/aviso-cartel.js?v=4"></script>
   <script src="components/info-parroquia-marquee.js?v=2"></script>
-  <script src="components/actividades-vitral.js?v=4"></script>
+  <script src="components/actividades-vitral.js?v=5"></script>
   <script>
   (function () {
     'use strict';
@@ -804,6 +819,7 @@
       info = o; infoListo = true;
       if (otro) toast('Otra persona publicó cambios recién. Para verlos, tocá "Descartar cambios".', true);
       else if (!infoTocado) pintarInfo();
+      if (actListo && !actTocado) pintarAct();   // los lugares de misa salen de acá
     }
     function escucharInfo() {
       return INFO.onSnapshot(function (s) {
@@ -898,16 +914,35 @@
     }
     function filaEspecial(x) {
       x = x || { fecha: '', nota: '', misa: 'igual', horas: [], suspende: false };
-      var f = elem('div', 'lugar'), g = elem('div', 'dos'), hs = elem('div', 'tres');
+      var f = elem('div', 'lugar'), g = elem('div', 'dos'), hs = elem('div', 'misas-dia');
       var d = entrada('Fecha', 'date', x.fecha), n = entrada('Qué día es (opcional)', 'text', x.nota, 60, 'Ej.: Año Nuevo');
-      var m = lista('Misas de ese día (vale para la parroquia y las capillas)', [['igual', 'Como siempre'], ['sin', 'No hay misa'], ['otro', 'Otro horario']], x.misa);
-      var ts = [0, 1, 2].map(function (k) { return entrada(k ? 'Otra (opcional)' : 'Hora de misa', 'time', (x.horas || [])[k]); });
+      var m = lista('Misas de ese día', [['igual', 'Como siempre'], ['sin', 'No hay misa en ningún lugar'], ['otro', 'Otro horario o lugar']], x.misa);
+      var filas = elem('div', 'filas-h'), pista = elem('small', '', 'Cargá todas las misas de ese día, también las de las capillas: reemplazan a las habituales.');
+      // Lo guardado antes de tener lugar trae solo "horas"
+      var cargadas = x.misas || (x.horas || []).map(function (h) { return { hora: h }; });
+      (cargadas.length ? cargadas : [{}]).forEach(function (q) { filas.append(filaMisa(q)); });
+      hs.append(filas, agregar('Agregar misa', filas, function () { return filaMisa({}); }), pista);
       var su = tilde('Ese día se suspenden las demás actividades', x.suspende), pie = elem('div', 'pie-lugar');
-      hs.append.apply(hs, ts); hs.hidden = x.misa !== 'otro';
+      hs.hidden = x.misa !== 'otro';
       m.entrada.onchange = function () { hs.hidden = m.valor() !== 'otro'; };
       g.append(d, n); pie.append(quitar(f, 'Quitar este día especial')); f.append(g, m, hs, su, pie);
       f.leer = function () {
-        return { fecha: d.valor(), nota: n.valor(), misa: m.valor(), horas: m.valor() === 'otro' ? ts.map(function (t) { return t.valor(); }).filter(Boolean).sort() : [], suspende: su.valor() };
+        var ms = m.valor() !== 'otro' ? [] : leerFilas(filas).filter(function (q) { return q.hora; }).sort(function (a, b) { return a.hora < b.hora ? -1 : 1; });
+        // "horas" queda para quien tenga abierta una versión anterior de la página
+        return { fecha: d.valor(), nota: n.valor(), misa: m.valor(), misas: ms, horas: ms.map(function (q) { return q.hora; }), suspende: su.valor() };
+      };
+      return f;
+    }
+    // Una misa de un día especial. Los lugares son los de la solapa Horarios
+    function filaMisa(q) {
+      var lugares = ((info && info.misas) || []).map(function (l) { return [l.titulo, l.titulo.replace(/^misas?\s+(de la\s+|en la\s+|en\s+)?/i, '')]; });
+      if (!lugares.length) lugares = [['Parroquia San Luis Gonzaga', 'Parroquia San Luis Gonzaga']];
+      if (q.lugar && !lugares.some(function (l) { return l[0] === q.lugar; })) lugares.push([q.lugar, q.lugar]);
+      var f = elem('div', 'fila-m'), h = entrada('Hora', 'time', q.hora), l = lista('Lugar', lugares, q.lugar || lugares[0][0]);
+      f.append(h, l, quitar(f, 'Quitar esta misa'));
+      f.leer = function () {
+        var s = ((info && info.misas) || []).filter(function (x) { return x.titulo === l.valor(); })[0];
+        return { hora: h.valor(), lugar: l.valor(), dir: s ? s.direccion || '' : q.dir || '' };
       };
       return f;
     }
@@ -983,7 +1018,7 @@
         if (!e.fecha) return 'Hay un día especial sin fecha.';
         if (vistas[e.fecha]) return 'El ' + fechaCorta(e.fecha) + ' está cargado dos veces en días especiales.';
         vistas[e.fecha] = 1;
-        if (e.misa === 'otro' && !e.horas.length) return 'Falta la hora de misa del ' + fechaCorta(e.fecha) + '.';
+        if (e.misa === 'otro' && !e.misas.length) return 'Falta la hora de misa del ' + fechaCorta(e.fecha) + '.';
       }
       for (i = 0; i < o.adoradores.turnos.length; i++) {
         var t = o.adoradores.turnos[i];
@@ -1085,7 +1120,7 @@
     function limpiarInforme() {
       permiso = null; errorInforme('');
       $('inf-datos').textContent = ''; $('inf-datos').hidden = true; $('inf-hora').textContent = '';
-      $('inf-inicio').hidden = false; $('inf-controles').hidden = true;
+      $('inf-controles').hidden = true; resumen();
       ocupado(false);
     }
 
@@ -1216,7 +1251,7 @@
       var act = tot.actual || [0, 0], ant = tot.anterior || [0, 0], hoyM = tot.hoy || [0, 0], ahora = filas(vivo)[0];
       ahora = ahora ? ahora.m[0] : 0;
 
-      var portada = crear('div', null, 'portada'), txt = crear('div'), h = crear('h2');
+      var txt = $('inf-resumen'), h = crear('h2'); txt.textContent = '';
       h.append(crear('strong', num(act[0])), (act[0] === 1 ? 'persona visitó' : 'personas visitaron') + ' el sitio en los últimos ' + periodo + ' días');
       txt.append(h);
       // Solo se compara si el período anterior tiene datos
@@ -1224,9 +1259,6 @@
         var dif = act[0] - ant[0];
         txt.append(crear('p', dif === 0 ? 'La misma cantidad que en los ' + periodo + ' días anteriores.' : num(Math.abs(dif)) + (dif > 0 ? ' más' : ' menos') + ' que en los ' + periodo + ' días anteriores.'));
       } else if (!act[0]) txt.append(crear('p', 'La medición recién empieza. Los datos pueden tardar uno o dos días en aparecer.'));
-      var foto = crear('img', null, 'retrato'); foto.src = './img/aloy-retrato.webp?v=2'; foto.alt = '';
-      
-      portada.append(txt, foto);
 
       var dl = crear('dl', null, 'cifras');
       [['en los últimos 30 minutos', ahora], [(hoyM[0] === 1 ? 'persona' : 'personas') + ' hoy', hoyM[0]], ['páginas vistas en ' + periodo + ' días', act[1]]].forEach(function (x, i) {
@@ -1249,9 +1281,9 @@
         barras('Con qué se conectan', 'Porcentaje de personas según el equipo', agrupar(filas(r[3]), function (x) { return EQUIPOS[x] || x; }), true)
       );
       $('inf-datos').textContent = '';
-      $('inf-datos').append(portada, dl, porDia(filas(dias)), g);
+      $('inf-datos').append(dl, porDia(filas(dias)), g);
       $('inf-hora').textContent = 'Actualizado a las ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) + '. Lo de hoy puede tardar unas horas en completarse.';
-      $('inf-datos').hidden = false; $('inf-inicio').hidden = true; $('inf-controles').hidden = false;
+      $('inf-datos').hidden = false; $('inf-controles').hidden = false; resumen();
     }
 
     function ocupado(si) {
@@ -1284,7 +1316,7 @@
         return true;
       }).catch(function (e) {
         if (usuario !== quien) return;
-        if (e.renovar) { permiso = null; $('inf-datos').hidden = true; $('inf-inicio').hidden = false; $('inf-controles').hidden = true; }
+        if (e.renovar) { permiso = null; $('inf-datos').hidden = true; $('inf-controles').hidden = true; resumen(); }
         if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
         errorInforme(e.code === 'auth/user-mismatch' ? 'Elegí la misma cuenta con la que entraste al panel: ' + usuario.email : explicar(e));
       }).then(function (bien) { ocupado(false); return bien; });
@@ -1299,8 +1331,18 @@
     });
     marcarPeriodo();
 
+    // Con el informe abierto, la portada de Estadísticas muestra el número grande en lugar de la presentación
+    function resumen() {
+      var hay = !$('inf-datos').hidden;
+      $('inf-resumen').hidden = !hay; $('inf-presenta').hidden = $('inf-inicio').hidden = hay;
+      document.querySelector('.portada').classList.toggle('con-datos', hay && $('panel').dataset.solapa === 'informe');
+    }
+
     function mostrar(cual) {
       ['menu', 'cartel', 'horarios', 'actividades', 'informe'].forEach(function (x) { $(x).hidden = x !== cual; $('sol-' + x).setAttribute('aria-pressed', x === cual); });
+      $('panel').dataset.solapa = cual;
+      document.querySelectorAll('.portada [data-de]').forEach(function (d) { d.hidden = d.dataset.de !== cual; });
+      resumen();
     }
     $('sol-actividades').onclick = function () { mostrar('actividades'); };
     $('sol-horarios').onclick = function () { mostrar('horarios'); };

@@ -85,13 +85,17 @@
   // En pausa ese día: sin fecha de vuelta dura hasta que la saquen; con fecha, ese día ya vuelve
   function enPausa(pausa, vuelve, dia) { return !!pausa && !(vuelve && dia >= vuelve); }
 
-  // Días especiales (feriados): { medianoche: { misa: 'igual' | 'sin' | 'otro', horas: [min], suspende, nota } }
+  // Días especiales (feriados): { medianoche: { misa: 'igual' | 'sin' | 'otro', misas: [{ desde, t, lugar }], suspende, nota } }
+  // En el panel cada misa lleva su lugar: misas: [{ hora, lugar, dir }]. Lo cargado antes de eso trae solo horas: ["11:00"]
   var ESPECIAL = {};
   function ponerEspeciales(lista) {
     ESPECIAL = {};
     (lista || []).forEach(function (e) {
       var d = leerDia(e.fecha);
-      if (d) ESPECIAL[d] = { misa: e.misa || 'igual', horas: (e.horas || []).map(minutos), suspende: !!e.suspende, nota: e.nota || '' };
+      if (d) ESPECIAL[d] = { misa: e.misa || 'igual', misas: (e.misas || (e.horas || []).map(function (h) { return { hora: h }; })).map(function (m) {
+        var sede = !m.lugar || /san luis gonzaga/i.test(m.lugar);
+        return { desde: minutos(m.hora), t: sede ? 'Misa' : m.lugar, lugar: sede ? (m.lugar ? 'Parroquia San Luis Gonzaga' : '') : m.dir || '' };
+      }), suspende: !!e.suspende, nota: e.nota || '' };
     });
   }
 
@@ -309,7 +313,7 @@
         if (enPausa(e.pausa, e.vuelve, dia) || (e.misa && esp.misa !== 'igual') || (esp.suspende && !e.misa && !e.fecha)) return;
         delDia(e.reglas, e.fecha, dia).forEach(function (x) { filas.push({ e: e, x: x }); });
       });
-      if (esp.misa === 'otro') esp.horas.forEach(function (h) { filas.push({ e: { t: 'Misa', href: '#horas' }, x: { desde: h, hasta: null } }); });
+      if (esp.misa === 'otro') esp.misas.forEach(function (m) { filas.push({ e: { t: m.t, lugar: m.lugar, href: '#horas' }, x: { desde: m.desde, hasta: null } }); });
       filas.sort(function (a, b) { return a.x.desde - b.x.desde; });
       var html = '<h2>' + NOMBRE[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MES[d.getUTCMonth()] + '</h2>' + (esp.nota ? '<p class="nota">' + esc(esp.nota) + '</p>' : '');
       if (esp.misa === 'sin') html += '<p class="nota">Este día no hay misa.</p>';
