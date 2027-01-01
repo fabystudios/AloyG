@@ -119,12 +119,16 @@
     .leyenda { display:flex; gap:18px; margin-top:12px; color:var(--gris); font-size:.88rem; }
     .leyenda span::before { content:""; display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:7px; background:var(--azul); }
     .leyenda .dom::before { background:var(--domingo); }
-    .graf { position:relative; height:210px; margin-top:26px; display:flex; align-items:flex-end; border-bottom:1px solid #a9a2bf; touch-action:pan-y; }
+    /* Con 30 días, en pantallas angostas se desliza: así cada barra tiene lugar para su número */
+    .desliza { overflow-x:auto; overflow-y:hidden; padding-top:44px; }
+    .desliza > div { min-width:calc(var(--dias) * 31px); }
+    .graf { position:relative; height:210px; display:flex; align-items:flex-end; border-bottom:1px solid #a9a2bf; touch-action:pan-x pan-y; }
     .graf .col { flex:1; height:100%; display:flex; align-items:flex-end; justify-content:center; position:relative; padding:0 1px; }
     .graf .col i { display:block; width:100%; max-width:46px; min-height:0; border-radius:4px 4px 0 0; background:var(--azul); }
     .graf .dom i { background:var(--domingo); }
     .graf .col.act { background:var(--suave); }
-    .graf .col b { position:absolute; left:50%; transform:translate(-50%, -4px); font-size:.86rem; font-weight:600; }
+    .graf .col b { position:absolute; left:50%; transform:translate(-50%, -4px); font-size:.86rem; font-weight:500; font-variant-numeric:tabular-nums; }
+    .graf .col .max { font-weight:700; } .graf .col .cero { color:var(--gris); font-weight:400; }
     .eje { display:flex; color:var(--gris); font-size:.8rem; padding-top:6px; }
     .eje span { flex:1; width:0; display:flex; justify-content:center; white-space:pre; text-align:center; line-height:1.3; }
     .globo { position:absolute; bottom:calc(100% + 4px); z-index:2; transform:translateX(-50%); background:var(--tinta); color:#fff; border-radius:10px; padding:6px 12px; font-size:.86rem; white-space:nowrap; pointer-events:none; }
@@ -1286,7 +1290,7 @@
 
     // Visitas por día, con los domingos en otro color
     function porDia(fs) {
-      var s = bloque('Visitas día por día', 'Tocá una barra para ver cuántas personas entraron ese día.'); s.classList.add('dias');
+      var s = bloque('Visitas día por día', 'Cuántas personas entraron cada día. Tocá una barra para ver la fecha.'); s.classList.add('dias');
       var valor = {}; fs.forEach(function (f) { valor[f.d[0]] = f.m[0]; });
       var dias = [];
       for (var i = periodo - 1; i >= 0; i--) {
@@ -1298,7 +1302,7 @@
       if (!tope) { s.append(crear('p', 'Todavía no hay datos en este período.', 'vacio')); return s; }
 
       var ley = crear('div', null, 'leyenda'); ley.append(crear('span', 'Domingos', 'dom'), crear('span', 'Otros días')); s.append(ley);
-      var g = crear('div', null, 'graf'), eje = crear('div', null, 'eje'), globo = crear('div', null, 'globo'), marcado = false;
+      var g = crear('div', null, 'graf'), eje = crear('div', null, 'eje'), globo = crear('div', null, 'globo');
       globo.hidden = true; eje.setAttribute('aria-hidden', 'true');
       g.setAttribute('role', 'img'); g.setAttribute('aria-label', 'Personas por día. El máximo fue ' + num(tope) + '. El detalle está en la tabla.');
       var cuerpo = crear('tbody');
@@ -1306,7 +1310,7 @@
       dias.forEach(function (x, i) {
         var c = crear('div', null, 'col' + (x.d.getDay() === 0 ? ' dom' : '')), b = crear('i'), alto = x.n / tope * 88;
         b.style.height = alto + '%'; c.append(b);
-        if (x.n === tope && !marcado) { marcado = true; var m = crear('b', num(x.n)); m.style.bottom = alto + '%'; c.append(m); }
+        var m = crear('b', num(x.n), x.n === tope ? 'max' : x.n ? '' : 'cero'); m.style.bottom = alto + '%'; c.append(m);
         g.append(c);
         var cada = periodo === 7 ? 1 : 7;
         eje.append(crear('span', (dias.length - 1 - i) % cada ? '' : periodo === 7 ? x.d.toLocaleDateString('es-AR', { weekday: 'short' }) + '\n' + x.d.getDate() : x.d.getDate() + '/' + (x.d.getMonth() + 1)));
@@ -1324,7 +1328,16 @@
       g.onpointerleave = function (e) { if (e.pointerType === 'mouse') soltar(); };
       var det = crear('details'), t = crear('table'), cab = crear('thead'), h = crear('tr');
       h.append(crear('th', 'Día'), crear('th', 'Personas')); cab.append(h); t.append(cab, cuerpo); det.append(crear('summary', 'Ver los números en una tabla'), t);
-      s.append(g, eje, det); return s;
+      var desliza = crear('div', null, 'desliza'), ancho = crear('div'); desliza.style.setProperty('--dias', dias.length);
+      ancho.append(g, eje); desliza.append(ancho); s.append(desliza, det);
+      // Arranca en los días más nuevos; avisa solo si hay algo para deslizar
+      requestAnimationFrame(function () {
+        if (desliza.scrollWidth <= desliza.clientWidth + 1) return;
+        desliza.scrollLeft = desliza.scrollWidth; desliza.tabIndex = 0;
+        desliza.setAttribute('role', 'group'); desliza.setAttribute('aria-label', 'Visitas por día, se puede deslizar');
+        det.before(crear('p', 'Deslizá el gráfico para ver los días anteriores.', 'vacio'));
+      });
+      return s;
     }
 
     function dibujarInforme(vivo, r, dias) {
