@@ -1,0 +1,31 @@
+# Cada hora copia las visitas de Google Analytics a Firestore, para la solapa Estadísticas de panel-menu.html.
+# Necesita el secreto CLAVE_ESTADISTICAS (Settings → Secrets and variables → Actions).
+name: Estadísticas del panel
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:        # botón "Run workflow"
+  push:
+    paths:
+      - .github/workflows/estadisticas.yml
+      - .github/scripts/estadisticas.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: estadisticas
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - run: node .github/scripts/estadisticas.mjs
+        env:
+          CLAVE_ESTADISTICAS: ${{ secrets.CLAVE_ESTADISTICAS }}

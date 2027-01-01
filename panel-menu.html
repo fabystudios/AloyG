@@ -96,7 +96,6 @@
     @media (max-width:768px) {
       .portada { padding:24px 20px 46px; border-radius:20px; gap:14px; align-items:start; }
       .retrato { width:84px; height:84px; border-width:4px; }
-      #inf-inicio .btn { width:100%; }
     }
 
     .controles { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-bottom:16px; }
@@ -349,10 +348,6 @@
           <div data-de="informe" hidden>
             <div id="inf-presenta"><h2>Estadísticas del sitio</h2>
             <p>Cuántas personas entran al sitio de la parroquia, qué miran y cómo llegan.</p></div>
-            <div id="inf-inicio">
-              <p>Google te va a pedir permiso para mostrar los datos.</p>
-              <button id="inf-ver" class="btn dorado" type="button">Ver informe</button>
-            </div>
             <div id="inf-resumen" hidden></div>
           </div>
         </div>
@@ -465,11 +460,10 @@
             <button id="per-7" type="button">7 días</button>
             <button id="per-30" type="button">30 días</button>
           </div>
-          <button id="inf-actualizar" class="btn suave" type="button">Actualizar</button>
           <p id="inf-hora" role="status"></p>
         </div>
+        <div id="inf-error" class="aviso" role="status" hidden></div>
         <div id="inf-datos" hidden></div>
-        <div id="inf-error" class="aviso" role="alert" hidden></div>
       </section>
     </main>
 
@@ -1195,48 +1189,26 @@
         .then(function () { $('rifa-publicar').disabled = false; });
     };
 
-    // ───────────── Informe de visitas (Google Analytics Data API) ─────────────
-    // Lee con la cuenta de quien está usando el panel. El permiso queda solo en memoria y vence en 1 hora.
-    var PROPIEDAD = '508759023';
-    var API = 'https://analyticsdata.googleapis.com/v1beta/properties/' + PROPIEDAD;
-    var permiso = null, periodo = 7;
+    // ───────────── Informe de visitas ─────────────
+    // Una tarea de GitHub (.github/workflows/estadisticas.yml) lee Google Analytics cada hora y deja el resumen en informes/visitas.
+    // El panel solo lee esa copia: nadie tiene que darle permisos de Analytics a la página.
+    var VISITAS = db.doc('informes/visitas');
+    var visitas = null, periodo = 7;
 
     function errorInforme(t) { $('inf-error').textContent = t; $('inf-error').hidden = !t; }
 
     function limpiarInforme() {
-      permiso = null; errorInforme('');
+      visitas = null; errorInforme('');
       $('inf-datos').textContent = ''; $('inf-datos').hidden = true; $('inf-hora').textContent = '';
       $('inf-controles').hidden = true; resumen();
-      ocupado(false);
     }
 
-    function pedirPermiso() {
-      var p = new firebase.auth.GoogleAuthProvider();
-      p.addScope('https://www.googleapis.com/auth/analytics.readonly');
-      p.setCustomParameters({ login_hint: usuario.email });
-      return auth.currentUser.reauthenticateWithPopup(p).then(function (r) { permiso = r.credential.accessToken; });
-    }
-
-    function consultar(metodo, cuerpo) {
-      return fetch(API + ':' + metodo, {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + permiso, 'Content-Type': 'application/json' },
-        body: JSON.stringify(cuerpo)
-      }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (d) {
-          if (r.ok) return d;
-          var e = d.error || {}, motivos = JSON.stringify(e.details || '');
-          var err = new Error(
-            /SERVICE_DISABLED/.test(motivos) ? 'La API de datos de Analytics no está habilitada en el proyecto. Si la habilitaste recién, esperá unos minutos.' :
-            /SCOPE_INSUFFICIENT/.test(motivos) ? 'Falta el permiso para leer Analytics. Tocá "Ver informe" y dejá marcada la casilla de Google Analytics.' :
-            r.status === 403 ? 'La cuenta ' + usuario.email + ' no tiene acceso a esta propiedad. Se agrega en Analytics → Administrar → Gestión de accesos a la propiedad, con rol Lector.' :
-            r.status === 401 ? 'El permiso venció. Tocá "Ver informe" para renovarlo.' :
-            r.status === 429 ? 'Se hicieron demasiadas consultas. Probá de nuevo en un rato.' :
-            'Google Analytics respondió con un error (' + r.status + '): ' + (e.message || 'sin detalle'));
-          err.renovar = r.status === 401 || /SCOPE_INSUFFICIENT/.test(motivos);
-          throw err;
-        });
-      });
+    function escucharInforme() {
+      return VISITAS.onSnapshot(function (s) {
+        if (!s.exists) { limpiarInforme(); errorInforme('Todavía no hay datos. Aparecen solos cuando termina la primera actualización automática.'); return; }
+        try { visitas = JSON.parse(s.data().json); visitas.fecha = new Date(s.data().actualizado); dibujarInforme(); }
+        catch (e) { limpiarInforme(); errorInforme('No se pudieron leer las estadísticas guardadas. Se vuelven a generar en la próxima actualización.'); }
+      }, function (e) { limpiarInforme(); errorInforme(explicar(e)); });
     }
 
     function filas(rep) {
@@ -1294,7 +1266,7 @@
       var valor = {}; fs.forEach(function (f) { valor[f.d[0]] = f.m[0]; });
       var dias = [];
       for (var i = periodo - 1; i >= 0; i--) {
-        var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
+        var d = new Date(visitas.fecha); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
         var k = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
         dias.push({ d: d, n: valor[k] || 0 });
       }
@@ -1340,11 +1312,11 @@
       return s;
     }
 
-    function dibujarInforme(vivo, r, dias) {
-      var tot = {};
+    function dibujarInforme() {
+      var r = visitas[periodo], tot = {};
       filas(r[0]).forEach(function (f) { tot[f.d[0]] = f.m; });
-      var act = tot.actual || [0, 0], ant = tot.anterior || [0, 0], hoyM = tot.hoy || [0, 0], ahora = filas(vivo)[0];
-      ahora = ahora ? ahora.m[0] : 0;
+      var act = tot.actual || [0, 0], ant = tot.anterior || [0, 0], hoyM = tot.hoy || [0, 0], ayer = tot.ayer || [0, 0];
+      var esHoy = visitas.fecha.toDateString() === new Date().toDateString();
 
       var txt = $('inf-resumen'), h = crear('h2'); txt.textContent = '';
       h.append(crear('strong', num(act[0])), (act[0] === 1 ? 'persona visitó' : 'personas visitaron') + ' el sitio en los últimos ' + periodo + ' días');
@@ -1356,8 +1328,9 @@
       } else if (!act[0]) txt.append(crear('p', 'La medición recién empieza. Los datos pueden tardar uno o dos días en aparecer.'));
 
       var dl = crear('dl', null, 'cifras');
-      [['en los últimos 30 minutos', ahora], [(hoyM[0] === 1 ? 'persona' : 'personas') + ' hoy', hoyM[0]], ['páginas vistas en ' + periodo + ' días', act[1]]].forEach(function (x, i) {
-        var c = crear('div'); c.append(crear('dt', i ? x[0] : personas(ahora) + ' ' + x[0]), crear('dd', num(x[1]))); dl.append(c);
+      // Si la copia es de otro día, "hoy" y "ayer" dirían algo que no es
+      (esHoy ? [[personas(hoyM[0]) + ' hoy', hoyM[0]], [personas(ayer[0]) + ' ayer', ayer[0]]] : []).concat([['páginas vistas en ' + periodo + ' días', act[1]]]).forEach(function (x) {
+        var c = crear('div'); c.append(crear('dt', x[0]), crear('dd', num(x[1]))); dl.append(c);
       });
 
       var clics = {};
@@ -1376,60 +1349,21 @@
         barras('Con qué se conectan', 'Porcentaje de personas según el equipo', agrupar(filas(r[3]), function (x) { return EQUIPOS[x] || x; }), true)
       );
       $('inf-datos').textContent = '';
-      $('inf-datos').append(dl, porDia(filas(dias)), g);
-      $('inf-hora').textContent = 'Actualizado a las ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) + '. Lo de hoy puede tardar unas horas en completarse.';
+      $('inf-datos').append(dl, porDia(filas(visitas.dias)), g);
+      $('inf-hora').textContent = 'Actualizado el ' + fechaHora(visitas.fecha) + '. Se actualiza solo, más o menos cada hora. Lo de hoy puede tardar unas horas en completarse.';
+      errorInforme(Date.now() - visitas.fecha > 12 * 3600e3 ? 'Estas estadísticas dejaron de actualizarse. Avisale a quien mantiene el sitio: tiene que revisar la tarea "Estadísticas del panel" en GitHub, solapa Actions.' : '');
       $('inf-datos').hidden = false; $('inf-controles').hidden = false; resumen();
     }
 
-    function ocupado(si) {
-      ['inf-ver', 'inf-actualizar', 'per-7', 'per-30'].forEach(function (id) { $(id).disabled = si; });
-      $('inf-ver').textContent = si ? 'Buscando los datos…' : 'Ver informe';
-      $('inf-actualizar').textContent = si ? 'Actualizando…' : 'Actualizar';
-    }
     function marcarPeriodo() { [7, 30].forEach(function (n) { $('per-' + n).setAttribute('aria-pressed', n === periodo); }); }
 
-    function verInforme() {
-      var quien = usuario;
-      errorInforme(''); ocupado(true);
-      var rango = [{ startDate: (periodo - 1) + 'daysAgo', endDate: 'today' }];
-      function rep(dim, met, limite) { return { dateRanges: rango, dimensions: [{ name: dim }], metrics: [{ name: met }], orderBys: [{ metric: { metricName: met }, desc: true }], limit: limite }; }
-      var menu = rep('eventName', 'eventCount', 100);
-      menu.dimensionFilter = { filter: { fieldName: 'eventName', stringFilter: { matchType: 'BEGINS_WITH', value: 'menu_' } } };
-
-      return (permiso ? Promise.resolve() : pedirPermiso()).then(function () {
-        return Promise.all([
-          consultar('runRealtimeReport', { metrics: [{ name: 'activeUsers' }] }),
-          consultar('batchRunReports', { requests: [
-            { dateRanges: [{ startDate: 'today', endDate: 'today', name: 'hoy' }, { startDate: rango[0].startDate, endDate: 'today', name: 'actual' }, { startDate: (2 * periodo - 1) + 'daysAgo', endDate: periodo + 'daysAgo', name: 'anterior' }],
-              metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }] },
-            rep('pagePath', 'screenPageViews', 50), menu, rep('deviceCategory', 'activeUsers', 10), rep('sessionSource', 'sessions', 50)
-          ] }),
-          consultar('runReport', rep('date', 'activeUsers', 40))
-        ]);
-      }).then(function (x) {
-        if (usuario === quien) dibujarInforme(x[0], x[1].reports || [], x[2]);
-        return true;
-      }).catch(function (e) {
-        if (usuario !== quien) return;
-        if (e.renovar) { permiso = null; $('inf-datos').hidden = true; $('inf-controles').hidden = true; resumen(); }
-        if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
-        errorInforme(e.code === 'auth/user-mismatch' ? 'Elegí la misma cuenta con la que entraste al panel: ' + usuario.email : explicar(e));
-      }).then(function (bien) { ocupado(false); return bien; });
-    }
-    $('inf-ver').onclick = $('inf-actualizar').onclick = verInforme;
-    [7, 30].forEach(function (n) {
-      $('per-' + n).onclick = function () {
-        if (n === periodo) return;
-        var antes = periodo; periodo = n; marcarPeriodo();
-        verInforme().then(function (bien) { if (!bien) { periodo = antes; marcarPeriodo(); } });
-      };
-    });
+    [7, 30].forEach(function (n) { $('per-' + n).onclick = function () { periodo = n; marcarPeriodo(); dibujarInforme(); }; });
     marcarPeriodo();
 
     // Con el informe abierto, la portada de Estadísticas muestra el número grande en lugar de la presentación
     function resumen() {
       var hay = !$('inf-datos').hidden;
-      $('inf-resumen').hidden = !hay; $('inf-presenta').hidden = $('inf-inicio').hidden = hay;
+      $('inf-resumen').hidden = !hay; $('inf-presenta').hidden = hay;
       document.querySelector('.portada').classList.toggle('con-datos', hay && $('panel').dataset.solapa === 'informe');
     }
 
@@ -1479,6 +1413,7 @@
           $('saludo').textContent = nombre ? 'Hola, ' + nombre : 'Hola';
           $('sol-menu').hidden = !admin;
           mostrar(admin ? 'menu' : 'informe');
+          cortar.push(escucharInforme());
           cortar.push(escucharInfo());
           cortar.push(escucharAct());
           cortar.push(CARTEL.onSnapshot(function (s) { cartel = (s.exists && s.data()) || {}; pintarCartel(); },
