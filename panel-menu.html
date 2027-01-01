@@ -151,10 +151,25 @@
     .portada [data-de] { margin-top:14px; }
     .portada [data-de] p { margin-top:6px; max-width:62ch; color:var(--claro, #e9e2fb); }
     .portada [data-de] p strong { color:#fff; }
-    .portada #inf-inicio .btn { min-height:58px; padding:14px 40px; font-size:1.15rem; }
+    .portada [data-de] .btn { min-height:58px; padding:14px 40px; font-size:1.15rem; }
+
+    /* ── "Ver cómo está hoy": lo publicado, aparte de lo que se esté editando ── */
+    #hoy { width:min(1000px, calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 24px); padding:0; border:0; border-radius:22px; color:var(--tinta); background:#fff; overflow:auto; }
+    #hoy::backdrop { background:rgba(20,12,40,.66); }
+    #hoy header { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:12px; padding:14px 14px 14px 24px; color:#fff; background:var(--violeta); border-bottom:4px solid var(--dorado); }
+    #hoy h2 { flex:1; font:600 1.25rem/1.2 var(--titulo); }
+    #hoy header .btn { background:#fff; border-color:#fff; color:var(--violeta-osc); }
+    #hoy-cuerpo { padding:22px 24px 8px; }
+    #hoy-pie { padding:10px 24px 24px; color:var(--gris); font-size:.94rem; }
+    #hoy-pie a { color:var(--violeta); font-weight:500; }
+    .hoy-semana { padding:26px 12px 18px; border-radius:20px; background:linear-gradient(180deg, #0b2560, #061334); }
+    .hoy-menu { display:flex; flex-wrap:wrap; gap:12px; padding:22px 20px; border-radius:16px; background:linear-gradient(135deg, #0d47a1, #1976d2); }
+    .hoy-menu li { position:relative; padding:10px 16px; border-radius:10px; color:#fff; background:rgba(255,255,255,.14); }
+    .hoy-menu .on::after { content:""; position:absolute; top:-5px; right:-5px; width:15px; height:15px; border-radius:50%; background:#e3173e; border:2px solid #fff; }
+    .hoy-nada { padding:34px 20px; text-align:center; border-radius:16px; background:var(--suave); font-weight:500; }
     .con-datos #saludo { font-size:clamp(1.4rem, 3.5vw, 1.9rem); }
     .barra-pub .dorado, .botones .dorado { min-height:52px; }
-    @media (max-width:768px) { .portada #inf-inicio .btn { width:100%; } .portada > div { min-width:0; } }
+    @media (max-width:768px) { #hoy-cuerpo { padding:16px 12px 6px; } #hoy-pie { padding:10px 14px 20px; } .portada [data-de] .btn { width:100%; } .portada > div { min-width:0; } }
     @media (max-width:420px) { .portada { grid-template-columns:minmax(0, 1fr); } .portada .retrato { order:-1; } }
 
     #lista { background:#fff; border:1px solid var(--linea); border-radius:20px; overflow:hidden; }
@@ -265,6 +280,7 @@
     #rifa p { margin-bottom:14px; }
     @media (max-width:768px) { #lista li { padding:16px; } }
 
+    .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     #toast { position:fixed; left:50%; bottom:22px; z-index:9; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); background:var(--tinta); color:#fff; padding:12px 18px; border-radius:12px; font-size:.94rem; }
     #toast.error { background:#8f1027; }
     @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
@@ -306,18 +322,22 @@
           <div data-de="menu" hidden>
             <div><h2>Puntos del menú</h2>
             <p><strong>Avisar novedad</strong> vuelve a mostrar el punto rojo a todos, incluso a quienes ya habían entrado a esa sección. Se le apaga a cada persona cuando la abre. Los cambios se guardan en el momento.</p></div>
+            <button class="btn dorado" type="button" data-hoy="menu">Ver cómo está hoy</button>
           </div>
           <div data-de="cartel" hidden>
             <div><h2>Cartel de aviso</h2>
             <p>Un mensaje que aparece al entrar al sitio, con el botón "Entendido". Cada persona lo ve hasta que lo toca.</p></div>
+            <button class="btn dorado" type="button" data-hoy="cartel">Ver cómo está hoy</button>
           </div>
           <div data-de="horarios" hidden>
             <div><h2>Horarios e información</h2>
             <p>Es la cinta que está debajo del carrusel, en el inicio del sitio. Los horarios de misa cambian también en la sección Misas y en la página Actividades.</p></div>
+            <button class="btn dorado" type="button" data-hoy="horarios">Ver cómo está hoy</button>
           </div>
           <div data-de="actividades" hidden>
             <div><h2>Actividades</h2>
             <p>Es la página Actividades del sitio: los siete días de arriba, las tarjetas y los turnos de adoración. Los horarios y lugares de misa de todas las semanas se cambian en la solapa Horarios; acá van solo los de días especiales.</p></div>
+            <button class="btn dorado" type="button" data-hoy="actividades">Ver cómo está hoy</button>
           </div>
           <div data-de="informe" hidden>
             <div id="inf-presenta"><h2>Estadísticas del sitio</h2>
@@ -454,6 +474,13 @@
         <span id="ultimo"></span>
       </div>
     </footer>
+
+    <!-- Adentro de #panel para tomar el color de la solapa -->
+    <dialog id="hoy" aria-labelledby="hoy-titulo">
+      <header><h2 id="hoy-titulo"></h2><button id="hoy-cerrar" class="btn" type="button">Cerrar</button></header>
+      <div id="hoy-cuerpo"></div>
+      <p id="hoy-pie"></p>
+    </dialog>
   </div>
   <div id="toast" role="status" hidden></div>
 
@@ -1062,9 +1089,9 @@
     $('act-mas-turno').onclick = function () { var f = filaTurno(); $('act-turnos').append(f); f.querySelector('input').focus(); tocarAct(); };
     $('act-vaciar').onclick = function () { [].forEach.call($('act-turnos').children, function (f) { f.nombres.value = ''; }); tocarAct(); toast('Nombres vaciados. Si fue sin querer, tocá "Descartar cambios".'); };
     $('act-descartar').onclick = pintarAct;
-    $('act-probar').onclick = function () {
-      var o = leerAct(), mal = revisarAct(o), ul = elem('ul'), s = elem('semana-parroquial');
-      if (mal) return toast(mal, true);
+    // La semana del sitio dibujada con los datos "o"
+    function semanaDe(o) {
+      var ul = elem('ul'), s = elem('semana-parroquial');
       var li = function (t, datos) { var x = elem('li', '', t); Object.keys(datos).forEach(function (k) { if (datos[k] || datos[k] === '') x.dataset[k] = datos[k]; }); ul.append(x); };
       AV.misasDe(info).items.forEach(function (m) { li(m.t, { misa: '', cuando: m.cuando, lugar: m.lugar || null }); });
       Object.keys(o.actividades).forEach(function (id) {
@@ -1074,7 +1101,18 @@
         li(b.t, x);
       });
       AV.especiales(o.especiales);
-      s.append(ul); $('act-semana').replaceChildren(s);
+      s.append(ul); return s;
+    }
+    // Lo publicado, completando con la página lo que nunca se guardó
+    function actPublicada() {
+      var g = act || {}, o = { actividades: {}, especiales: g.especiales || [] };
+      Object.keys(base.actividades).forEach(function (id) { o.actividades[id] = Object.assign({}, base.actividades[id], (g.actividades || {})[id]); });
+      return o;
+    }
+    $('act-probar').onclick = function () {
+      var o = leerAct(), mal = revisarAct(o);
+      if (mal) return toast(mal, true);
+      $('act-semana').replaceChildren(semanaDe(o));
       $('act-previa').hidden = false; $('act-previa').scrollIntoView({ block: 'start' });
     };
     $('act-form').onsubmit = function (ev) {
@@ -1088,6 +1126,46 @@
       }).catch(function (e) { toast(explicar(e), true); estadoAct(); });
     };
     window.addEventListener('beforeunload', function (e) { if (actTocado) e.preventDefault(); });
+
+    // ───────────── "Ver cómo está hoy": muestra lo publicado, no lo que se está editando ─────────────
+    function abrirHoy(titulo, cuerpo, pie, pagina) {
+      $('hoy-titulo').textContent = titulo; $('hoy-cuerpo').replaceChildren(cuerpo);
+      var a = elem('a', '', 'Abrir la página'); a.href = pagina; a.target = '_blank'; a.rel = 'noopener';
+      $('hoy-pie').replaceChildren(pie + ' ', a);
+      $('hoy').showModal(); $('hoy').scrollTop = 0;
+    }
+    var HOY = {
+      menu: function () {
+        var ul = elem('ul', 'hoy-menu'), n = 0;
+        secciones.forEach(function (s) { var on = estadoDe(s).activo, li = elem('li', on ? 'on' : '', s.nombre); if (on) { n++; li.append(elem('span', 'oculto', ' (con punto rojo)')); } ul.append(li); });
+        abrirHoy('Así está hoy el menú', ul, n ? 'El punto rojo lo ve quien todavía no entró a esa sección.' : 'Hoy ninguna opción tiene punto rojo.', './index.html');
+      },
+      cartel: function () {
+        var vencido = cartel.hasta && cartel.hasta < hoy(), futuro = cartel.desde && cartel.desde > hoy();
+        if (cartel.activo && !vencido) {
+          $('car-prueba').probar(cartel);
+          return toast(futuro ? 'Este es el cartel programado: se empieza a ver el ' + fechaCorta(cartel.desde) : 'Este es el cartel que se ve hoy en el sitio');
+        }
+        abrirHoy('Así está hoy el cartel', elem('p', 'hoy-nada', vencido && cartel.activo ? 'No se muestra ningún cartel. El último venció el ' + fechaCorta(cartel.hasta) + '.' : 'Hoy no se muestra ningún cartel.'), 'Para publicar uno, cerrá esta ventana y completá el formulario.', './index.html');
+      },
+      horarios: function () {
+        if (!info) return toast('Los datos se están cargando. Probá de nuevo en un momento.');
+        var c = elem('info-parroquia-marquee'); c.setAttribute('data', JSON.stringify(info));
+        abrirHoy('Así están hoy los horarios', c, 'Es la cinta que está debajo del carrusel, en el inicio.', './index.html');
+      },
+      actividades: function () {
+        if (!base || !info) return toast('Los datos se están cargando. Probá de nuevo en un momento.');
+        var caja = elem('div', 'hoy-semana'); caja.append(semanaDe(actPublicada()));
+        abrirHoy('Así está hoy la semana', caja, 'Tocá cada día para ver qué hay. Las tarjetas y los turnos de adoración están en la página completa.', './actividades.html');
+      }
+    };
+    document.querySelectorAll('[data-hoy]').forEach(function (b) { b.onclick = function () { HOY[b.dataset.hoy](); }; });
+    $('hoy-cerrar').onclick = function () { $('hoy').close(); };
+    $('hoy').onclick = function (e) { if (e.target === this) this.close(); };   // clic afuera
+    $('hoy').addEventListener('close', function () {
+      $('hoy-cuerpo').textContent = '';
+      if (base && piezasAct && !$('act-previa').hidden) AV.especiales(leerAct().especiales);   // la vista previa de abajo sigue con lo suyo
+    });
 
     // ───────────── Copia pública de la rifa (se hace una vez; después el bloque no aparece más) ─────────────
     var RESULTADO = db.doc('config/rifa_resultado');
@@ -1356,7 +1434,7 @@
       cortar.forEach(function (f) { f(); }); cortar = [];
       usuario = null; config = {};
       $('panel').hidden = true; $('ingreso').hidden = false; $('entrar').disabled = false;
-      $('rifa').hidden = true; $('ultimo').textContent = ''; ponerAvatar(null); limpiarCartel(); limpiarInfo(); limpiarAct();
+      $('rifa').hidden = true; $('ultimo').textContent = ''; ponerAvatar(null); limpiarCartel(); limpiarInfo(); limpiarAct(); if ($('hoy').open) $('hoy').close();
     }
 
     // Foto de la cuenta de Google en la bienvenida. Sin foto, o si no carga, queda San Luis.
