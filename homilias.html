@@ -66,6 +66,7 @@
 
   <!-- Estadísticas de visitas y aviso de privacidad -->
   <script src="js/estadisticas.js?v=2" defer></script>
+  <script src="components/info-parroquia-marquee.js?v=3" defer></script>
 </head>
 <body id="inicio">
  
@@ -179,7 +180,7 @@
   .misas-heading { display: flex; align-items: center; gap: .65rem; margin-bottom: 1.1rem; }
   .misas-heading h2 { font-size: 1.75rem; font-weight: 700; color: #1a1a2e; margin: 0; }
   .misas-grid {
-    display: grid; grid-template-columns: repeat(3,1fr);
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr));
     gap: 1rem; margin-bottom: 1.1rem;
   }
   @media (max-width: 540px) { .misas-grid { grid-template-columns: 1fr; } }
@@ -199,9 +200,11 @@
     border-radius: 16px; padding: 1.15rem 1.8rem; color: #fff;
     display: flex; align-items: center; flex-wrap: wrap; gap: 1rem;
   }
+  .misas-otras { display: grid; gap: .75rem; }
+  .misas-otras[hidden], .capilla-strip-info > span[hidden] { display: none; }
   .capilla-strip-title { font-weight: 700; font-size: 1rem; flex-shrink: 0; }
   .capilla-strip-info { display: flex; gap: 1.4rem; flex-wrap: wrap; font-size: .92rem; opacity: .95; }
-  .capilla-strip-info span { display: flex; align-items: center; gap: .3rem; }
+  .capilla-strip-info > span { display: flex; align-items: center; gap: .3rem; }
 </style>
 <section class="misas-section">
   <div class="misas-inner">
@@ -216,33 +219,36 @@
       <span class="material-icons" style="color:#667eea;font-size:1.6rem;">church</span>
       <h2>Misas</h2>
     </div>
-    <div class="misas-grid">
-      <div class="misa-chip">
-        <div class="misa-chip-day">Lun — Vie</div>
-        <div class="misa-chip-time">18:00</div>
+    <!-- Los horarios, lugares y direcciones se escriben solos desde panel-menu.html, solapa Horarios. Lo de acá es el respaldo -->
+    <div class="misas-grid" data-misas-de="San Luis Gonzaga">
+      <div class="misa-chip" data-fila>
+        <div class="misa-chip-day" data-dias>Lunes a Viernes</div>
+        <div class="misa-chip-time" data-hora="corta">18:00</div>
       </div>
-      <div class="misa-chip">
-        <div class="misa-chip-day">Sábados</div>
-        <div class="misa-chip-time">17:00</div>
+      <div class="misa-chip" data-fila>
+        <div class="misa-chip-day" data-dias>Sábados</div>
+        <div class="misa-chip-time" data-hora="corta">17:00</div>
       </div>
-      <div class="misa-chip">
-        <div class="misa-chip-day">Domingos</div>
-        <div class="misa-chip-time">11:00 · 19:00</div>
+      <div class="misa-chip" data-fila>
+        <div class="misa-chip-day" data-dias>Domingos</div>
+        <div class="misa-chip-time" data-hora="corta">11:00 · 19:00</div>
       </div>
     </div>
+    <div class="misas-otras" data-misas-otras="San Luis Gonzaga">
     <div class="capilla-strip">
-      <span class="capilla-strip-title">✨ Capilla Ntra. Sra. de Fátima</span>
+      <span class="capilla-strip-title">✨ <span data-titulo>Capilla Ntra. Sra. de Fátima</span></span>
       <div class="capilla-strip-info">
-        <span><span class="material-icons" style="font-size:.95rem;">schedule</span>Dom · 09:30</span>
-        <span><span class="material-icons" style="font-size:.95rem;">place</span>Calle 408 entre Belgrano y 26</span>
+        <span data-fila><span class="material-icons" style="font-size:.95rem;">schedule</span><span><span data-dias>Domingo</span> · <span data-hora>09:30 hs</span></span></span>
+        <span data-con-direccion><span class="material-icons" style="font-size:.95rem;">place</span><span data-direccion>Calle 408 entre Belgrano y 26</span></span>
       </div>
     </div>
-    <div class="capilla-strip" style="margin-top:.75rem; background:linear-gradient(135deg,#4a7c59,#2d6a4f);">
-      <span class="capilla-strip-title">⛪ Ermita de Schoenstatt</span>
+    <div class="capilla-strip" style="background:linear-gradient(135deg,#4a7c59,#2d6a4f);">
+      <span class="capilla-strip-title">⛪ <span data-titulo>Ermita de Schoenstatt</span></span>
       <div class="capilla-strip-info">
-        <span><span class="material-icons" style="font-size:.95rem;">schedule</span>2° Sáb. del mes · 16:00</span>
-        <span><span class="material-icons" style="font-size:.95rem;">place</span>Calle 421 bis entre 21d y 22</span>
+        <span data-fila><span class="material-icons" style="font-size:.95rem;">schedule</span><span><span data-dias>3° Sábado del mes</span> · <span data-hora>16:00 hs</span></span></span>
+        <span data-con-direccion><span class="material-icons" style="font-size:.95rem;">place</span><span data-direccion>Calle 421 bis entre 21d y 22</span></span>
       </div>
+    </div>
     </div>
   </div>
 </section>

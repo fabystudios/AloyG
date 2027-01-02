@@ -16,9 +16,12 @@
  *   data       JSON inline (tiene prioridad sobre src)
  *   velocidad  segundos que tarda la marquesina en dar una vuelta (default 32)
  *
- * Otros lugares de la página con los mismos horarios de misa:
- *   <div data-misas-de="Fátima"> … filas .misas-row con .misas-row-day y .misas-row-time … </div>
- *   Se completan con el lugar cuyo título contiene ese texto. Si no hay ninguno, quedan como están.
+ * Otros lugares del sitio con los mismos horarios de misa (no hace falta que la página tenga la cinta):
+ *   <div data-misas-de="San Luis Gonzaga">…</div>        un lugar: aquel cuyo título contiene ese texto (si no está, el primero)
+ *   <div data-misas-otras="San Luis Gonzaga">…</div>     todos los demás lugares, una tarjeta hija por cada uno
+ *   Adentro: [data-fila] con [data-dias] y [data-hora] (se repite por horario), [data-titulo] y [data-direccion].
+ *   data-hora="corta" escribe "11:00 · 19:00" en vez de "11:00 hs y 19:00 hs".
+ *   Lo escrito en la página es el respaldo: se ve solo si no se pudo leer nada.
  *
  * Variables CSS opcionales (desde afuera): --ipm-navy, --ipm-gold, --ipm-cream, --ipm-wine
  *
@@ -157,24 +160,77 @@
     } finally { clearTimeout(reloj); }
   }
 
-  // Repite los horarios de misa en los bloques marcados con data-misas-de
-  function repetirMisas(misas) {
-    document.querySelectorAll('[data-misas-de]').forEach((caja) => {
-      const clave = caja.getAttribute('data-misas-de').toLowerCase();
-      const m = misas.find((x) => x.titulo.toLowerCase().includes(clave));
-      const filas = [...caja.querySelectorAll('.misas-row')];
-      if (!m || !m.horarios.length || !filas.length) return;
-      m.horarios.forEach((r, i) => {
-        let f = filas[i];
-        if (!f) { f = filas[0].cloneNode(true); (filas[i - 1] || caja.querySelectorAll('.misas-row')[i - 1]).after(f); }
-        f.querySelector('.misas-row-day').textContent = r.dias;
-        f.querySelector('.misas-row-time').textContent = r.hora;
-      });
-      filas.slice(m.horarios.length).forEach((f) => f.remove());
-    });
+  // Entrega por mostrar(datos) los datos del panel. Si tarda o falla: la última copia, y si no hay, el archivo src.
+  async function cargarPanel(src, mostrar) {
+    let copia = null, visto = null;
+    try { copia = localStorage.getItem(COPIA); } catch (e) { /* modo privado */ }
+    const entregar = (texto) => {
+      if (!texto || texto === visto) return;
+      let d; try { d = JSON.parse(texto); } catch (e) { return; }
+      visto = texto; mostrar(d);
+    };
+    const respaldo = async () => {
+      if (copia) return copia;
+      try { const r = await fetch(src, { cache: 'no-cache' }); return r.ok ? await r.text() : null; } catch (e) { return null; }
+    };
+    // Si el panel tarda, a los 1,2 s se muestra lo último conocido y se corrige cuando llega
+    const demora = setTimeout(async () => { const t = await respaldo(); if (!visto) entregar(t); }, 1200);
+    try {
+      const texto = await pedirPanel();
+      if (texto) {
+        entregar(texto);
+        try { localStorage.setItem(COPIA, texto); } catch (e) { /* modo privado */ }
+      } else { copia = null; entregar(await respaldo()); }
+    } catch (err) {
+      console.warn('[info-parroquia-marquee] sin conexión con el panel, uso lo último conocido:', err.message);
+      entregar(await respaldo());
+    }
+    clearTimeout(demora);
   }
 
   const str = (v) => (typeof v === 'string' ? v.trim() : '');
+
+  const leerHorarios = (hs) => (Array.isArray(hs) ? hs : [])
+    .map((r) => ({ dias: str(r && r.dias), hora: str(r && r.hora) }))
+    .filter((r) => r.dias || r.hora);
+  const leerMisas = (d) => (Array.isArray(d.misas) ? d.misas : [])
+    .map((m) => ({ titulo: str(m && m.titulo), direccion: str(m && m.direccion), horarios: leerHorarios(m && m.horarios) }))
+    .filter((m) => m.titulo || m.horarios.length);
+
+  // Deja en la caja tantas copias de sus elementos como haga falta
+  function ajustar(elementos, cantidad) {
+    const lista = [...elementos];
+    while (lista.length < cantidad) { const n = lista[lista.length - 1].cloneNode(true); lista[lista.length - 1].after(n); lista.push(n); }
+    lista.splice(cantidad).forEach((e) => e.remove());
+    return lista;
+  }
+
+  function llenarLugar(caja, m) {
+    const poner = (sel, texto) => caja.querySelectorAll(sel).forEach((e) => { e.textContent = texto; });
+    poner('[data-titulo]', m.titulo.replace(/^misas?\s+(de\s+la\s+|en\s+la\s+|en\s+|de\s+)?/i, ''));
+    poner('[data-direccion]', m.direccion);
+    caja.querySelectorAll('[data-con-direccion]').forEach((e) => { e.hidden = !m.direccion; });
+    const filas = caja.querySelectorAll('[data-fila]');
+    if (!filas.length || !m.horarios.length) return;
+    ajustar(filas, m.horarios.length).forEach((f, i) => {
+      const r = m.horarios[i];
+      f.querySelector('[data-dias]').textContent = r.dias;
+      const h = f.querySelector('[data-hora]');
+      h.textContent = h.dataset.hora === 'corta' ? r.hora.replace(/\s*\bhs?\b\.?/gi, '').replace(/\s+y\s+|\s*,\s*/g, ' · ') : r.hora;
+    });
+  }
+
+  // Escribe los horarios de misa en los bloques marcados de la página
+  function repetirMisas(misas) {
+    if (!misas.length) return;
+    const buscar = (clave) => misas.find((x) => x.titulo.toLowerCase().includes(clave.toLowerCase())) || misas[0];
+    document.querySelectorAll('[data-misas-de]').forEach((caja) => llenarLugar(caja, buscar(caja.dataset.misasDe)));
+    document.querySelectorAll('[data-misas-otras]').forEach((caja) => {
+      const principal = buscar(caja.dataset.misasOtras), otras = misas.filter((m) => m !== principal);
+      caja.hidden = !otras.length;
+      if (otras.length) ajustar(caja.children, otras.length).forEach((t, i) => llenarLugar(t, otras[i]));
+    });
+  }
 
   class InfoParroquiaMarquee extends HTMLElement {
     static get observedAttributes() { return ['src', 'data', 'velocidad']; }
@@ -188,9 +244,9 @@
       this._token = 0;
     }
 
-    connectedCallback() { this._load(); }
+    connectedCallback() { this._listo = true; this._load(); }
     attributeChangedCallback(name, oldV, newV) {
-      if (oldV === newV || !this.isConnected) return;
+      if (oldV === newV || !this._listo) return;   // al crearse, la carga la hace connectedCallback
       if (name === 'velocidad') this._applySpeed();
       else this._load();
     }
@@ -216,33 +272,12 @@
       this._render();
     }
 
-    async _loadPanel(token, src) {
-      let copia = null;
-      try { copia = localStorage.getItem(COPIA); } catch (e) { /* modo privado */ }
-      let visto = null;
-      const mostrar = (texto) => {
-        if (token !== this._token || !texto || texto === visto) return;
-        try { this._model = JSON.parse(texto); } catch (e) { return; }
-        visto = texto;
+    _loadPanel(token, src) {
+      return cargarPanel(src, (d) => {
+        if (token !== this._token) return; // llegó una carga más nueva
+        this._model = d;
         this._render();
-      };
-      const respaldo = async () => {
-        if (copia) return copia;
-        try { const r = await fetch(src, { cache: 'no-cache' }); return r.ok ? await r.text() : null; } catch (e) { return null; }
-      };
-      // Si el panel tarda, a los 1,2 s se muestra lo último conocido y se corrige cuando llega
-      const demora = setTimeout(async () => { const t = await respaldo(); if (!visto) mostrar(t); }, 1200);
-      try {
-        const texto = await pedirPanel();
-        if (texto) {
-          mostrar(texto);
-          try { localStorage.setItem(COPIA, texto); } catch (e) { /* modo privado */ }
-        } else { copia = null; mostrar(await respaldo()); }
-      } catch (err) {
-        console.warn('[info-parroquia-marquee] sin conexión con el panel, uso lo último conocido:', err.message);
-        mostrar(await respaldo());
-      }
-      clearTimeout(demora);
+      });
     }
 
     _applySpeed() {
@@ -288,21 +323,10 @@
       const d = this._model;
       if (!d) { band.hidden = true; return; }
 
-      const horarios = (Array.isArray(d.horarios) ? d.horarios : [])
-        .map((r) => ({ dias: str(r && r.dias), hora: str(r && r.hora) }))
-        .filter((r) => r.dias || r.hora);
+      const horarios = leerHorarios(d.horarios);
       const consulta = d.consulta && typeof d.consulta === 'object' ? d.consulta : {};
 
-      const misas = (Array.isArray(d.misas) ? d.misas : [])
-        .map((m) => ({
-          titulo: str(m && m.titulo),
-          direccion: str(m && m.direccion),
-          horarios: (Array.isArray(m && m.horarios) ? m.horarios : [])
-            .map((r) => ({ dias: str(r && r.dias), hora: str(r && r.hora) }))
-            .filter((r) => r.dias || r.hora)
-        }))
-        .filter((m) => m.titulo || m.horarios.length);
-
+      const misas = leerMisas(d);
       if (this.hasAttribute('panel')) repetirMisas(misas);
 
       // --- Marquesina (dos copias idénticas para un loop sin saltos) ---
@@ -389,4 +413,12 @@
   }
 
   customElements.define('info-parroquia-marquee', InfoParroquiaMarquee);
+
+  // Páginas sin la cinta (por ejemplo homilias.html): se leen los datos solo para los bloques de misas
+  function paginaSinCinta() {
+    if (document.querySelector('info-parroquia-marquee[panel]') || !document.querySelector('[data-misas-de],[data-misas-otras]')) return;
+    cargarPanel('parroquia-info.json', (d) => repetirMisas(leerMisas(d)));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paginaSinCinta);
+  else paginaSinCinta();
 })();

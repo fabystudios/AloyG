@@ -194,7 +194,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=36"></script>
+  <script src="js/carga-componentes.js?v=37"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -5584,6 +5584,7 @@ id="MISAS"
           <!-- Grid de horarios -->
           <div class="misas-grid">
 
+            <!-- Los horarios, lugares y direcciones se escriben solos desde panel-menu.html, solapa Horarios. Lo de acá es el respaldo -->
             <!-- Columna 1: Horarios principales -->
             <div class="misas-schedule" data-misas-de="San Luis Gonzaga">
               <div class="misas-schedule-title">
@@ -5591,49 +5592,70 @@ id="MISAS"
                 <span>Iglesia Parroquial</span>
               </div>
 
-              <div class="misas-row">
+              <div class="misas-row" data-fila>
                 <div class="misas-row-icon"><i class="material-icons">calendar_today</i></div>
                 <div class="misas-row-text">
-                  <span class="misas-row-day">Lunes a Viernes</span>
-                  <span class="misas-row-time">18:00 hs</span>
+                  <span class="misas-row-day" data-dias>Lunes a Viernes</span>
+                  <span class="misas-row-time" data-hora>18:00 hs</span>
                 </div>
               </div>
 
-              <div class="misas-row">
+              <div class="misas-row" data-fila>
                 <div class="misas-row-icon"><i class="material-icons">event</i></div>
                 <div class="misas-row-text">
-                  <span class="misas-row-day">Sábados</span>
-                  <span class="misas-row-time">17:00 hs</span>
+                  <span class="misas-row-day" data-dias>Sábados</span>
+                  <span class="misas-row-time" data-hora>17:00 hs</span>
                 </div>
               </div>
 
-              <div class="misas-row">
+              <div class="misas-row" data-fila>
                 <div class="misas-row-icon"><i class="material-icons">schedule</i></div>
                 <div class="misas-row-text">
-                  <span class="misas-row-day">Domingos</span>
-                  <span class="misas-row-time">11:00 y 19:00 hs</span>
+                  <span class="misas-row-day" data-dias>Domingos</span>
+                  <span class="misas-row-time" data-hora>11:00 y 19:00 hs</span>
                 </div>
               </div>
             </div>
 
-            <!-- Columna 2: Capilla Fátima -->
-            <div class="misas-chapel" data-misas-de="Fátima">
-              <div class="misas-chapel-badge">
-                <i class="fas fa-dove"></i>
-              </div>
-              <h6 class="misas-chapel-title">Capilla Nuestra Señora de Fátima</h6>
+            <!-- Columna 2: los demás lugares, una tarjeta por cada uno -->
+            <div class="misas-otras" data-misas-otras="San Luis Gonzaga">
+              <div class="misas-chapel">
+                <div class="misas-chapel-badge">
+                  <i class="fas fa-dove"></i>
+                </div>
+                <h6 class="misas-chapel-title" data-titulo>Capilla Ntra. Sra. de Fátima</h6>
 
-              <div class="misas-row misas-row--chapel">
-                <div class="misas-row-icon"><i class="material-icons">schedule</i></div>
-                <div class="misas-row-text">
-                  <span class="misas-row-day">Domingos</span>
-                  <span class="misas-row-time">09:30 hs</span>
+                <div class="misas-row misas-row--chapel" data-fila>
+                  <div class="misas-row-icon"><i class="material-icons">schedule</i></div>
+                  <div class="misas-row-text">
+                    <span class="misas-row-day" data-dias>Domingo</span>
+                    <span class="misas-row-time" data-hora>09:30 hs</span>
+                  </div>
+                </div>
+
+                <div class="misas-chapel-address" data-con-direccion>
+                  <i class="material-icons">place</i>
+                  <span data-direccion>Calle 408 entre Belgrano y 26</span>
                 </div>
               </div>
+              <div class="misas-chapel">
+                <div class="misas-chapel-badge">
+                  <i class="fas fa-dove"></i>
+                </div>
+                <h6 class="misas-chapel-title" data-titulo>Ermita de Schoenstatt</h6>
 
-              <div class="misas-chapel-address">
-                <i class="material-icons">place</i>
-                <span>Calle 408 e/ Camino Gral. Belgrano y 26</span>
+                <div class="misas-row misas-row--chapel" data-fila>
+                  <div class="misas-row-icon"><i class="material-icons">schedule</i></div>
+                  <div class="misas-row-text">
+                    <span class="misas-row-day" data-dias>3° Sábado del mes</span>
+                    <span class="misas-row-time" data-hora>16:00 hs</span>
+                  </div>
+                </div>
+
+                <div class="misas-chapel-address" data-con-direccion>
+                  <i class="material-icons">place</i>
+                  <span data-direccion>Calle 421 bis entre 21d y 22</span>
+                </div>
               </div>
             </div>
           </div>
@@ -5904,7 +5926,11 @@ id="MISAS"
         font-family: 'Montserrat', sans-serif;
       }
 
-      /* Capilla Fátima — acento violeta */
+      .misas-schedule { align-self: start; }
+      .misas-otras { display: grid; gap: 30px; align-content: start; }
+      .misas-otras[hidden], .misas-chapel-address[hidden] { display: none; }
+
+      /* Capillas — acento violeta */
       .misas-chapel {
         background: linear-gradient(160deg, #f3edf7 0%, #f1ead8 100%);
       }
