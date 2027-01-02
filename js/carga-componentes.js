@@ -51,7 +51,9 @@
     'video-showcase':          './components/video-showcase.js',
     'video-showcase-yt':       './wc-draft/video-showcase-yt.js',
     'feria-poster':            './components/feria-poster.js',
-    'cartel-colgante':         './components/cartel-colgante.js?v=1'
+    'cartel-colgante':         './components/cartel-colgante.js?v=1',
+    'catequesis-card':         './components/catequesis-card.js?v=1',
+    'colegio-libro':           './components/colegio-libro.js?v=1'
   };
   var USA = { 'showcase-card': ['video-card-gold'] };   // componentes que crean a otros por dentro
   var MODULOS = { 'ramos-expo': 1 };                    // los que van con type="module"

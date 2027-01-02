@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Prueba: sección Educación</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Inter:wght@400;600;800;900&family=Playfair+Display:wght@600&family=Dancing+Script&family=Lilita+One&family=Oswald:wght@500;600;700&family=Archivo+Black&family=Changa+One&family=Poppins:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght@24,400;24,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link href="css/agency.css" rel="stylesheet">
+  <link href="css/new_styles.css" rel="stylesheet">
+  <script src="./components/section-title.js?v=4" defer></script>
+  <script src="./components/catequesis-card.js?v=1" defer></script>
+  <script src="./components/colegio-libro.js?v=1" defer></script>
+</head>
+<body>
+  <!-- Educación -->
+  <section-title id="EDUCACION" icon=" " text="Educación"
+  theme="3d"
+                 effect="floating-png" png-src="./img/escudo-opt.webp"
+                 png-count="5" png-size="36px" icon-mobile="off"></section-title>
+  <style>
+    #educacion, #colegio { display: block; padding: 44px 16px; }
+    #educacion { background: linear-gradient(180deg, #eaf3ff, #fff) !important; }
+    #colegio { background: linear-gradient(180deg, #fff, #f7e9e4); overflow-x: clip; }
+    #colegio colegio-libro li { display: list-item; color: inherit; }
+    #educacion .edu-lema { margin: 0 auto 32px; color: #0d47a1; text-transform: none; text-wrap: balance;
+      font: 600 clamp(1.7rem, 3.6vw, 2.6rem)/1.2 "Playfair Display", Georgia, serif; }
+    .edu-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; max-width: 1040px; margin: 0 auto; }
+    @media (max-width: 768px) { .edu-cards { grid-template-columns: 1fr; gap: 24px; } }
+  </style>
+  <section id="educacion">
+    <h2 class="edu-lema">Crecer en la Fe y el Conocimiento</h2>
+    <div class="edu-cards">
+      <catequesis-card tema="cielo" imagen="./img/cate-inf-opt.webp"
+        imagen-alt="Ilustración: Jesús rodeado de chicos que sonríen" dia="Sábados" hora="15 hs">
+        <h3 slot="titulo">Confirmación y Primera Comunión</h3>
+        <a slot="accion" href="https://wa.me/5492215947600?text=Hola%2C%20quiero%20consultar%20por%20la%20catequesis%20de%20Confirmaci%C3%B3n%20y%20Primera%20Comuni%C3%B3n" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+      </catequesis-card>
+      <catequesis-card tema="madera" imagen="./img/cate-adultos-opt.webp"
+        imagen-alt="Ilustración: san José trabaja la madera junto al Niño Jesús">
+        <h3 slot="titulo">Catequesis de Adultos</h3>
+        <p>Formación continua para adultos.</p>
+        <a slot="accion" href="https://wa.me/5492215947600?text=Hola%2C%20quiero%20consultar%20por%20la%20catequesis%20de%20adultos" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+      </catequesis-card>
+    </div>
+  </section>
+
+  <section id="colegio">
+    <colegio-libro escudo="./img/escudo-opt.webp" tapa="Colegio San Francisco de Asís"
+      foto="./img/colegio-opt.webp" foto-alt="Dos alumnos leen frente al micrófono en un acto del colegio" foco="100% 0"
+      lema="La Parroquia educando para la fe, el servicio y el futuro.">
+      <h2 slot="titulo">Colegio San Francisco de Asís</h2>
+      <h3 slot="subtitulo">Formando a las nuevas generaciones</h3>
+      <p>Nuestro colegio busca integrar el aprendizaje académico y los valores cristianos, fomentando una formación integral para niños y jóvenes. Te invitamos a conocer más sobre nuestras actividades y programas.</p>
+      <ul>
+        <li>Educación inicial, primaria y secundaria.</li>
+        <li>Comunidad inclusiva y basada en valores.</li>
+        <li>Talleres y actividades extracurriculares.</li>
+      </ul>
+      <a slot="accion" href="https://colegiosanfranciscodeasis.edu.ar/" target="_blank" rel="noopener">Visitar el sitio del colegio</a>
+    </colegio-libro>
+  </section>
+</body>
+</html>

@@ -194,7 +194,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=37"></script>
+  <script src="js/carga-componentes.js?v=38"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -6202,89 +6202,51 @@ id="MISAS"
   </style>
 
   <!-- Educación -->
-
   <section-title id="EDUCACION" icon=" " text="Educación"
   theme="3d"
                  effect="floating-png" png-src="./img/escudo-opt.webp"
                  png-count="5" png-size="36px" icon-mobile="off"></section-title>
-  <section id="educacion" class="section-padding bg-light">
-    <div class="container">
-      <h2 class="text-center mb-5">Crecer en la Fe y el Conocimiento</h2>
-      <div class="educacion-grid">
-        <div class="educacion-card">
-          <div class="icon-wrapper">
-            <i class="material-icons educacion-icon">child_care</i>
-          </div>
-          <h5 class="card-title">Confirmación y Primera Comunión</h5>
-          <p class="card-text"
-            style="background-color: orange; color: white; padding: 10px; border-radius: 5px; font-size: 150%; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">
-            Sábados a las 15hs</p>
-          <img loading="lazy" decoding="async" src="./img/cate-inf-opt.webp" alt="Catequesis" class="img-fluid" style="width: 90%;">
-        </div>
-        <!-- <div class="educacion-card">
-                <div class="icon-wrapper">
-                    <i class="material-icons educacion-icon">school</i>
-                </div>
-                <h5 class="card-title">Confirmación</h5>
-                <p class="card-text">Formación para jóvenes <br> desde los 15 años.</p>
-            </div> -->
-        <div class="educacion-card">
-          <div class="icon-wrapper">
-            <i class="material-icons educacion-icon">accessibility_new</i>
-          </div>
-          <h5 class="card-title">Catequesis de Adultos</h5>
-          <p class="card-text"
-            style="background-color: orange; color: white; padding: 10px; border-radius: 5px; font-size: 150%; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">
-            Formación continua para adultos.</p>
-          <img loading="lazy" decoding="async" src="./img/cate-adultos-opt.webp" alt="Catequesis" class="img-fluid" style="width: 85%;">
-        </div>
-      </div>
+  <style>
+    #educacion, #colegio { display: block; padding: 44px 16px; }
+    #educacion { background: linear-gradient(180deg, #eaf3ff, #fff) !important; }
+    #colegio { background: linear-gradient(180deg, #fff, #f7e9e4); overflow-x: clip; }
+    #colegio colegio-libro li { display: list-item; color: inherit; }
+    #educacion .edu-lema { margin: 0 auto 32px; color: #0d47a1; text-transform: none; text-wrap: balance;
+      font: 600 clamp(1.7rem, 3.6vw, 2.6rem)/1.2 "Playfair Display", Georgia, serif; }
+    .edu-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; max-width: 1040px; margin: 0 auto; }
+    @media (max-width: 768px) { .edu-cards { grid-template-columns: 1fr; gap: 24px; } }
+  </style>
+  <section id="educacion">
+    <h2 class="edu-lema">Crecer en la Fe y el Conocimiento</h2>
+    <div class="edu-cards">
+      <catequesis-card tema="cielo" imagen="./img/cate-inf-opt.webp"
+        imagen-alt="Ilustración: Jesús rodeado de chicos que sonríen" dia="Sábados" hora="15 hs">
+        <h3 slot="titulo">Confirmación y Primera Comunión</h3>
+        <a slot="accion" href="https://wa.me/5492215947600?text=Hola%2C%20quiero%20consultar%20por%20la%20catequesis%20de%20Confirmaci%C3%B3n%20y%20Primera%20Comuni%C3%B3n" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+      </catequesis-card>
+      <catequesis-card tema="madera" imagen="./img/cate-adultos-opt.webp"
+        imagen-alt="Ilustración: san José trabaja la madera junto al Niño Jesús">
+        <h3 slot="titulo">Catequesis de Adultos</h3>
+        <p>Formación continua para adultos.</p>
+        <a slot="accion" href="https://wa.me/5492215947600?text=Hola%2C%20quiero%20consultar%20por%20la%20catequesis%20de%20adultos" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+      </catequesis-card>
     </div>
   </section>
 
-  <section id="colegio" class="section-padding">
-    <div class="container text-center">
-      <div class="text-center mb-4">
-        <img loading="lazy" decoding="async" src="./img/escudo-opt.webp" alt="Escudo Colegio" class="escudo">
-      </div>
-      <h2 class="mb-4">Colegio San Francisco de Asís</h2>
-      <p class="text-muted mb-5 lead">
-        "La Parroquia educando para la fe, el servicio y el futuro."
-      </p>
-      <div class="row align-items-center">
-        <!-- Imagen del colegio -->
-        <div class="col-lg-6 text-center">
-          <img loading="lazy" decoding="async" src="./img/colegio-opt.webp" alt="Colegio San Francisco de Asís" class="img-fluid rounded shadow-lg"
-            style="max-width: 100%; border-radius: 15px;">
-        </div>
-        <!-- Información -->
-        <div class="col-lg-6 text-start">
-          <h3 class="text-primary text-center">Formando a las nuevas generaciones</h3>
-          <p class="text-muted">
-            Nuestro colegio busca integrar el aprendizaje académico y los valores cristianos, fomentando una formación
-            integral para niños y jóvenes. Te invitamos a conocer más sobre nuestras actividades y programas.
-          </p>
-          <ul class="list-unstyled mt-4">
-            <li class="mb-3">
-              <i class="material-icons text-primary me-2 align-middle">school</i>
-              Educación inicial, primaria y secundaria.
-            </li>
-            <li class="mb-3">
-              <i class="material-icons text-primary me-2 align-middle">group</i>
-              Comunidad inclusiva y basada en valores.
-            </li>
-            <li class="mb-3">
-              <i class="material-icons text-primary me-2 align-middle">local_library</i>
-              Talleres y actividades extracurriculares.
-            </li>
-          </ul>
-          <!-- Botón -->
-          <a href="https://colegiosanfranciscodeasis.edu.ar/" target="_blank" class="btn-md3 mt-4">
-            <i class="material-icons align-middle">arrow_forward</i> Visita el sitio del colegio
-          </a>
-        </div>
-      </div>
-    </div>
+  <section id="colegio">
+    <colegio-libro escudo="./img/escudo-opt.webp" tapa="Colegio San Francisco de Asís"
+      foto="./img/colegio-opt.webp" foto-alt="Dos alumnos leen frente al micrófono en un acto del colegio" foco="100% 0"
+      lema="La Parroquia educando para la fe, el servicio y el futuro.">
+      <h2 slot="titulo">Colegio San Francisco de Asís</h2>
+      <h3 slot="subtitulo">Formando a las nuevas generaciones</h3>
+      <p>Nuestro colegio busca integrar el aprendizaje académico y los valores cristianos, fomentando una formación integral para niños y jóvenes. Te invitamos a conocer más sobre nuestras actividades y programas.</p>
+      <ul>
+        <li>Educación inicial, primaria y secundaria.</li>
+        <li>Comunidad inclusiva y basada en valores.</li>
+        <li>Talleres y actividades extracurriculares.</li>
+      </ul>
+      <a slot="accion" href="https://colegiosanfranciscodeasis.edu.ar/" target="_blank" rel="noopener">Visitar el sitio del colegio</a>
+    </colegio-libro>
   </section>
 
 
