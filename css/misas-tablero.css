@@ -1,0 +1,60 @@
+/* Sección Misas de index.html: tableros de madera con chapas, como los de himnos (todo empieza con mt-) */
+#misas.mt { display: block; padding: 44px 16px; background: linear-gradient(180deg, #f3dfb4, #fbf3e0 70%, #fff); font-family: Poppins, Arial, sans-serif; }
+.mt-todo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 28px; max-width: 1080px; margin: 0 auto; text-align: left; }
+
+/* tablero */
+.mt-tablero, .mt-altar { border: 2px solid #d4af37; border-radius: 20px; overflow: hidden; box-shadow: 0 22px 38px -18px rgba(50, 25, 8, .8), 0 4px 10px rgba(50, 25, 8, .25); }
+.mt-tablero { display: flex; flex-direction: column; padding: 28px 30px 26px; color: #fff;
+  background: repeating-linear-gradient(91deg, rgba(0, 0, 0, .13) 0 2px, transparent 2px 9px, rgba(255, 220, 170, .05) 9px 11px, transparent 11px 23px), linear-gradient(165deg, #6b3f20, #3a2010 80%); }
+.mt-tablero h3 { margin: 0 0 6px; color: #ffe3a0; text-align: left; text-transform: none; text-wrap: balance; font: 600 clamp(1.6rem, 3vw, 2.1rem)/1.2 "Playfair Display", Georgia, serif; }
+.mt-fila { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 16px 0; /* riel de madera */
+  border-bottom: 3px solid #2a1509; box-shadow: 0 1px 0 rgba(255, 215, 160, .28); }
+.mt-dia { font-size: 1.15rem; font-weight: 600; color: #fff; }
+.mt-hora { font-size: 1.35rem; font-weight: 700; color: #ffe3a0; }
+.mt-chapas { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.mt-una { display: flex; align-items: center; gap: 4px; }
+.mt-chapa { display: grid; place-items: center; width: 36px; height: 50px; border-radius: 5px; color: #2a1407; background: linear-gradient(180deg, #fffdf5, #f1e0b8);
+  font: 600 2.05rem/1 "Playfair Display", Georgia, serif; font-feature-settings: "lnum", "tnum"; box-shadow: inset 0 0 0 1px #c9a862, 0 3px 5px rgba(0, 0, 0, .5); }
+.mt-dos { padding: 0 1px 5px; color: #ffe3a0; font: 700 1.7rem/1 Georgia, serif; }
+.mt-lugar { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; color: #fff; font-size: 1.02rem; line-height: 1.4; }
+.mt-lugar[hidden], .mt-otras[hidden], .mt-proxima[hidden] { display: none; }
+.mt-lugar .material-icons { flex: none; color: #ffd45e; }
+/* para lectores de pantalla queda el texto; a la vista, las chapas */
+.mt-fila.con-chapas .mt-hora { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.mt-otras { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px; }
+.mt-otras .mt-tablero { padding: 24px 28px; }
+.mt-otras h3 { font-size: clamp(1.4rem, 2.4vw, 1.65rem); }
+
+/* cáliz + próxima misa + párroco */
+.mt-altar { display: flex; flex-direction: column; color: #fff; background: linear-gradient(180deg, #143247, #0b1c2c); }
+.mt-altar > img { display: block; width: 100%; aspect-ratio: 16 / 10; flex: 1 1 auto; min-height: 0; object-fit: cover; object-position: 45% 50%; }
+.mt-proxima { padding: 20px 26px; border-top: 2px solid #d4af37; }
+.mt-proxima p { margin: 0; color: #fff; font-size: 1.08rem; line-height: 1.4; }
+.mt-proxima .mt-rotulo { color: #ffe3a0; font-size: 1rem; font-weight: 600; }
+.mt-proxima .mt-cuando { margin: 2px 0 4px; color: #ffd45e; font: 600 clamp(1.7rem, 3.2vw, 2.2rem)/1.2 "Playfair Display", Georgia, serif; font-feature-settings: "lnum"; }
+.mt-padre { display: flex; align-items: center; gap: 16px; padding: 16px 26px; border-top: 1px solid rgba(255, 255, 255, .22); }
+.mt-padre img { flex: none; width: 66px; height: 66px; border-radius: 50%; border: 2px solid #d4af37; background: #fff; object-fit: cover; object-position: 50% 0; }
+.mt-padre small { display: block; font-size: .95rem; color: #ffe3a0; }
+.mt-padre b { display: block; font-size: 1.12rem; font-weight: 600; line-height: 1.3; }
+
+.mt-pie { margin: 30px 0 0; text-align: center; }
+.mt-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 30px; border-radius: 999px; background: linear-gradient(180deg, #7a4826, #42240f); color: #fff; font: 600 1.05rem/1.2 Poppins, Arial, sans-serif; text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, .5), 0 8px 16px -4px rgba(50, 25, 8, .6); transition: filter .2s; }
+.mt-btn:hover { color: #fff; filter: brightness(1.18); }
+.mt-btn:focus-visible { outline: 3px solid #0d47a1; outline-offset: 3px; }
+
+/* las chapas se van colgando al llegar a la sección */
+.mt-espera .mt-chapas { opacity: 0; }
+.mt-cuelga .mt-chapa { animation: mt-caer .5s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--n) * 45ms); }
+@keyframes mt-caer { from { opacity: 0; transform: translateY(-34px) rotate(-7deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+
+@media (max-width: 768px) {
+  .mt-todo, .mt-otras { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .mt-tablero, .mt-otras .mt-tablero { padding: 22px 18px; }
+  .mt-proxima, .mt-padre { padding-inline: 20px; }
+  .mt-chapa { width: 30px; height: 44px; font-size: 1.75rem; }
+  .mt-chapas { gap: 8px 14px; }
+  .mt-una { gap: 3px; }
+  .mt-btn { width: 100%; }
+}

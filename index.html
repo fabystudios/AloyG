@@ -124,6 +124,9 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <link rel="stylesheet" href="style.css">
   <link href="css/agency.css" rel="stylesheet">
   <link href="css/new_styles.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/contacto-ubicacion.css?v=1">
+  <link rel="stylesheet" href="css/misas-tablero.css?v=1">
+  <link rel="stylesheet" href="css/retiros-historia.css?v=1">
   <link rel="stylesheet" href="css/efemerides-especiales.css">
   <link rel="stylesheet" href="css/efemerides-santos.css">
   <!-- Navbar/footer 3D (tema estándar). Debe ir después de los CSS propios y antes de tema-papa.css -->
@@ -194,7 +197,7 @@ Header y títulos a la vez: luces-led en vez de las dos clases específicas
   <script src="js/tema-navidad.js?v=2" defer></script>
   <script src="./components/section-title.js?v=4" defer></script>
   <!-- Los demás componentes se cargan solos, según las etiquetas que haya en la página (lista en el archivo) -->
-  <script src="js/carga-componentes.js?v=38"></script>
+  <script src="js/carga-componentes.js?v=39"></script>
 <!-- ═══════════════════════════════════════════════
        Web Components — todos con defer (no bloquean render)
   ═══════════════════════════════════════════════ -->
@@ -2375,502 +2378,35 @@ id="RETIROS"
 </section-title> -->
 
 
-  <section id="retiro" class="section-padding retiro-hero">
-    <div class="retiro-bg-deco" aria-hidden="true"></div>
-    <div class="container" style="max-width: 80vw; position: relative; z-index: 2;">
-
-      <div class="retiro-promo-banner">
-        <span class="retiro-promo-dot"></span>
-        <span class="retiro-promo-text">VIVÍ UNA EXPERIENCIA QUE TRANSFORMA</span>
-        <span class="retiro-promo-dot"></span>
+  <section id="retiro" class="rt">
+    <h2>Encontrá tu refugio espiritual</h2>
+    <p class="rt-lema">Descubrí espacios de paz, encuentro y espiritualidad.</p>
+    <div class="rt-casas">
+      <div class="rt-casa">
+        <a class="rt-ventana" href="lujan/lujan.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <span class="rt-vano"><img loading="lazy" decoding="async" src="./img/retiro-lujan.webp" alt="Frente de la casa con su cruz, entre los árboles del parque"><i class="rt-postigo"></i><i class="rt-postigo"></i></span>
+        </a>
+        <span class="rt-alfeizar" aria-hidden="true"></span>
+        <h3>Casa de Retiros<br>Nuestra Señora de Luján</h3>
+        <p>Un espacio espiritual con vistas espectaculares y actividades para el alma.</p>
+        <p class="rt-dir"><i class="material-icons" aria-hidden="true">place</i>Calle 8 N.º 1950, Villa Elisa</p>
+        <a class="rt-btn" href="lujan/lujan.html" target="_blank" rel="noopener">Conocer la casa</a>
       </div>
-
-      <h2 class="retiro-3d-title">
-        <span class="retiro-3d-word">Encontrá</span>
-        <span class="retiro-3d-word retiro-3d-accent">tu Refugio</span>
-        <span class="retiro-3d-word">Espiritual</span>
-      </h2>
-
-      <p class="retiro-lead text-center">
-        "Descubrí espacios de <strong>paz</strong>, <span class="d-block d-md-inline"><strong>encuentro</strong> y <strong>espiritualidad</strong>."</span>
-      </p>
-
-      <div class="retiro-ornament" aria-hidden="true">
-        <span class="retiro-orn-line"></span>
-        <span class="retiro-orn-star">✦</span>
-        <span class="retiro-orn-dove">🕊</span>
-        <span class="retiro-orn-star">✦</span>
-        <span class="retiro-orn-line"></span>
-      </div>
-
-      <div class="row g-4 retiro-cards-row">
-        <!-- Casa de Retiro 1 -->
-        <div class="col-lg-6">
-          <div class="card casa-retiro-card casa-retiro-neo shadow-lg" style="background-image: url('./img/lujan.jpg');">
-            <div class="casa-retiro-badge">★ Destacada</div>
-            <div class="casa-retiro-overlay"></div>
-            <div class="card-body d-flex flex-column justify-content-end text-white">
-              <h3 class="card-title text-center casa-retiro-3d">
-                <span class="casa-retiro-prelabel">Casa de Retiros</span>
-                <span class="casa-retiro-name">Nuestra Señora de Luján</span>
-              </h3>
-              <p class="card-text text-center" style="line-height: 1.3;">
-                Un espacio espiritual con vistas espectaculares y actividades para el alma.
-              </p>
-              <a href="lujan/lujan.html" target="_blank" class="btn-md3 btn-retiro-cta">
-                <i class="material-icons align-middle">arrow_forward</i> Conocé más
-              </a>
-            </div>
-          </div>
-        </div>
-        <!-- Casa de Retiro 2 -->
-        <div class="col-lg-6" id="brochero">
-          <div class="card casa-retiro-card casa-retiro-neo shadow-lg" style="background-image: url('./img/brochero.jpg');">
-            <div class="casa-retiro-badge casa-retiro-badge-alt">✦ Recomendada</div>
-            <div class="casa-retiro-overlay"></div>
-            <div class="card-body d-flex flex-column justify-content-end text-white">
-              <h3 class="card-title text-center casa-retiro-3d">
-                <span class="casa-retiro-prelabel">Casa de Retiros</span>
-                <span class="casa-retiro-name">Santo Cura Brochero</span>
-              </h3>
-              <p class="card-text text-center" style="line-height: 1.3;">
-                Un lugar para reflexionar y renovar el espíritu.
-              </p>
-              <a href="./Brochero/brochero.html" target="_blank" class="btn-md3 btn-retiro-cta">
-                <i class="material-icons align-middle">arrow_forward</i> Conocé más
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="retiro-call-action">
-        <p class="retiro-call-text">¿Listo para una pausa que renueva el alma?</p>
-        <p class="retiro-call-sub">Elegí tu casa de retiro y reservá tu lugar.</p>
+      <div class="rt-casa" id="brochero">
+        <a class="rt-ventana" href="./Brochero/brochero.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <span class="rt-vano"><img loading="lazy" decoding="async" src="./img/retiro-brochero.webp" alt="Jardín de la casa con flores y árboles"><i class="rt-postigo"></i><i class="rt-postigo"></i></span>
+        </a>
+        <span class="rt-alfeizar" aria-hidden="true"></span>
+        <h3>Casa de Retiros<br>Santo Cura Brochero</h3>
+        <p>Un lugar para reflexionar y renovar el espíritu.</p>
+        <p class="rt-dir"><i class="material-icons" aria-hidden="true">place</i>Calle 9 entre 52 y 54, Villa Elisa</p>
+        <a class="rt-btn" href="./Brochero/brochero.html" target="_blank" rel="noopener">Conocer la casa</a>
       </div>
     </div>
-<style>
-  .retiro-cta-btn {
-    border-radius: 9999px !important;
-    overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-    white-space: nowrap;
-    font-size: 15px;
-    padding: 12px 24px;
-  }
-  .retiro-cta-btn .wa-icon {
-    width: 22px;
-    height: 22px;
-    display: inline-block;
-    vertical-align: middle;
-    flex-shrink: 0;
-  }
-  .retiro-cta-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 30px rgba(90, 90, 90, 0.38), 0 7px 16px rgba(40, 40, 40, 0.28) !important;
-    filter: saturate(1.06);
-  }
-  .retiro-cta-btn:active {
-    transform: translateY(0);
-    box-shadow: 0 8px 18px rgba(90, 90, 90, 0.3), 0 3px 10px rgba(35, 35, 35, 0.2) !important;
-  }
-  @media (max-width: 480px) {
-    .retiro-cta-btn {
-      font-size: 12.5px;
-      padding: 9px 14px;
-      letter-spacing: 0;
-    }
-    .retiro-cta-btn .wa-icon {
-      width: 18px;
-      height: 18px;
-    }
-    .retiro-cta-btn .me-2 { margin-right: 6px !important; }
-    .retiro-cta-btn .ms-1 { margin-left: 4px !important; }
-  }
-</style>
-
-<div style="text-align: center; margin-top: 10px; padding: 0 16px;">
-  <a href="https://wa.me/542215947600?text=Hola%2C%20quiero%20información%20sobre%20los%20retiros" class="btn-md3 retiro-cta-btn"
-    style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; 
-    width: auto; max-width: 100%; text-align: center; border-radius: 9999px; 
-    box-shadow: 0 10px 24px rgba(95, 95, 95, 0.34), 0 4px 12px rgba(38, 38, 38, 0.22);">
-    
-    <!-- SVG oficial de WhatsApp en verde #25D366 -->
-    <svg class="wa-icon me-2" viewBox="0 0 24 24" fill="#25D366" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-    </svg>
-
-    Contactate con Nosotros
-    <i class="material-icons align-middle ms-1" aria-hidden="true" style="font-size: 22px; line-height: 1;">arrow_forward</i>
-  </a>
-</div>
-
-    <style>
-      /* ═══ Retiro – Hero Promocional ═══ */
-      #retiro.retiro-hero {
-        position: relative;
-        overflow: hidden;
-        background: #f9f9f9;
-        padding-top: 1.25rem !important;
-        margin-top: -1rem !important;
-      }
-      #retiro .retiro-bg-deco {
-        position: absolute; inset: 0;
-        background:
-          radial-gradient(circle at 15% 20%, rgba(218,165,32,0.06) 0%, transparent 50%),
-          radial-gradient(circle at 85% 80%, rgba(139,108,0,0.05) 0%, transparent 55%);
-        pointer-events: none;
-        z-index: 1;
-      }
-
-      /* Banner promo */
-      #retiro .retiro-promo-banner {
-        display: flex; align-items: center; justify-content: center; gap: 14px;
-        margin: 0 auto 28px;
-        padding: 10px 22px;
-        max-width: max-content;
-        background: linear-gradient(135deg, #fff8e1 0%, #f5e6a8 100%);
-        border-radius: 50px;
-        box-shadow:
-          6px 6px 14px rgba(139,108,0,0.18),
-          -6px -6px 14px rgba(255,255,255,0.85),
-          inset 1px 1px 2px rgba(255,255,255,0.6);
-        animation: retiroPulse 2.6s ease-in-out infinite;
-      }
-      #retiro .retiro-promo-text {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: clamp(0.78rem, 1.2vw, 0.95rem);
-        letter-spacing: 2.5px;
-        color: #6b4f00;
-        text-transform: uppercase;
-      }
-      #retiro .retiro-promo-dot {
-        width: 10px; height: 10px; border-radius: 50%;
-        background: radial-gradient(circle at 30% 30%, #ffd54f, #b8860b);
-        box-shadow: 0 0 8px rgba(218,165,32,0.7);
-      }
-      @keyframes retiroPulse {
-        0%, 100% { transform: translateY(0); box-shadow: 6px 6px 14px rgba(139,108,0,0.18), -6px -6px 14px rgba(255,255,255,0.85), inset 1px 1px 2px rgba(255,255,255,0.6); }
-        50% { transform: translateY(-3px); box-shadow: 8px 10px 22px rgba(139,108,0,0.28), -8px -8px 18px rgba(255,255,255,0.95), inset 1px 1px 2px rgba(255,255,255,0.6); }
-      }
-
-      /* Título 3D */
-      #retiro .retiro-3d-title {
-        text-align: center;
-        font-family: 'Montserrat', 'Segoe UI', sans-serif;
-        font-weight: 900;
-        font-size: clamp(2.2rem, 5.2vw, 4.4rem);
-        line-height: 1.22;
-        padding-bottom: 0.4em;
-        margin: 0 auto 18px;
-        color: #5a3e00;
-        letter-spacing: -1px;
-        text-transform: uppercase;
-      }
-      #retiro .retiro-3d-word {
-        display: inline-block;
-        margin: 0 8px;
-        text-shadow:
-          1px 1px 0 #c9a227,
-          2px 2px 0 #b89020,
-          3px 3px 0 #a67e1a,
-          4px 4px 0 #8b6c00,
-          5px 5px 0 #6b5300,
-          6px 6px 0 #4a3a00,
-          7px 7px 12px rgba(0,0,0,0.35);
-        transition: transform 0.35s ease;
-      }
-      #retiro .retiro-3d-word:hover { transform: translate(-2px,-2px); }
-      #retiro .retiro-3d-accent {
-        background: linear-gradient(180deg, #ffd54f 0%, #b8860b 60%, #6b4f00 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        filter: drop-shadow(3px 4px 0 rgba(74,58,0,0.55)) drop-shadow(6px 7px 10px rgba(0,0,0,0.3));
-      }
-
-      /* Lead */
-      #retiro .retiro-lead {
-        font-size: clamp(1.1rem, 1.8vw, 1.55rem);
-        font-style: italic;
-        color: #5d4a1a;
-        line-height: 1.35;
-        text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
-      }
-      #retiro .retiro-lead strong {
-        color: #8b6c00;
-        font-style: normal;
-        font-weight: 800;
-      }
-
-      /* Ornamento divisor */
-      #retiro .retiro-ornament {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 14px;
-        margin: 18px auto 36px;
-        max-width: 520px;
-        color: #b8860b;
-      }
-      #retiro .retiro-orn-line {
-        flex: 1;
-        height: 2px;
-        background: linear-gradient(90deg, transparent 0%, #c9a227 50%, transparent 100%);
-        border-radius: 2px;
-      }
-      #retiro .retiro-orn-star {
-        font-size: 1.1rem;
-        color: #c9a227;
-        text-shadow: 0 0 8px rgba(218,165,32,0.55);
-        animation: retiroSparkle 2.8s ease-in-out infinite;
-      }
-      #retiro .retiro-orn-star:nth-of-type(2) { animation-delay: 1.4s; }
-      #retiro .retiro-orn-dove {
-        font-size: 1.6rem;
-        filter: drop-shadow(0 2px 4px rgba(139,108,0,0.35));
-        animation: retiroFloat 3.2s ease-in-out infinite;
-      }
-      @keyframes retiroSparkle {
-        0%, 100% { opacity: 0.6; transform: scale(1); }
-        50% { opacity: 1; transform: scale(1.25); }
-      }
-      @keyframes retiroFloat {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-4px); }
-      }
-
-      /* Cards neomórficas */
-      #retiro .retiro-cards-row { perspective: 1200px; }
-      #retiro .casa-retiro-neo {
-        position: relative;
-        height: 480px;
-        border: none;
-        border-radius: 28px;
-        overflow: hidden;
-        background-size: cover;
-        background-position: center;
-        box-shadow:
-          14px 14px 30px rgba(74,58,0,0.35),
-          -10px -10px 24px rgba(255,255,255,0.65),
-          inset 2px 2px 4px rgba(255,255,255,0.15),
-          inset -2px -2px 4px rgba(0,0,0,0.25);
-        transition: transform 0.45s cubic-bezier(.2,.8,.2,1), box-shadow 0.45s ease;
-        transform-style: preserve-3d;
-      }
-      #retiro .casa-retiro-neo:hover {
-        transform: translateY(-12px) scale(1.015);
-        box-shadow:
-          20px 22px 40px rgba(74,58,0,0.45),
-          -12px -12px 28px rgba(255,255,255,0.75),
-          inset 2px 2px 4px rgba(255,255,255,0.2),
-          inset -2px -2px 4px rgba(0,0,0,0.3);
-      }
-      #retiro .casa-retiro-overlay {
-        position: absolute; inset: 0;
-        background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0.75) 100%);
-        z-index: 1;
-        transition: background 0.4s ease;
-      }
-      #retiro .casa-retiro-neo:hover .casa-retiro-overlay {
-        background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(74,58,0,0.35) 40%, rgba(0,0,0,0.85) 100%);
-      }
-      #retiro .casa-retiro-neo .card-body { position: relative; z-index: 2; padding: 28px; }
-
-      /* Badge promo */
-      #retiro .casa-retiro-badge {
-        position: absolute; top: 18px; right: 18px; z-index: 3;
-        padding: 8px 16px;
-        background: linear-gradient(135deg, #ffd54f 0%, #b8860b 100%);
-        color: #3a2c00;
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: 0.78rem;
-        letter-spacing: 1.2px;
-        text-transform: uppercase;
-        border-radius: 30px;
-        box-shadow:
-          4px 4px 10px rgba(0,0,0,0.35),
-          inset 1px 1px 2px rgba(255,255,255,0.6);
-      }
-      #retiro .casa-retiro-badge-alt {
-        background: linear-gradient(135deg, #fff8e1 0%, #d4a942 100%);
-      }
-
-      /* Título card */
-      #retiro .casa-retiro-3d {
-        font-family: 'Montserrat', sans-serif;
-        text-align: center;
-        margin-bottom: 16px;
-        line-height: 1.15;
-      }
-      #retiro .casa-retiro-prelabel {
-        display: block;
-        font-size: clamp(0.92rem, 1.2vw, 1.08rem);
-        font-weight: 700;
-        letter-spacing: 3px;
-        text-transform: uppercase;
-        color: #ffd54f;
-        margin-bottom: 6px;
-        text-shadow: 0 2px 4px rgba(0,0,0,0.85);
-      }
-      #retiro .casa-retiro-name {
-        display: block;
-        font-size: clamp(1.6rem, 2.8vw, 2.3rem);
-        font-weight: 900;
-        color: #ffffff;
-        letter-spacing: 0.5px;
-        line-height: 1.1;
-        text-shadow:
-          -1px -1px 0 #000,
-           1px -1px 0 #000,
-          -1px  1px 0 #000,
-           1px  1px 0 #000,
-           0    2px 6px rgba(0,0,0,0.85);
-      }
-      #retiro .casa-retiro-neo .card-text {
-        font-size: clamp(1rem, 1.3vw, 1.15rem);
-        font-weight: 500;
-        margin-bottom: 22px;
-        text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-      }
-
-      /* Botón CTA */
-      #retiro .btn-retiro-cta {
-        align-self: center !important;
-        padding: 12px 28px;
-        background: linear-gradient(135deg, #ffd54f 0%, #b8860b 100%) !important;
-        color: #3a2c00 !important;
-        font-weight: 800;
-        font-size: 1.05rem;
-        letter-spacing: 0.8px;
-        border-radius: 50px;
-        box-shadow:
-          6px 6px 14px rgba(0,0,0,0.35),
-          -3px -3px 8px rgba(255,255,255,0.15),
-          inset 1px 1px 2px rgba(255,255,255,0.55);
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-      }
-      #retiro .btn-retiro-cta:hover {
-        transform: translateY(-3px) scale(1.04);
-        box-shadow:
-          8px 10px 20px rgba(0,0,0,0.45),
-          -3px -3px 8px rgba(255,255,255,0.2),
-          inset 1px 1px 2px rgba(255,255,255,0.65);
-      }
-      #retiro .btn-retiro-cta i { color: #3a2c00; }
-
-      /* Llamado final */
-      #retiro .retiro-call-action {
-        margin-top: 50px;
-        text-align: center;
-        padding: 28px;
-        background: linear-gradient(135deg, rgba(255,248,225,0.7) 0%, rgba(245,230,168,0.6) 100%);
-        border-radius: 24px;
-        box-shadow:
-          inset 4px 4px 10px rgba(139,108,0,0.15),
-          inset -4px -4px 10px rgba(255,255,255,0.7);
-        backdrop-filter: blur(8px);
-      }
-      #retiro .retiro-call-text {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: clamp(1.3rem, 2.4vw, 1.9rem);
-        color: #5a3e00;
-        text-shadow:
-          1px 1px 0 #c9a227,
-          2px 2px 0 #a67e1a,
-          3px 3px 6px rgba(0,0,0,0.2);
-        margin-bottom: 6px;
-      }
-      #retiro .retiro-call-sub {
-        font-size: clamp(1rem, 1.5vw, 1.25rem);
-        font-style: italic;
-        color: #6b4f00;
-        margin: 0;
-      }
-
-      @media (max-width: 768px) {
-        /* (1) Contenedor a 95vw — las cards aprovechan casi todo el ancho */
-        #retiro .container {
-          max-width: 95vw !important;
-          padding-left: 0 !important;
-          padding-right: 0 !important;
-        }
-        #retiro .retiro-cards-row { --bs-gutter-x: 0.75rem; }
-        #retiro .retiro-cards-row > [class*="col-"] {
-          padding-left: 0 !important;
-          padding-right: 0 !important;
-          margin-bottom: 1rem;
-        }
-
-        /* Título 3D */
-        #retiro .retiro-3d-word { margin: 0 4px; }
-        #retiro .retiro-3d-title { text-shadow: none; }
-        #retiro .retiro-3d-word {
-          text-shadow:
-            1px 1px 0 #c9a227,
-            2px 2px 0 #a67e1a,
-            3px 3px 0 #8b6c00,
-            4px 4px 8px rgba(0,0,0,0.4);
-        }
-
-        /* (2) Pill promocional ordenada */
-        #retiro .retiro-promo-banner {
-          gap: 10px;
-          padding: 8px 16px;
-          max-width: 92vw;
-          flex-wrap: nowrap;
-        }
-        #retiro .retiro-promo-text {
-          font-size: 0.72rem;
-          letter-spacing: 1.4px;
-          line-height: 1.25;
-          text-align: center;
-          white-space: normal;
-        }
-        #retiro .retiro-promo-dot { width: 8px; height: 8px; flex-shrink: 0; }
-
-        /* (3) Orden interno de la card */
-        #retiro .casa-retiro-neo { height: auto; min-height: 460px; }
-        #retiro .casa-retiro-neo .card-body { padding: 64px 18px 22px; }
-
-        #retiro .casa-retiro-badge {
-          top: 14px; right: 14px;
-          padding: 6px 12px;
-          font-size: 0.72rem;
-          letter-spacing: 0.9px;
-        }
-        #retiro .casa-retiro-3d { display: block; }
-        #retiro .casa-retiro-prelabel {
-          display: block !important;
-          font-size: 0.95rem;
-          letter-spacing: 2.5px;
-          font-weight: 800;
-          margin-bottom: 6px;
-        }
-        #retiro .casa-retiro-name {
-          display: block !important;
-          font-size: 1.85rem;
-          line-height: 1.1;
-          letter-spacing: 0.4px;
-        }
-        #retiro .casa-retiro-neo .card-text {
-          font-size: 1.05rem;
-          line-height: 1.35;
-          margin-bottom: 18px;
-          padding: 0 6px;
-        }
-        #retiro .btn-retiro-cta {
-          padding: 12px 26px;
-          font-size: 1.05rem;
-          letter-spacing: 0.6px;
-          white-space: nowrap;
-        }
-      }
-    </style>
-
+    <div class="rt-pausa">
+      <p><b>¿Listo para una pausa que renueva el alma?</b>Elegí tu casa de retiro y reservá tu lugar.</p>
+      <a class="rt-btn" href="https://wa.me/5492215947600?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20los%20retiros" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+    </div>
   </section>
 <!-- ---------------------------------------------------------------------------------------------------
 --------------------------------------------------------------------------------------------------- -->
@@ -5407,8 +4943,10 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
     gif-src="/img/padres-opt.mp4"
     gif-poster="/img/padres-poster-opt.webp"
     header-src="./img/apaisado3-opt.webp"
-    badge="rep. estilizada · Vincent Van Gogh"
-    title="Nuestra Parroquia">
+    header-alt="La parroquia y el colegio pintados al estilo de Van Gogh, con una santa rita en flor"
+    badge="Rep. estilizada · Vincent van Gogh"
+    gif-caption="Padre Marcelo Cerniato" gif-rol="Párroco"
+    titulo="Nuestra Parroquia">
     <p slot="lead">Desde hace más de un siglo, las campanas de San Luis Gonzaga acompañan la vida de Villa Elisa, convocando a la oración, al encuentro y a la esperanza. Entre sus muros se conserva la memoria de generaciones enteras que encontraron aquí un lugar donde la fe hizo comunidad.</p>
     <p slot="desc">La historia de nuestra parroquia está marcada por la fe, el esfuerzo y la dedicación de generaciones que han dejado su huella en cada rincón. Desde sus primeros pasos, en los que la comunidad se unió para construir un lugar de oración y encuentro, hasta el fortalecimiento de su identidad a través de los años, nuestra parroquia ha sido testigo de momentos de gran trascendencia. En paralelo, la presencia de los Capuchinos Franciscanos en Villa Elisa ha sido fundamental para el crecimiento espiritual de la comunidad. Su legado, profundamente arraigado en la región, sigue vivo en las celebraciones y en la vida diaria de quienes participan de su misión.</p>
     <p slot="quote">Más que un edificio, San Luis Gonzaga es una historia viva de fe y comunidad.</p>
@@ -5420,99 +4958,30 @@ Solemnidad de Corpus Christi – 6 de junio de 2026.">
                  png-count="5" png-size="36px" icon-mobile="off"></section-title>
 
 
-  <style>
-    /* MÁS HISTORIA · tarjetas sobrias: foto, título y enlace. Solo azul y dorado del sitio. */
-    .modern-history {
-      padding: 0 16px !important;
-      margin-block: calc(var(--pub-gap) * -.3) var(--pub-gap) !important;
-      background: transparent !important;
-    }
-    .mh-grilla {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-      gap: 28px;
-      max-width: 1160px;
-      margin: 0 auto;
-    }
-    .mh-card,
-    .mh-card:hover {
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      border-radius: 14px;
-      background: #fff;
-      color: #33415f;
-      text-decoration: none;
-    }
-    .mh-card {
-      box-shadow: 0 0 0 1px rgba(13, 71, 161, .1), 0 10px 24px -12px rgba(9, 34, 84, .35);
-      transition: transform .3s ease, box-shadow .3s ease;
-    }
-    .mh-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 0 0 1px rgba(13, 71, 161, .18), 0 20px 34px -14px rgba(9, 34, 84, .45);
-    }
-    .mh-card:focus-visible { outline: 3px solid #0d47a1; outline-offset: 4px; }
-    .mh-card img {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      border-bottom: 3px solid #d4af37;
-    }
-    .mh-texto { display: flex; flex-direction: column; flex: 1; padding: 22px 24px 16px; text-align: left; }
-    .mh-texto h3 {
-      margin: 0 0 10px;
-      font: 600 1.5rem/1.25 'Playfair Display', Georgia, serif;
-      color: #0d2f6e;
-      text-transform: none;
-      text-wrap: balance;
-    }
-    .mh-texto p { margin: 0 0 12px; font: 400 1rem/1.6 'Roboto', Arial, sans-serif; color: #33415f; }
-    .mh-leer {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      min-height: 44px;
-      margin-top: auto;
-      font: 600 1rem/1.2 'Poppins', Arial, sans-serif;
-      color: #0d47a1;
-    }
-    .mh-leer i { font-size: .9em; transition: transform .3s ease; }
-    .mh-card:hover .mh-leer { text-decoration: underline; text-underline-offset: 4px; }
-    .mh-card:hover .mh-leer i { transform: translateX(4px); }
-    @media (prefers-reduced-motion: reduce) {
-      .mh-card, .mh-leer i { transition: none; }
-      .mh-card:hover, .mh-card:hover .mh-leer i { transform: none; }
-    }
-  </style>
-
-  <section id="portfolio" class="history-section modern-history">
-    <div class="mh-grilla">
-        <a class="mh-card" href="https://www.schoenstatt.org/es/vida/2024/11/esta-ermita-tiene-historia-y-vida/" target="_blank" rel="noopener">
-          <img loading="lazy" decoding="async" src="img/ermita.jpeg" alt="Cinco mujeres de la comunidad frente al altar de la Ermita de Schoenstatt">
-          <div class="mh-texto">
-            <h3>La Ermita de Schoenstatt</h3>
-            <p>Una ermita con historia y vida, y la comunidad que la cuida y reza en ella.</p>
-            <span class="mh-leer">Leer en Schoenstatt.org <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-          </div>
-        </a>
-        <a class="mh-card" href="https://1894radioonline.com.ar/los-capuchinos-franciscanos-una-historia-arraigada-en-villa-elisa/" target="_blank" rel="noopener">
-          <img loading="lazy" decoding="async" src="img/capus-opt.webp" alt="Grupo de frailes capuchinos con sus hábitos">
-          <div class="mh-texto">
-            <h3>Los Capuchinos en Villa Elisa</h3>
-            <p>Los frailes franciscanos que tuvieron a su cargo la parroquia desde 1939 hasta 1975.</p>
-            <span class="mh-leer">Leer en 1894 Radio <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-          </div>
-        </a>
-        <a class="mh-card" href="https://www.eldia.com/nota/2008-3-28-un-poco-de-historia" target="_blank" rel="noopener">
-          <img loading="lazy" decoding="async" src="img/ElDiario2.png" alt="Nota «Un poco de historia» del diario El Día" style="object-position: left top">
-          <div class="mh-texto">
-            <h3>Cómo nació la parroquia</h3>
-            <p>La obra empezó entre 1910 y 1911, y el templo se inauguró el 12 de octubre de 1913.</p>
-            <span class="mh-leer">Leer en El Día <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-          </div>
-        </a>
+  <!-- Álbum en orden de fecha. Para sumar una historia: copiar un bloque <a class="al-nota"> -->
+  <section id="portfolio" class="al">
+    <div class="al-hoja">
+      <a class="al-nota" href="https://www.eldia.com/nota/2008-3-28-un-poco-de-historia" target="_blank" rel="noopener">
+        <span class="al-foto"><img loading="lazy" decoding="async" src="img/ElDiario2.png" alt="Nota «Un poco de historia» del diario El Día" style="object-position: left top"></span>
+        <span class="al-fecha">1910 – 1913</span>
+        <h3>Cómo nació la parroquia</h3>
+        <p>La obra empezó entre 1910 y 1911, y el templo se inauguró el 12 de octubre de 1913.</p>
+        <span class="al-leer">Leer en El Día</span>
+      </a>
+      <a class="al-nota" href="https://1894radioonline.com.ar/los-capuchinos-franciscanos-una-historia-arraigada-en-villa-elisa/" target="_blank" rel="noopener">
+        <span class="al-foto"><img loading="lazy" decoding="async" src="img/capus-opt.webp" alt="Grupo de frailes capuchinos con sus hábitos"></span>
+        <span class="al-fecha">1939 – 1975</span>
+        <h3>Los Capuchinos en Villa Elisa</h3>
+        <p>Los frailes franciscanos que tuvieron a su cargo la parroquia desde 1939 hasta 1975.</p>
+        <span class="al-leer">Leer en 1894 Radio</span>
+      </a>
+      <a class="al-nota" href="https://www.schoenstatt.org/es/vida/2024/11/esta-ermita-tiene-historia-y-vida/" target="_blank" rel="noopener">
+        <span class="al-foto"><img loading="lazy" decoding="async" src="img/ermita.jpeg" alt="Cinco mujeres de la comunidad frente al altar de la Ermita de Schoenstatt"></span>
+        <span class="al-fecha">Hoy</span>
+        <h3>La Ermita de Schoenstatt</h3>
+        <p>Una ermita con historia y vida, y la comunidad que la cuida y reza en ella.</p>
+        <span class="al-leer">Leer en Schoenstatt.org</span>
+      </a>
     </div>
   </section>
 
@@ -5567,513 +5036,66 @@ id="MISAS"
                img-effect="wiggle"
                >
 </section-title> -->
-  <section id="misas" class="misas-neo section-padding">
-    <div class="container">
+  <section id="misas" class="mt">
+    <div class="mt-todo">
 
-
-
-      <!-- Card principal neomórfica -->
-      <div class="misas-card">
-
-        <!-- Imagen lateral con marco neomórfico -->
-        <div class="misas-img-wrap d-none d-md-block">
-          <div class="misas-img-frame">
-            <img loading="lazy" decoding="async" src="./img/misa.jpg" alt="Iglesia San Luis Gonzaga">
-            <div class="misas-img-glow"></div>
-          </div>
+      <div class="mt-altar">
+        <img loading="lazy" decoding="async" src="./img/misa.jpg" alt="Cáliz, pan, uvas y espigas sobre una mesa de madera">
+        <!-- Se calcula sola con los horarios de los tableros (js/misas-tablero.js) -->
+        <div class="mt-proxima" hidden>
+          <p class="mt-rotulo">Próxima misa</p>
+          <p class="mt-cuando"></p>
+          <p class="mt-donde"></p>
         </div>
+        <div class="mt-padre">
+          <img loading="lazy" decoding="async" src="./img/padre.png" alt="Padre Marcelo Cerniato">
+          <div><small>Párroco</small><b>Padre Marcelo Cerniato</b></div>
+        </div>
+      </div>
 
-        <!-- Contenido -->
-        <div class="misas-body">
+      <!-- Los horarios, lugares y direcciones se escriben solos desde panel-menu.html, solapa Horarios. Lo de acá es el respaldo -->
+      <div class="mt-tablero" data-misas-de="San Luis Gonzaga">
+        <h3>Iglesia Parroquial</h3>
+        <div class="mt-fila" data-fila>
+          <span class="mt-dia" data-dias>Lunes a Viernes</span>
+          <span class="mt-hora" data-hora>18:00 hs</span>
+          <span class="mt-chapas" aria-hidden="true"></span>
+        </div>
+        <div class="mt-fila" data-fila>
+          <span class="mt-dia" data-dias>Sábados</span>
+          <span class="mt-hora" data-hora>17:00 hs</span>
+          <span class="mt-chapas" aria-hidden="true"></span>
+        </div>
+        <div class="mt-fila" data-fila>
+          <span class="mt-dia" data-dias>Domingos</span>
+          <span class="mt-hora" data-hora>11:00 hs y 19:00 hs</span>
+          <span class="mt-chapas" aria-hidden="true"></span>
+        </div>
+      </div>
 
-          <!-- Tarjeta del párroco -->
-          <div class="misas-priest">
-            <div class="misas-priest-avatar">
-              <img loading="lazy" decoding="async" src="./img/padre.png" alt="Padre Marcelo Cerniato">
-            </div>
-            <div class="misas-priest-info">
-              <span class="misas-priest-label">Párroco</span>
-              <h6 class="misas-priest-name">Padre Marcelo Cerniato</h6>
-              <p class="misas-priest-role">Iglesia San Luis Gonzaga</p>
-            </div>
+      <!-- Los demás lugares, un tablero por cada uno -->
+      <div class="mt-otras" data-misas-otras="San Luis Gonzaga">
+        <div class="mt-tablero">
+          <h3 data-titulo>Capilla Ntra. Sra. de Fátima</h3>
+          <div class="mt-fila" data-fila>
+            <span class="mt-dia" data-dias>Domingo</span>
+            <span class="mt-hora" data-hora>09:30 hs</span>
+            <span class="mt-chapas" aria-hidden="true"></span>
           </div>
-
-          <!-- Grid de horarios -->
-          <div class="misas-grid">
-
-            <!-- Los horarios, lugares y direcciones se escriben solos desde panel-menu.html, solapa Horarios. Lo de acá es el respaldo -->
-            <!-- Columna 1: Horarios principales -->
-            <div class="misas-schedule" data-misas-de="San Luis Gonzaga">
-              <div class="misas-schedule-title">
-                <i class="fas fa-church"></i>
-                <span>Iglesia Parroquial</span>
-              </div>
-
-              <div class="misas-row" data-fila>
-                <div class="misas-row-icon"><i class="material-icons">calendar_today</i></div>
-                <div class="misas-row-text">
-                  <span class="misas-row-day" data-dias>Lunes a Viernes</span>
-                  <span class="misas-row-time" data-hora>18:00 hs</span>
-                </div>
-              </div>
-
-              <div class="misas-row" data-fila>
-                <div class="misas-row-icon"><i class="material-icons">event</i></div>
-                <div class="misas-row-text">
-                  <span class="misas-row-day" data-dias>Sábados</span>
-                  <span class="misas-row-time" data-hora>17:00 hs</span>
-                </div>
-              </div>
-
-              <div class="misas-row" data-fila>
-                <div class="misas-row-icon"><i class="material-icons">schedule</i></div>
-                <div class="misas-row-text">
-                  <span class="misas-row-day" data-dias>Domingos</span>
-                  <span class="misas-row-time" data-hora>11:00 y 19:00 hs</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Columna 2: los demás lugares, una tarjeta por cada uno -->
-            <div class="misas-otras" data-misas-otras="San Luis Gonzaga">
-              <div class="misas-chapel">
-                <div class="misas-chapel-badge">
-                  <i class="fas fa-dove"></i>
-                </div>
-                <h6 class="misas-chapel-title" data-titulo>Capilla Ntra. Sra. de Fátima</h6>
-
-                <div class="misas-row misas-row--chapel" data-fila>
-                  <div class="misas-row-icon"><i class="material-icons">schedule</i></div>
-                  <div class="misas-row-text">
-                    <span class="misas-row-day" data-dias>Domingo</span>
-                    <span class="misas-row-time" data-hora>09:30 hs</span>
-                  </div>
-                </div>
-
-                <div class="misas-chapel-address" data-con-direccion>
-                  <i class="material-icons">place</i>
-                  <span data-direccion>Calle 408 entre Belgrano y 26</span>
-                </div>
-              </div>
-              <div class="misas-chapel">
-                <div class="misas-chapel-badge">
-                  <i class="fas fa-dove"></i>
-                </div>
-                <h6 class="misas-chapel-title" data-titulo>Ermita de Schoenstatt</h6>
-
-                <div class="misas-row misas-row--chapel" data-fila>
-                  <div class="misas-row-icon"><i class="material-icons">schedule</i></div>
-                  <div class="misas-row-text">
-                    <span class="misas-row-day" data-dias>3° Sábado del mes</span>
-                    <span class="misas-row-time" data-hora>16:00 hs</span>
-                  </div>
-                </div>
-
-                <div class="misas-chapel-address" data-con-direccion>
-                  <i class="material-icons">place</i>
-                  <span data-direccion>Calle 421 bis entre 21d y 22</span>
-                </div>
-              </div>
-            </div>
+          <p class="mt-lugar" data-con-direccion><i class="material-icons" aria-hidden="true">place</i><span data-direccion>Calle 408 entre Belgrano y 26</span></p>
+        </div>
+        <div class="mt-tablero">
+          <h3 data-titulo>Ermita de Schoenstatt</h3>
+          <div class="mt-fila" data-fila>
+            <span class="mt-dia" data-dias>3° Sábado del mes</span>
+            <span class="mt-hora" data-hora>16:00 hs</span>
+            <span class="mt-chapas" aria-hidden="true"></span>
           </div>
-
-          <!-- CTA -->
-          <div class="misas-cta-wrap">
-            <a href="#contacto" class="misas-cta">
-              <i class="material-icons">phone</i>
-              <span>Contactar para más información</span>
-            </a>
-          </div>
-
+          <p class="mt-lugar" data-con-direccion><i class="material-icons" aria-hidden="true">place</i><span data-direccion>Calle 421 bis entre 21d y 22</span></p>
         </div>
       </div>
     </div>
-
-    <style>
-      /* =========================================================
-         MISAS · Neomorfismo cálido (cream + oro)
-         Scoped a `.misas-neo` para no afectar al resto.
-         ========================================================= */
-      .misas-neo {
-        --m-bg: #f1ead8;
-        --m-bg-2: #f7f1e1;
-        --m-shadow-dark: rgba(139, 108, 0, 0.22);
-        --m-shadow-light: rgba(255, 255, 255, 0.95);
-        --m-gold: #b8860b;
-        --m-gold-2: #ffd54f;
-        --m-text: #3a2c00;
-        --m-text-soft: #6b4f00;
-        --m-accent: #6d28d9;
-        --m-accent-2: #a21caf;
-
-        position: relative;
-        isolation: isolate;
-        overflow: hidden;
-      }
-      /* Blobs decorativos */
-      .misas-neo::before,
-      .misas-neo::after {
-        content: "";
-        position: absolute;
-        width: 340px; height: 340px;
-        border-radius: 50%;
-        filter: blur(90px);
-        opacity: .35;
-        z-index: 0;
-        pointer-events: none;
-      }
-      .misas-neo::before {
-        top: -120px; left: -120px;
-        background: radial-gradient(circle, rgba(255,213,79,.7) 0%, transparent 70%);
-        animation: misas-float 16s ease-in-out infinite;
-      }
-      .misas-neo::after {
-        bottom: -140px; right: -120px;
-        background: radial-gradient(circle, rgba(196,181,253,.55) 0%, transparent 70%);
-        animation: misas-float 20s ease-in-out infinite reverse;
-      }
-      @keyframes misas-float {
-        0%,100% { transform: translate(0,0) scale(1); }
-        50%     { transform: translate(30px,-20px) scale(1.08); }
-      }
-      .misas-neo > .container { position: relative; z-index: 1; }
-
-      /* Kicker */
-      .misas-kicker {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: clamp(14px, 2vw, 26px);
-        margin: 0 auto clamp(28px, 4vw, 44px);
-        max-width: 640px;
-      }
-      .misas-kicker-line {
-        flex: 1;
-        height: 2px;
-        background: linear-gradient(90deg, transparent 0%, var(--m-gold) 50%, transparent 100%);
-        border-radius: 2px;
-      }
-      .misas-kicker-text {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: clamp(1.4rem, 2.4vw, 2rem);
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        background: linear-gradient(135deg, var(--m-gold) 0%, #8b6c00 50%, var(--m-gold) 100%);
-        -webkit-background-clip: text;
-                background-clip: text;
-        -webkit-text-fill-color: transparent;
-        text-shadow: 0 1px 0 rgba(255,255,255,.6);
-        white-space: nowrap;
-      }
-
-      /* Card principal neomórfica */
-      .misas-card {
-        display: grid;
-        grid-template-columns: 5fr 7fr;
-        gap: clamp(20px, 3vw, 36px);
-        padding: clamp(20px, 2.6vw, 32px);
-        border-radius: 32px;
-        background: var(--m-bg);
-        box-shadow:
-          14px 14px 32px var(--m-shadow-dark),
-          -12px -12px 28px var(--m-shadow-light),
-          inset 1px 1px 2px rgba(255,255,255,.6),
-          inset -1px -1px 2px rgba(139,108,0,.08);
-      }
-
-      /* Imagen lateral */
-      .misas-img-wrap { position: relative; }
-      .misas-img-frame {
-        position: relative;
-        height: 100%;
-        min-height: 380px;
-        border-radius: 24px;
-        overflow: hidden;
-        box-shadow:
-          inset 6px 6px 14px rgba(139,108,0,.25),
-          inset -6px -6px 14px rgba(255,255,255,.7),
-          8px 8px 20px rgba(139,108,0,.15);
-      }
-      .misas-img-frame img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        transition: transform .8s cubic-bezier(.2,.8,.2,1);
-      }
-      .misas-img-frame:hover img { transform: scale(1.05); }
-      .misas-img-glow {
-        position: absolute; inset: 0;
-        background: linear-gradient(180deg, transparent 0%, rgba(58,44,0,.15) 60%, rgba(58,44,0,.55) 100%);
-        pointer-events: none;
-      }
-
-      /* Body */
-      .misas-body {
-        display: flex;
-        flex-direction: column;
-        gap: clamp(18px, 2.4vw, 26px);
-      }
-
-      /* Párroco — pill neomórfica */
-      .misas-priest {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        padding: 14px 22px 14px 14px;
-        border-radius: 60px;
-        background: var(--m-bg);
-        box-shadow:
-          inset 5px 5px 12px rgba(139,108,0,.18),
-          inset -5px -5px 12px rgba(255,255,255,.85);
-      }
-      .misas-priest-avatar {
-        flex-shrink: 0;
-        width: 64px; height: 64px;
-        border-radius: 50%;
-        padding: 4px;
-        background: linear-gradient(135deg, var(--m-gold-2), var(--m-gold));
-        box-shadow:
-          4px 4px 10px rgba(139,108,0,.3),
-          -3px -3px 8px rgba(255,255,255,.9);
-      }
-      .misas-priest-avatar img {
-        width: 100%; height: 100%;
-        border-radius: 50%;
-        object-fit: cover;
-        background: #fff;
-      }
-      .misas-priest-info { display: flex; flex-direction: column; line-height: 1.2; }
-      .misas-priest-label {
-        font-size: .7rem;
-        font-weight: 700;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        color: var(--m-gold);
-      }
-      .misas-priest-name {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: 1.05rem;
-        color: var(--m-text);
-        margin: 2px 0;
-      }
-      .misas-priest-role {
-        font-size: .85rem;
-        color: var(--m-text-soft);
-        margin: 0;
-        font-style: italic;
-      }
-
-      /* Grid de horarios */
-      .misas-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: clamp(16px, 2vw, 22px);
-      }
-
-      /* Columna horarios principales */
-      .misas-schedule,
-      .misas-chapel {
-        position: relative;
-        padding: 22px 20px;
-        border-radius: 22px;
-        background: var(--m-bg);
-        box-shadow:
-          8px 8px 20px var(--m-shadow-dark),
-          -6px -6px 16px var(--m-shadow-light),
-          inset 1px 1px 2px rgba(255,255,255,.5);
-      }
-      .misas-schedule-title {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding-bottom: 14px;
-        margin-bottom: 14px;
-        border-bottom: 1px dashed rgba(139,108,0,.25);
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: .95rem;
-        text-transform: uppercase;
-        letter-spacing: 1.2px;
-        color: var(--m-text);
-      }
-      .misas-schedule-title i { color: var(--m-gold); font-size: 1.1rem; }
-
-      /* Filas de horarios */
-      .misas-row {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 10px 12px;
-        margin-bottom: 10px;
-        border-radius: 14px;
-        background: var(--m-bg);
-        box-shadow:
-          inset 3px 3px 8px rgba(139,108,0,.13),
-          inset -3px -3px 8px rgba(255,255,255,.85);
-        transition: transform .25s ease;
-      }
-      .misas-row:last-child { margin-bottom: 0; }
-      .misas-row:hover { transform: translateX(4px); }
-      .misas-row-icon {
-        flex-shrink: 0;
-        width: 38px; height: 38px;
-        display: grid; place-items: center;
-        border-radius: 12px;
-        background: linear-gradient(135deg, var(--m-gold-2), var(--m-gold));
-        color: var(--m-text);
-        box-shadow:
-          3px 3px 7px rgba(139,108,0,.3),
-          -2px -2px 6px rgba(255,255,255,.85),
-          inset 1px 1px 2px rgba(255,255,255,.5);
-      }
-      .misas-row-icon i { font-size: 1.1rem; }
-      .misas-row-text { display: flex; flex-direction: column; line-height: 1.2; }
-      .misas-row-day {
-        font-weight: 700;
-        font-size: .92rem;
-        color: var(--m-text);
-      }
-      .misas-row-time {
-        font-weight: 800;
-        font-size: 1.05rem;
-        color: var(--m-gold);
-        font-family: 'Montserrat', sans-serif;
-      }
-
-      .misas-schedule { align-self: start; }
-      .misas-otras { display: grid; gap: 30px; align-content: start; }
-      .misas-otras[hidden], .misas-chapel-address[hidden] { display: none; }
-
-      /* Capillas — acento violeta */
-      .misas-chapel {
-        background: linear-gradient(160deg, #f3edf7 0%, #f1ead8 100%);
-      }
-      .misas-chapel-badge {
-        position: absolute;
-        top: -16px;
-        right: 18px;
-        width: 44px; height: 44px;
-        display: grid; place-items: center;
-        border-radius: 50%;
-        background: linear-gradient(135deg, var(--m-accent) 0%, var(--m-accent-2) 100%);
-        color: #fff;
-        font-size: 1.1rem;
-        box-shadow:
-          5px 5px 14px rgba(109,40,217,.35),
-          -3px -3px 8px rgba(255,255,255,.85),
-          inset 1px 1px 2px rgba(255,255,255,.5);
-      }
-      .misas-chapel-title {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: .98rem;
-        color: var(--m-accent);
-        margin: 0 0 14px;
-        padding-right: 50px;
-        line-height: 1.3;
-      }
-      .misas-row--chapel .misas-row-icon {
-        background: linear-gradient(135deg, #c4b5fd, var(--m-accent));
-        color: #fff;
-      }
-      .misas-row--chapel .misas-row-time { color: var(--m-accent); }
-      .misas-chapel-address {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 14px;
-        padding: 10px 12px;
-        border-radius: 12px;
-        background: rgba(255,255,255,.45);
-        font-size: .82rem;
-        color: var(--m-text-soft);
-        box-shadow: inset 2px 2px 5px rgba(109,40,217,.1);
-      }
-      .misas-chapel-address i {
-        color: var(--m-accent);
-        font-size: 1rem;
-      }
-
-      /* CTA */
-      .misas-cta-wrap {
-        display: flex;
-        justify-content: center;
-        margin-top: clamp(8px, 1.5vw, 14px);
-      }
-      .misas-cta {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 14px 32px;
-        border-radius: 60px;
-        background: linear-gradient(135deg, var(--m-gold-2) 0%, var(--m-gold) 100%);
-        color: var(--m-text) !important;
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: 1rem;
-        letter-spacing: 0.6px;
-        text-decoration: none !important;
-        box-shadow:
-          7px 7px 16px rgba(139,108,0,.35),
-          -4px -4px 12px rgba(255,255,255,.9),
-          inset 1px 1px 2px rgba(255,255,255,.6);
-        transition: transform .25s ease, box-shadow .25s ease;
-      }
-      .misas-cta:hover {
-        transform: translateY(-3px);
-        box-shadow:
-          10px 12px 22px rgba(139,108,0,.45),
-          -4px -4px 12px rgba(255,255,255,.95),
-          inset 1px 1px 2px rgba(255,255,255,.7);
-      }
-      .misas-cta:active {
-        transform: translateY(1px);
-        box-shadow:
-          inset 4px 4px 10px rgba(139,108,0,.35),
-          inset -3px -3px 8px rgba(255,255,255,.6);
-      }
-      .misas-cta i { font-size: 1.2rem; }
-
-      /* ====== Responsive ====== */
-      @media (max-width: 991.98px) {
-        .misas-card { grid-template-columns: 1fr; }
-        .misas-img-frame { min-height: 280px; }
-      }
-      @media (max-width: 575.98px) {
-        .misas-card {
-          padding: 18px;
-          border-radius: 24px;
-        }
-        .misas-grid { grid-template-columns: 1fr; }
-        .misas-kicker-text {
-          font-size: 1.2rem;
-          letter-spacing: 1.4px;
-          white-space: normal;
-          text-align: center;
-        }
-        .misas-priest {
-          padding: 12px 16px 12px 12px;
-          gap: 12px;
-        }
-        .misas-priest-avatar { width: 54px; height: 54px; }
-        .misas-priest-name { font-size: .98rem; }
-        .misas-priest-role { font-size: .78rem; }
-        .misas-schedule,
-        .misas-chapel { padding: 18px 16px; }
-        .misas-row { padding: 9px 10px; gap: 12px; }
-        .misas-row-icon { width: 34px; height: 34px; }
-        .misas-row-day { font-size: .85rem; }
-        .misas-row-time { font-size: .98rem; }
-        .misas-chapel-title { font-size: .92rem; padding-right: 44px; }
-        .misas-cta {
-          padding: 12px 24px;
-          font-size: .92rem;
-        }
-      }
-    </style>
+    <p class="mt-pie"><a href="#contacto" class="mt-btn">Contactar para más información</a></p>
   </section>
 
   <!-- <section id="horarios-misa" class="section-padding">
@@ -6256,58 +5278,52 @@ id="MISAS"
                  png-count="6" png-height="54px" icon-mobile="off"></section-title>
 
   <!-- Contacto -->
-  <section id="contacto" class="section-padding bg-light">
-    <div class="container">
-      <!-- <h2 class="text-center mb-5 contacto">Contacto Parroquia</h2> -->
-      <div class="row">
-        <div class="col-md-6 contacto-info">
-          <h4 class="text-center">Información de Contacto</h4>
-          <br>
-          <ul class="contact-list">
-            <li>
-              <a href="https://maps.google.com/maps?ll=-34.852837,-58.090878&z=16&t=m&hl=es-419&gl=AR&mapclient=embed&cid=14552632988079411306"
-                style="text-decoration: none;" target="_blank">
-                <i class="material-icons align-middle icono-contacto">location_on</i>
-              </a>
-              <span class="texto-contacto">
-                Dirección: calle 8, N° 1950. Villa Elisa, <br> Provincia de Buenos Aires, Argentina
-              </span>
+  <section id="contacto">
+    <div class="ct-grid">
+      <div class="ct-panel">
+        <h3>Estamos para acompañarte</h3>
+        <a class="ct-dato" href="https://www.google.com/maps/dir/?api=1&amp;destination=-34.852837,-58.090878" target="_blank" rel="noopener">
+          <i class="material-icons" aria-hidden="true">location_on</i>
+          <span><small>Dirección</small><b>Calle 8 N.º 1950, Villa Elisa</b></span>
+        </a>
+        <a class="ct-dato" href="tel:+542215947600">
+          <i class="material-icons" aria-hidden="true">phone</i>
+          <span><small>Teléfono</small><b>+54 221 594-7600</b></span>
+        </a>
+        <a class="ct-dato" href="mailto:sanluisvillaelisa@gmail.com">
+          <i class="material-icons" aria-hidden="true">email</i>
+          <span><small>Email</small><b>sanluisvillaelisa@gmail.com</b></span>
+        </a>
+        <a class="ct-btn" href="https://wa.me/5492215947600?text=Hola%2C%20quisiera%20hacer%20una%20consulta." target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+      </div>
 
-            </li>
-            <li>
-              <a href="tel:+542215947600" style="text-decoration: none;">
-                <i class="material-icons align-middle icono-contacto">phone</i>
-                <span class="texto-contacto">Teléfono:</span>
-                <span> +54 221 594-7600</span>
-              </a>
-            </li>
-            <li>
-              <a href="mailto:sanluisvillaelisa@gmail.com" style="text-decoration: none;">
-                <i class="material-icons align-middle icono-contacto">email</i>
-                <span class="texto-contacto">Email:</span>
-                <span>sanluisvillaelisa@gmail.com</span>
-              </a>
-            </li>
-
-
-          </ul>
-        </div>
-
-        <div class="col-md-6">
-          <form action="https://formspree.io/f/mvgzbwre" method="POST" class="contact-form">
-            <div class="mb-3">
-              <input type="text" class="form-control" name="name" placeholder="Nombre" required>
+      <div class="ct-sobre">
+        <form action="https://formspree.io/f/mvgzbwre" method="POST" class="ct-carta">
+          <div class="ct-papel">
+            <div class="ct-cabeza">
+              <h3>Escribinos una carta</h3>
+              <div class="ct-franqueo" aria-hidden="true">
+                <img class="ct-sello" src="./img/sello-parroquia.webp" alt="" loading="lazy" decoding="async" width="92" height="118">
+                <svg class="ct-matasello" viewBox="0 0 122 74" fill="none" stroke="#24324d" stroke-width="1.6">
+                  <circle cx="37" cy="37" r="34"/><circle cx="37" cy="37" r="21"/><path d="M37 26v22M29 33h16"/>
+                  <path id="ct-arco" d="M12.500 37a24.500 24.500 0 1 1 49 0a24.500 24.500 0 1 1-49 0" stroke="none"/>
+                  <text fill="#24324d" stroke="none" font-family="Poppins,Arial,sans-serif" font-size="8" font-weight="600"><textPath href="#ct-arco" textLength="146">SAN LUIS GONZAGA · VILLA ELISA ·</textPath></text>
+                  <path d="M72 24q6-5 12 0t12 0 12 0 12 0M73 33q6-5 12 0t12 0 12 0 12 0M73 42q6-5 12 0t12 0 12 0 12 0M72 51q6-5 12 0t12 0 12 0 12 0"/>
+                </svg>
+              </div>
             </div>
-            <div class="mb-3">
-              <input type="email" class="form-control" name="_replyto" placeholder="Email" required>
-            </div>
-            <div class="mb-3">
-              <textarea class="form-control" name="message" rows="3" placeholder="Mensaje" required></textarea>
-            </div>
-            <button type="submit" class="btn-md3 w-100">
-              <i class="material-icons align-middle">send</i> Enviar Mensaje
-            </button>
-          </form>
+            <label class="ct-campo"><span>Tu nombre</span><input type="text" name="name" autocomplete="name" required></label>
+            <label class="ct-campo"><span>Tu email</span><input type="email" name="_replyto" autocomplete="email" required></label>
+            <label class="ct-campo"><span>Tu mensaje</span><textarea name="message" rows="4" required></textarea></label>
+            <p class="ct-error" role="alert" hidden>No se pudo enviar. Revisá tu conexión y probá de nuevo: tu mensaje sigue acá.</p>
+            <button type="submit" class="ct-btn"><i class="material-icons" aria-hidden="true">send</i><span>Enviar mensaje</span></button>
+          </div>
+        </form>
+        <div class="ct-gracias" role="status" tabindex="-1" hidden>
+          <i class="material-icons" aria-hidden="true">mark_email_read</i>
+          <h3>¡Tu carta salió!</h3>
+          <p>Gracias por escribirnos.</p>
+          <button type="button" class="ct-btn">Escribir otra</button>
         </div>
       </div>
     </div>
@@ -6442,22 +5458,16 @@ id="MISAS"
   theme="3d"
                  effect="floating-png" png-src="./img/gps-opt.webp"
                  png-count="6" png-height="28px" icon-mobile="off"></section-title>
-  <section id="ubicacion" class="section-padding bg-light">
-    <div class="container text-center">
-      <!-- <h2 class="mb-4">Nuestra Ubicación</h2> -->
-
-      <!-- Google Maps Iframe        src="https://maps.google.com/maps?q=-34.9037613,-57.9251084&z=15&output=embed"  -->
-      <div class="iframe-container">
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3002.393485373286!2d-58.09356284990616!3d-34.85287746264052!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95a2ded64133dd97%3A0xc9f55699791ad06a!2sParroquia%20San%20Luis%20Gonzaga!5e0!3m2!1ses-419!2sar!4v1737488346882!5m2!1ses-419!2sar"
-          width="100%" height="400" frameborder="0" style="border:0;" allowfullscreen="" loading="lazy">
-        </iframe>
-        <!-- <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3002.393485373286!2d-58.09356284990616!3d-34.85287746264052!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95a2ded64133dd97%3A0xc9f55699791ad06a!2sParroquia%20San%20Luis%20Gonzaga!5e0!3m2!1ses-419!2sar!4v1737488346882!5m2!1ses-419!2sar" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe> -->
+  <section id="ubicacion">
+    <div class="ub-card">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3002.393485373286!2d-58.09356284990616!3d-34.85287746264052!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95a2ded64133dd97%3A0xc9f55699791ad06a!2sParroquia%20San%20Luis%20Gonzaga!5e0!3m2!1ses-419!2sar!4v1737488346882!5m2!1ses-419!2sar"
+        title="Mapa de la Parroquia San Luis Gonzaga" allowfullscreen loading="lazy"></iframe>
+      <div class="ub-panel">
+        <h3>Vení a visitarnos</h3>
+        <p><b>Calle 8 N.º 1950</b> entre 52 y 53<br>Villa Elisa, Buenos Aires</p>
+        <!-- Google Maps arma la ruta desde donde esté cada persona; el destino es el mismo punto que marca el mapa -->
+        <a id="ir-a-la-parroquia" class="ub-btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=-34.852837,-58.090878" target="_blank" rel="noopener"><i class="material-icons" aria-hidden="true">directions</i>Cómo llegar</a>
       </div>
-      <!-- Botón de Cómo llegar -->
-      <button id="btn-como-llegar" class="btn-md3 mt-3">
-        <i class="material-icons">directions</i> Cómo Llegar
-      </button>
     </div>
   </section>
 
@@ -6531,23 +5541,9 @@ id="MISAS"
   </footer>
 
 
-  <script>
-    document.getElementById("btn-como-llegar").addEventListener("click", function () {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(function (position) {
-          const latitude = position.coords.latitude;
-          const longitude = position.coords.longitude;
-          const destination = "-34.9037613,-57.9251084"; // Coordenadas de destino
-          const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${latitude},${longitude}&destination=${destination}&travelmode=driving`;
-          window.open(mapsUrl, "_blank");
-        }, function (error) {
-          alert("No pudimos acceder a tu ubicación. Por favor, activa los permisos de geolocalización.");
-        });
-      } else {
-        alert("Tu navegador no soporta geolocalización.");
-      }
-    });
-  </script>
+  <script src="js/contacto-carta.js?v=1" defer></script>
+  <script src="js/misas-tablero.js?v=1" defer></script>
+  <script src="js/retiros-historia.js?v=1" defer></script>
 
 
 

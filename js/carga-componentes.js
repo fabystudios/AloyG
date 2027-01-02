@@ -41,7 +41,7 @@
     'cartelera-carousel':      './components/cartelera-carousel.js',
     'retro-tv-player':         './components/retro-tv-player.js?v=4',
     'semana-santa-programa':   './components/semana-santa-programa.js',
-    'parroquia-nosotros':      './components/parroquia-nosotros.js?v=2',
+    'parroquia-nosotros':      './components/parroquia-nosotros.js?v=3',
     'video-gold-special-flot': './components/video-gold-special-flot.js',
     'video-gold-special':      './components/video-gold-special.js?v=3',
     'comunicado-card':         './components/comunicado-card.js',

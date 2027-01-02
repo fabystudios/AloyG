@@ -1,0 +1,81 @@
+/* Secciones Contacto y Ubicación de index.html (todo empieza con ct- o ub-: no toca el resto del sitio) */
+#contacto, #ubicacion { display: block; padding: 44px 16px; }
+#contacto { background: linear-gradient(180deg, #dcebff, #f3f8ff) !important; overflow-x: clip; }
+#ubicacion { background: linear-gradient(180deg, #f3f8ff, #dcebff) !important; }
+
+/* ── Contacto: panel azul + carta ── */
+.ct-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; max-width: 1080px; margin: 0 auto 40px; text-align: left; font-family: Poppins, Arial, sans-serif; }
+.ct-panel { display: flex; flex-direction: column; gap: 6px; padding: 32px 30px; color: #fff; border: 2px solid #d4af37; border-radius: 22px;
+  background: linear-gradient(160deg, #1b6fd0, #0b3d91 75%); box-shadow: 0 22px 38px -18px rgba(11, 45, 110, .75), 0 4px 10px rgba(11, 45, 110, .2); }
+.ct-panel h3, .ub-panel h3 { margin: 0 0 12px; color: #fff; text-align: left; text-transform: none; text-wrap: balance; font: 600 clamp(1.6rem, 3vw, 2.1rem)/1.2 "Playfair Display", Georgia, serif; }
+.ct-dato { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, .25); color: #fff; text-decoration: none; }
+.ct-dato:hover { color: #ffe08a; }
+.ct-dato .material-icons { flex: none; font-size: 30px; color: #ffd45e; }
+.ct-dato small { display: block; font-size: .9rem; color: #d6e6ff; }
+.ct-dato b { display: block; font-size: 1.12rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.ct-btn, .ub-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 28px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #ffd45e; color: #2b1a00; font: 700 1.05rem/1.2 Poppins, Arial, sans-serif; text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 6px 14px rgba(0, 0, 0, .28); transition: background-color .2s; }
+.ct-btn:hover, .ub-btn:hover { background: #ffe391; color: #2b1a00; }
+.ct-panel .ct-btn { margin-top: auto; }
+.ct-dato:focus-visible, .ct-btn:focus-visible, .ub-btn:focus-visible { outline: 3px solid #0d47a1; outline-offset: 3px; }
+.ct-panel a:focus-visible, .ub-panel a:focus-visible { outline-color: #fff; }
+
+.ct-sobre { position: relative; display: grid; perspective: 1400px; }
+.ct-sobre > * { grid-area: 1 / 1; min-width: 0; }
+#contacto .ct-carta { margin: 0; padding: 12px; border-radius: 14px; /* borde de correo aéreo */
+  background: repeating-linear-gradient(-45deg, #1565c0 0 22px, #fffaf0 22px 38px, #b3262e 38px 60px, #fffaf0 60px 76px);
+  box-shadow: 0 22px 38px -18px rgba(30, 40, 80, .6), 0 4px 10px rgba(30, 40, 80, .18); }
+.ct-papel { height: 100%; display: flex; flex-direction: column; gap: 16px; padding: 26px 28px; border-radius: 5px; background: #fffaf0; color: #24324d; }
+.ct-cabeza { display: flex; justify-content: space-between; gap: 16px; min-height: 122px; }
+.ct-cabeza h3 { margin: 6px 0 0; color: #0d47a1; text-align: left; text-transform: none; font: 600 clamp(1.6rem, 3vw, 2.1rem)/1.2 "Playfair Display", Georgia, serif; }
+.ct-franqueo { position: relative; flex: none; width: 92px; height: 118px; transform: rotate(3deg); }
+.ct-sello { display: block; width: 92px; height: 118px; padding: 9px; object-fit: cover; filter: drop-shadow(0 2px 3px rgba(40, 30, 20, .4)); /* borde dentado */
+  background: linear-gradient(#fff, #fff) center / calc(100% - 8px) calc(100% - 8px) no-repeat, radial-gradient(circle, #fff 2.6px, transparent 3px) 0 0 / 7.666px 7.866px; }
+.ct-matasello { position: absolute; left: -62px; top: 34px; width: 122px; height: auto; opacity: .72; pointer-events: none; }
+.ct-campo { display: block; }
+.ct-campo span { display: block; margin-bottom: 2px; font-size: .95rem; font-weight: 600; color: #24324d; }
+.ct-campo input, .ct-campo textarea { display: block; width: 100%; padding: 8px 4px; border: 0; border-bottom: 2px solid #7f93b8; border-radius: 0; background: transparent; color: #14213b; font: 500 1.05rem/1.5 Poppins, Arial, sans-serif; }
+.ct-campo textarea { min-height: 136px; line-height: 34px; padding: 0 4px; resize: vertical; border-bottom: 0;
+  background: repeating-linear-gradient(transparent 0 32px, #b9c5dc 32px 34px) local; }
+.ct-campo input:focus, .ct-campo textarea:focus { outline: 2px solid #1565c0; outline-offset: 3px; border-radius: 3px; }
+.ct-carta .ct-btn { background: linear-gradient(180deg, #2a82df, #0d47a1); color: #fff; }
+.ct-carta .ct-btn:hover { background: linear-gradient(180deg, #3d92ec, #1257bd); color: #fff; }
+.ct-carta .ct-btn[disabled] { opacity: .7; cursor: progress; }
+.ct-error { margin: 0; color: #a01820; font-weight: 600; }
+
+/* carta enviada */
+.ct-gracias { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; color: #24324d; }
+.ct-gracias[hidden], .ct-error[hidden] { display: none; }
+.ct-gracias .material-icons { font-size: 64px; color: #0d47a1; }
+.ct-gracias h3 { margin: 0; color: #0d47a1; text-transform: none; font: 600 2rem/1.2 "Playfair Display", Georgia, serif; }
+.ct-gracias p { margin: 0 0 10px; font-size: 1.05rem; }
+.ct-sobre.volando .ct-carta { animation: ct-vuela 1.3s cubic-bezier(.5, -.1, .8, .5) forwards; pointer-events: none; }
+.ct-sobre.enviada .ct-carta { visibility: hidden; }
+@keyframes ct-vuela {
+  35% { transform: scale(.55) rotate(-5deg); opacity: 1; }
+  100% { transform: translate(85vw, -420px) scale(.16) rotate(24deg); opacity: 0; }
+}
+
+/* ── Ubicación: mapa + panel en una sola pieza ── */
+.ub-card { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); max-width: 1080px; margin: 0 auto; overflow: hidden; border: 2px solid #d4af37; border-radius: 22px; text-align: left;
+  font-family: Poppins, Arial, sans-serif; box-shadow: 0 22px 38px -18px rgba(11, 45, 110, .75), 0 4px 10px rgba(11, 45, 110, .2); }
+.ub-card iframe { display: block; width: 100%; height: 100%; min-height: 440px; border: 0; }
+.ub-panel { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 32px 30px; color: #fff; border-left: 2px solid #d4af37; background: linear-gradient(160deg, #1b6fd0, #0b3d91 75%); }
+.ub-panel h3 { margin: 0; }
+.ub-panel p { margin: 0 0 10px; color: #fff; font-size: 1.1rem; line-height: 1.55; }
+.ub-panel p b { display: block; font-size: 1.45rem; font-weight: 700; line-height: 1.3; color: #ffe08a; }
+
+@media (min-width: 769px) { .ct-dato { padding: 21px 0; } .ct-panel h3 { margin-bottom: 18px; } }
+@media (max-width: 768px) {
+  .ct-grid, .ub-card { grid-template-columns: minmax(0, 1fr); }
+  .ct-grid { gap: 24px; margin-bottom: 28px; }
+  .ct-panel, .ub-panel { padding: 24px 20px; }
+  .ct-panel .ct-btn { margin-top: 10px; }
+  #contacto .ct-carta { padding: 9px; }
+  .ct-matasello { left: -30px; top: 70px; width: 100px; }
+  .ct-papel { padding: 20px 18px; }
+  .ub-card iframe { min-height: 320px; height: 320px; }
+  .ub-panel { border-left: 0; border-top: 2px solid #d4af37; }
+}
+@media (prefers-reduced-motion: reduce) { .ct-sobre.volando .ct-carta { animation: none; } }
